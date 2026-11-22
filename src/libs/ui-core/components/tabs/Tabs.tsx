@@ -146,7 +146,10 @@ export const Tab = ({
 	};
 	const shared = {
 		id: `${tabs.baseId}-tab-${value}`,
-		'aria-controls': `${tabs.baseId}-panel-${value}`,
+		// only the selected panel is rendered: the other tabs control nothing yet
+		'aria-controls': isSelected
+			? `${tabs.baseId}-panel-${value}`
+			: undefined,
 		'aria-selected': isSelected,
 		className: cx(styles.tab, className),
 		'data-value': value,

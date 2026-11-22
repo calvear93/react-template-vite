@@ -59,6 +59,12 @@ describe(Tabs, () => {
 		expect(panel).toHaveAttribute('tabindex', '0');
 		expect(tab('Datos')).toHaveAttribute('aria-controls', panel.id);
 		expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+		// the other panels are not rendered: their tabs point at nothing
+		expect(
+			screen
+				.getAllByRole('tab', { selected: false })
+				.filter((item) => item.hasAttribute('aria-controls')),
+		).toStrictEqual([]);
 	});
 
 	test('shows the count of a tab as Chile writes numbers', () => {
