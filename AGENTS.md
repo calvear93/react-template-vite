@@ -57,26 +57,25 @@ store and specs).
   external systems.
 - **Config:** never hardcode URLs or keys. Use `import.meta.env.APP_*` directly, since Vite
   inlines it at build time. Only `APP_*` vars reach the browser, and everything there is
-  **public**: no secrets in a SPA. `process` doesn't exist in the browser (lint-enforced);
-  `process.env` is build-time only (`vite.config.ts`).
+  **public**: no secrets in a SPA.
 - **Services:** data access is a service bound in `app.ioc.ts` and resolved with `useInjection`,
   never a raw `fetch` in a component. Validate external data with Zod.
-- **Build the UI from the kit:** every element comes from `#libs/ui-core`
-  ([`ui-core`](.ai/skills/ui-core.md) says which); an app component composes kit components,
-  never redraws one. Colors, sizes and spacing only through its `--ui-*` tokens. Dates, numbers
-  and amounts are written by its functions, in the language of the app (`APP_LOCALE`).
+- **Build the UI from the kit:** every element, token and formatted value comes from
+  `#libs/ui-core`; which one, and the kit's rules, in [`ui-core`](.ai/skills/ui-core.md).
 - **UI states:** every async UI handles loading, empty and error.
 - **Structure and state:** follow [`structure-state`](.ai/skills/structure-state.md) for
   Atomic Design levels, page and layout files, and jotai stores.
 - **App libs:** IoC, feature flags and routing work as described in
-  [`app-libs`](.ai/skills/app-libs.md). Pages need a default export (`lazy()`).
-- **Tests:** ship tests with the code, ≥ 80% coverage. See [`testing`](.ai/skills/testing.md).
-  Auto-cleanup is **off**.
-- **Types and checks:** prefer `unknown` or generics. `any` (a lint warning) is fine when an exact
-  type adds complexity without safety. No `@ts-expect-error` or `eslint-disable` to dodge an
-  error.
-- **Style is tooling-owned.** Formatting, import, prop and member order, file naming and hooks
-  rules are enforced by ESLint, Prettier and Stylelint. Run `pnpm lint --fix`.
+  [`app-libs`](.ai/skills/app-libs.md).
+- **Tests:** ship them with the code; how to write them, the coverage target and the one surprise
+  of this setup are in [`testing`](.ai/skills/testing.md).
+- **Types:** prefer `unknown` or generics. `any` is fine when an exact type adds complexity
+  without safety, never to get past an error
+  ([ways-of-working §3](.ai/skills/ways-of-working.md#3-definition-of-done)).
+- **Style is tooling-owned.** ESLint, Prettier and Stylelint enforce formatting; the order of
+  imports, props, members and CSS properties; CSS nesting; file and class naming; the hooks
+  rules; `test()` over `it()` and the Testing Library rules; no `process` in the browser; libs
+  imported through `#libs/*`. Run `pnpm lint --fix`; nothing else in this layer restates them.
 
 ## Language
 

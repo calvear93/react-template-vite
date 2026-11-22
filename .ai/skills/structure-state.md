@@ -44,7 +44,7 @@ export const xStore = atom(
 
 ## Styling
 
-- CSS Modules hold component styles. Stylelint enforces property order and nesting.
-- Elements come from the UI kit ([`ui-core`](ui-core.md)); a CSS Module of the app styles with its
-  `--ui-*` tokens, layout included (there are no utility classes); icons are its `Icon`.
+- CSS Modules hold component styles, layout included: there are no utility classes.
+- The elements, tokens and icons they use: [`ui-core`](ui-core.md) → Pick the component and
+  Rules.
 - Global styles live only in `src/app/styles/`.

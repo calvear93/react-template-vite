@@ -12,9 +12,7 @@ The full API for each library is in its README:
   `useInjection<Api>('api')`).
 - Import `useInjection` **relatively from `app.ioc.ts`**, not from `#libs/ioc`.
 - `container.resolve(token)` works outside React too, for example in route loaders.
-- Tests replace the container with
-  `<InversionOfControlProvider values={new Map([[token, mock]])}>`. The map **replaces** the
-  container; it is not merged with it.
+- Replacing the container in a test: [`testing`](testing.md) → Shape.
 
 ## Feature flags (`#libs/feature`, wired in `src/app/app.features.ts`)
 
@@ -32,6 +30,7 @@ The full API for each library is in its README:
 - Routes are `{ <namespace>: RouteDefinition[] } satisfies Record<string, RouteDefinition[]>`.
 - A `Layout` key wraps its children and `loading` sets the Suspense fallback for that branch.
   Use a layout route for guards such as auth (see the router README).
-- `lazy: () => import('./pages/x/X.page.tsx')` code-splits the page, which is why pages need a
-  default export. `loader` works with `useLoaderData`, and `ErrorBoundary` takes an error page.
-- In tests, use `createRouter({ routes, type: 'memory', options: { initialEntries } })`.
+- `lazy: () => import('./pages/x/X.page.tsx')` code-splits the page through its default export
+  ([`structure-state`](structure-state.md) → page files). `loader` works with `useLoaderData`,
+  and `ErrorBoundary` takes an error page.
+- A router in a test: [`testing`](testing.md) → Shape.

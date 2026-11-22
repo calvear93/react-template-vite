@@ -29,17 +29,17 @@ describe(UserCard, () => {
 });
 ```
 
-- Use `test()`, never `it()`. Lint enforces this, along with the Testing Library and jest-dom
-  rules (`screen`, no node access, and so on).
 - Query by role or label first, and use `findBy*` for anything async or lazy (like `lazy()`
   routes and feature variants). Interact with `await userEvent.click(...)`.
 - Code that depends on timers uses `vi.useFakeTimers()`, then `fireEvent` plus
   `await act(() => vi.advanceTimersToNextTimerAsync())`.
 - Wrap what the test needs:
-    - IoC mocks: `<InversionOfControlProvider values={new Map(...)}>`
+    - IoC mocks: `<InversionOfControlProvider values={new Map([[token, mock]])}>`; the map
+      **replaces** the container, it is not merged with it
     - flags: `<FeatureProvider handler={new FeatureHandler({...})}>`
-    - routing: `createRouter({ type: 'memory' })`
+    - routing: `createRouter({ routes, type: 'memory', options: { initialEntries } })`
 - To test a store, call `renderHook(() => useAtom(store))`.
 - To change env in a test, use `vi.stubEnv('APP_X', '…')`, then `vi.unstubAllEnvs()`.
-- Cover the happy path, edge cases and the error path. Coverage target is ≥ 80% (bootstrap
-  `app*`, mocks and `__tests__` are excluded).
+- Cover the happy path, edge cases and the error path. The coverage target is ≥ 80%:
+  `--coverage` reports it and no threshold fails the run; what it leaves out is
+  `vitest.config.ts` → `coverage.exclude` (bootstrap, barrels, mocks, fixtures, `__tests__`).
