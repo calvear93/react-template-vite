@@ -23,7 +23,7 @@ const renderMenu = (props: Partial<UserMenuProps> = {}) => {
 	return onSelect;
 };
 
-const trigger = (name = 'Menú de Ana Pérez') =>
+const trigger = (name: RegExp | string = /^Ana Pérez/u) =>
 	screen.getByRole('button', { name });
 
 describe(UserMenu, () => {
@@ -34,10 +34,21 @@ describe(UserMenu, () => {
 	test('shows the short name of the person, never the full one, and what they are', () => {
 		renderMenu({ className: 'extra', roleLabel: 'Administradora' });
 
-		expect(trigger()).toHaveTextContent('Ana PérezAdministradoraAP');
+		expect(trigger('Ana Pérez Administradora')).toHaveTextContent(
+			'Ana Pérez AdministradoraAP',
+		);
 		expect(trigger()).toHaveAttribute('title', NAME);
 		expect(trigger()).toHaveAttribute('aria-haspopup', 'menu');
 		expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	test('is named by the text it shows, so a voice command that says it finds it', () => {
+		renderMenu({ roleLabel: 'Administradora' });
+
+		const button = trigger('Ana Pérez Administradora');
+
+		// the avatar's initials are not part of it (aria-hidden), and no label replaces it
+		expect(button).not.toHaveAttribute('aria-label');
 	});
 
 	test('opens a menu that starts with who it is', async () => {

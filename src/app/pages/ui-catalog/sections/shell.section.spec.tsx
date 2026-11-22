@@ -49,7 +49,7 @@ describe(ShellSection, () => {
 
 	test('opens the settings from the menu of the user, and closes them', async () => {
 		await userEvent.click(
-			screen.getByRole('button', { name: 'Menu of Anna Schmidt' }),
+			screen.getByRole('button', { name: /^Anna Schmidt/u }),
 		);
 		await userEvent.click(
 			screen.getByRole('menuitem', { name: 'Settings' }),
@@ -78,7 +78,7 @@ describe(ShellSection, () => {
 
 	test('says the session would end', async () => {
 		await userEvent.click(
-			screen.getByRole('button', { name: 'Menu of Anna Schmidt' }),
+			screen.getByRole('button', { name: /^Anna Schmidt/u }),
 		);
 		await userEvent.click(
 			screen.getByRole('menuitem', { name: 'Sign out' }),

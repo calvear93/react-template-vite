@@ -44,8 +44,14 @@
 		min-inline-size: 0;
 		line-height: 1.25;
 
+		/* only the avatar shows; the texts still name the button */
 		@media (width <= 600px) {
-			display: none;
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			white-space: nowrap;
+			clip-path: inset(50%);
 		}
 	}
 

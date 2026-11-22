@@ -67,11 +67,13 @@
 		&[data-loading] {
 			cursor: progress;
 
-			/* the spinner takes the place of what the button says, which keeps its width. The
-			   label has no box of its own (display: contents), so an opacity would not reach
-			   its text: it is hidden, which its text inherits */
+			/* the spinner takes the place of what the button says, which keeps its width and
+			   its name. The label has no box of its own (display: contents), so an opacity would
+			   not reach its text, and a hidden one would drop out of the button's name (WCAG
+			   4.1.2): its text turns transparent, in forced colors too */
 			& .label {
-				visibility: hidden;
+				color: transparent;
+				forced-color-adjust: none;
 			}
 
 			& .icon {

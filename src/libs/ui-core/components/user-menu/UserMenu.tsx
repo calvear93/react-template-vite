@@ -50,9 +50,10 @@ export const UserMenu = ({
 			}
 			label={label ?? texts.menuOf(short)}
 			renderTrigger={(trigger) => (
+				// named by the text it shows (WCAG 2.5.3): a voice command that says it finds it
 				<button
 					{...trigger}
-					aria-label={label ?? texts.menuOf(short)}
+					aria-label={label}
 					className={styles.trigger}
 					title={name}
 					type='button'
@@ -60,7 +61,10 @@ export const UserMenu = ({
 					<span className={styles.texts}>
 						<span className={styles.name}>{short}</span>
 						{roleLabel && (
-							<span className={styles.role}>{roleLabel}</span>
+							<>
+								{/* a space in its name; the column does not draw it */}{' '}
+								<span className={styles.role}>{roleLabel}</span>
+							</>
 						)}
 					</span>
 					<Avatar name={short} size='sm' src={photo} />

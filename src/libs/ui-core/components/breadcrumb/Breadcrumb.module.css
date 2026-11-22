@@ -21,12 +21,16 @@
 		align-items: center;
 	}
 
-	/* a target of 24px at least, in a line of 20 */
+	/* a target of 24px at least (WCAG 2.5.8), whatever the line height of its text: the padding
+	   alone left 23.5px in a line of 19.5 */
 	.link {
+		display: inline-flex;
+		align-items: center;
 		padding-block: var(--ui-space-2);
 		color: inherit;
 		text-decoration: none;
 		border-radius: var(--ui-space-4);
+		min-block-size: 24px;
 
 		@media (forced-colors: active) {
 			text-decoration: underline;

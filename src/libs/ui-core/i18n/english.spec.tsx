@@ -79,7 +79,7 @@ describe('the kit in English', () => {
 		expect(screen.getByText('Loading')).toBeInTheDocument();
 	});
 
-	test('says yes, no, all and optional in English', () => {
+	test('says yes, no, all and optional in English', async () => {
 		render(
 			<>
 				<DataGrid entries={[{ label: 'Active', value: true }]} />
@@ -95,10 +95,15 @@ describe('the kit in English', () => {
 		expect(screen.getByText('Yes')).toBeVisible();
 		expect(screen.getByText('All')).toBeVisible();
 		expect(screen.getByText('(optional)')).toBeVisible();
-		expect(
-			screen.getByRole('button', { name: 'Menu of John Tolkien' }),
-		).toBeVisible();
 		expect(screen.getByText('13%')).toBeVisible();
+
+		// the button is named by what it shows; its menu says whose it is
+		await userEvent.click(
+			screen.getByRole('button', { name: 'John Tolkien' }),
+		);
+		expect(
+			screen.getByRole('menu', { name: 'Menu of John Tolkien' }),
+		).toBeVisible();
 	});
 
 	test('counts and pages as English writes its numbers', () => {
