@@ -37,7 +37,7 @@
 		white-space: nowrap;
 		text-align: start;
 		text-transform: uppercase;
-		background-color: var(--ui-color-surface-2);
+		background-color: var(--ui-color-table-head);
 		border-block-end: 1px solid var(--ui-color-line);
 	}
 
