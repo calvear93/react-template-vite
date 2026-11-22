@@ -19,6 +19,7 @@ import { undoChange } from '../../internal/undo-change.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { useMaskedCaret } from '../../internal/use-masked-caret.hook.ts';
 import { useOutsidePress } from '../../internal/use-outside-press.hook.ts';
+import { useValidity } from '../../internal/use-validity.hook.ts';
 
 type TimeProblem = keyof UiTexts['timeMessages'];
 
@@ -98,6 +99,15 @@ export const useTimePicker = ({
 
 	const problem = isChecked ? time.problem : undefined;
 	const limit = problem === 'min' ? limits.min : limits.max;
+	const pendingLimit = time.problem === 'min' ? limits.min : limits.max;
+
+	// a missing time is the native required of the field; a wrong one stops the form too
+	useValidity(
+		input,
+		time.problem && time.problem !== 'required'
+			? messages[time.problem].replace('{time}', pendingLimit ?? '')
+			: undefined,
+	);
 
 	useOutsidePress(isOpen, [root], () => setIsOpen(false));
 

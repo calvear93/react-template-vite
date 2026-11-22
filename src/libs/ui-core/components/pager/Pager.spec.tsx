@@ -29,6 +29,11 @@ describe(Pager, () => {
 			says: '210 casos · página 2 de 9',
 		},
 		{ props: { page: 1, pages: 0, size: 25, total: 0 }, says: '0 casos' },
+		// a page past the last (its last row just removed) counts as the last one
+		{
+			props: { page: 3, pages: 2, size: 25, total: 50 },
+			says: 'Mostrando 26–50 de 50 casos',
+		},
 	])('says what is shown: «$says»', ({ props, says }) => {
 		render(<Pager className='extra' noun={['caso', 'casos']} {...props} />);
 

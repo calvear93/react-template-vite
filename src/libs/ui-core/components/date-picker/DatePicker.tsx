@@ -32,6 +32,7 @@ import { undoChange } from '../../internal/undo-change.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { useMaskedCaret } from '../../internal/use-masked-caret.hook.ts';
 import { useOutsidePress } from '../../internal/use-outside-press.hook.ts';
+import { useValidity } from '../../internal/use-validity.hook.ts';
 import { writeInput } from '../../internal/write-input.ts';
 import { Button } from '../button/Button.tsx';
 import { Calendar } from '../calendar/Calendar.tsx';
@@ -182,16 +183,21 @@ export const DatePicker = ({
 			setText(displayIsoDate(value, locale));
 	}
 
-	const message =
-		isChecked && date.problem
-			? worded(problems[date.problem], {
-					...blanks,
-					date: displayIsoDate(
-						date.problem === 'min' ? min : max,
-						locale,
-					),
-				})
-			: undefined;
+	// what a problem of the date says, its blanks filled
+	const say = (problem: DateProblem) =>
+		worded(problems[problem], {
+			...blanks,
+			date: displayIsoDate(problem === 'min' ? min : max, locale),
+		});
+	const message = isChecked && date.problem ? say(date.problem) : undefined;
+
+	// a missing date is the native required of the field; a wrong one stops the form too
+	useValidity(
+		input,
+		date.problem && date.problem !== 'required'
+			? say(date.problem)
+			: undefined,
+	);
 
 	useOutsidePress(isOpen, [root], () => setIsOpen(false));
 

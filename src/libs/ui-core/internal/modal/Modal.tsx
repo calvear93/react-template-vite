@@ -12,6 +12,37 @@ import styles from './Modal.module.css';
 const FIELDS =
 	'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)';
 
+// what opened each modal: the one a modal opened from another on its way out goes back to
+const openers = new WeakMap<Element, Element | null>();
+
+/**
+ * What the focus goes back to when `node` closes: what has it now, unless that is
+ * about to leave the page. A modal opened from another on its way out (an
+ * AlertDialog answered, then a Dialog) goes back to what opened that one; one
+ * opened from a popover, which closes as the focus moves, to the popover's trigger.
+ *
+ * @param node - the dialog that opens
+ *
+ * @returns what takes the focus back when it closes
+ */
+const openerOf = (node: HTMLDialogElement) => {
+	const from = document.activeElement;
+
+	if (!from) return from;
+
+	const host = from.closest('dialog');
+
+	if (host && host !== node && host.dataset.leaving !== undefined)
+		return openers.get(host) ?? from;
+
+	const panel = from.closest('[popover]');
+	const trigger =
+		panel?.id &&
+		document.querySelector(`[aria-controls="${CSS.escape(panel.id)}"]`);
+
+	return trigger || from;
+};
+
 /**
  * The modal surface under Dialog, AlertDialog and Drawer, on the native `<dialog>`
  * (`showModal()`: the focus stays inside, the rest of the page is inert, it lives in
@@ -46,7 +77,9 @@ export const Modal = ({
 
 		if (!node || !isPresent) return;
 
-		const opener = document.activeElement;
+		const opener = openerOf(node);
+
+		openers.set(node, opener);
 
 		if (!node.open) node.showModal();
 
@@ -68,8 +101,15 @@ export const Modal = ({
 				node.close();
 			}
 
-			// back to what opened it, if it is still in the page
-			if (opener instanceof HTMLElement && opener.isConnected)
+			// back to what opened it, if it is still in the page; not out of another modal
+			// opened meanwhile (it gives the focus back itself when it closes)
+			const elsewhere = document.activeElement?.closest('dialog[open]');
+
+			if (
+				opener instanceof HTMLElement &&
+				opener.isConnected &&
+				(!elsewhere || elsewhere === node)
+			)
 				opener.focus();
 		};
 	}, [initialFocus, isPresent]);

@@ -23,6 +23,7 @@ import { mergeRefs } from '../../internal/merge-refs.ts';
 import { undoChange } from '../../internal/undo-change.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { useMaskedCaret } from '../../internal/use-masked-caret.hook.ts';
+import { useValidity } from '../../internal/use-validity.hook.ts';
 import control from '../../internal/control/control.module.css';
 
 const isRutCharacter = (character: string) => /[\dk]/iu.test(character);
@@ -91,6 +92,10 @@ export const InputRut = ({
 			onValueChange?.(normalizeRut(first), rutStatus(first));
 	});
 	const texts = { ...useTexts().rutMessages, ...defined(messages) };
+
+	// a wrong RUT is sent as '': the form is stopped with why instead
+	useValidity(input, texts[status as keyof UiTexts['rutMessages']]);
+
 	const message = isChecked
 		? texts[status as keyof UiTexts['rutMessages']]
 		: undefined;

@@ -40,19 +40,20 @@ const findCities = (query: string) => {
 
 /** A search that takes its time, as a real one does; “error” fails. */
 const findPeople = async (query: string, signal: AbortSignal) => {
-	const wait = Promise.withResolvers<undefined>();
-	const timer = setTimeout(() => wait.resolve(undefined), 350);
 	const sought = fold(query);
+	// a plain Promise: Promise.withResolvers is newer than the browser floor
+	await new Promise<void>((resolve) => {
+		const timer = setTimeout(resolve, 350);
 
-	signal.addEventListener(
-		'abort',
-		() => {
-			clearTimeout(timer);
-			wait.resolve(undefined);
-		},
-		{ once: true },
-	);
-	await wait.promise;
+		signal.addEventListener(
+			'abort',
+			() => {
+				clearTimeout(timer);
+				resolve();
+			},
+			{ once: true },
+		);
+	});
 
 	if (sought === 'error') throw new Error('Demo: the search failed');
 

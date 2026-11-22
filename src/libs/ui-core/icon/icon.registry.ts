@@ -437,4 +437,4 @@ export const ICONS = {
 export type IconName = keyof typeof ICONS;
 
 /** Every icon name, sorted. */
-export const ICON_NAMES = (Object.keys(ICONS) as IconName[]).toSorted();
+export const ICON_NAMES = (Object.keys(ICONS) as IconName[]).sort();

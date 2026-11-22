@@ -26,6 +26,7 @@ import { mergeRefs } from '../../internal/merge-refs.ts';
 import { undoChange } from '../../internal/undo-change.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { useMaskedCaret } from '../../internal/use-masked-caret.hook.ts';
+import { useValidity } from '../../internal/use-validity.hook.ts';
 import control from '../../internal/control/control.module.css';
 import styles from './InputAmount.module.css';
 
@@ -148,9 +149,11 @@ export const InputAmount = ({
 		if (first !== text) onValueChange?.(parseAmount(first, money));
 	});
 
-	const message = isChecked
-		? limitMessage(broken, texts, { max, min }, money)
-		: undefined;
+	const problem = limitMessage(broken, texts, { max, min }, money);
+	const message = isChecked ? problem : undefined;
+
+	// an amount out of its limits stops the form, with why
+	useValidity(input, problem);
 	const field = useFieldControl({
 		...props,
 		'aria-invalid': message ? true : props['aria-invalid'],

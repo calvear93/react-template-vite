@@ -14,8 +14,8 @@
 		"test:release": "env -m test : vitest",
 		"env:schema": "env schema -e dev -m build",
 		"lint": "eslint --cache --cache-location node_modules/.cache/eslint/",
-		"stylelint": "stylelint --cache src/**/*.css --cache-location node_modules/.cache/stylelint/",
-		"format": "prettier --cache --write **/*.{ts,cts,mts,tsx,css,json,html,md,yml,yaml,webmanifest}",
+		"stylelint": "stylelint --cache \"src/**/*.css\" --cache-location node_modules/.cache/stylelint/",
+		"format": "prettier --cache --write \"**/*.{ts,cts,mts,tsx,css,json,html,md,yml,yaml,webmanifest}\"",
 		"clean": "pnpx del-cli dist reports **/*.tsbuildinfo .node_modules",
 		"preview": "pnpm build:dev && env -e dev -m build : vite preview",
 		"gen:icons": "node scripts/generate-icons.mjs"

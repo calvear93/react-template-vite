@@ -33,7 +33,8 @@ const serialize = (data: FormData) => JSON.stringify([...data.entries()]);
 /**
  * The filters of a list, as a form of uncontrolled fields: `onSubmit` gets their
  * values. With `autoSubmit` they apply by themselves: a select, a checkbox or a
- * picked date at once, a text once the typing stops, Enter at once; the field
+ * picked date at once, a text once the typing stops, Enter at once (a filter
+ * that is not right yet waits); the field
  * being typed in keeps the focus, and values that did not change since they were
  * last applied are not applied again. A reset button (`type='reset'`) clears and
  * applies.
@@ -62,11 +63,18 @@ export const FilterBar = ({
 	const form = useRef<HTMLFormElement>(null);
 	const applied = useRef<string>(undefined);
 
-	/** Applies the filters by themselves, unless they are the ones already applied. */
+	/**
+	 * Applies the filters by themselves, unless they are the ones already applied. A
+	 * filter half typed (a date, a RUT) waits until it is right: it is not applied as
+	 * none, and Enter says what is wrong with it.
+	 */
 	const apply = () => {
 		const node = form.current;
 
-		if (node && serialize(new FormData(node)) !== applied.current)
+		if (
+			node?.checkValidity() &&
+			serialize(new FormData(node)) !== applied.current
+		)
 			node.requestSubmit();
 	};
 

@@ -144,6 +144,23 @@ describe(computePosition, () => {
 		},
 	);
 
+	test.each([
+		{
+			case: 'the height given',
+			expected: 150,
+			options: { maxHeight: 150 },
+		},
+		{ case: 'the viewport', expected: 784, options: {} },
+		{ case: 'the margin', expected: 760, options: { margin: 20 } },
+	])('is limited beside its anchor to $case', ({ expected, options }) => {
+		expect(
+			computePosition(anchorAt(300), POPUP, VIEWPORT, {
+				...options,
+				side: 'right',
+			}).maxHeight,
+		).toBe(expected);
+	});
+
 	test('keeps a popup beside its anchor inside the viewport', () => {
 		expect(
 			computePosition(anchorAt(10), POPUP, VIEWPORT, { side: 'right' })

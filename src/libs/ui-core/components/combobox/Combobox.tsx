@@ -99,7 +99,8 @@ const ComboboxResult = memo(Result) as typeof Result;
  * item (null once the text is edited) and `name` sends its key with the form;
  * leaving a text that was not picked is said under the box. With `clearOnPick`
  * nothing is kept: the box empties after each pick, ready for the next one (to
- * add people to a list). A reset of its form puts it back to `defaultValue`.
+ * add people to a list); a `required` box is then only said to be (the form
+ * checks what was picked). A reset of its form puts it back to `defaultValue`.
  * `className` goes to the wrapper; every other prop and the `ref` go to the
  * input. Its `onChange` is the one of that input: it hears what is typed in the
  * box, not a result that is picked, which `onValueChange` hears.
@@ -144,7 +145,7 @@ export const Combobox = <T,>({
 	const anchor = useRef<HTMLSpanElement>(null);
 	const input = useRef<HTMLInputElement>(null);
 	const list = useRef<HTMLDivElement>(null);
-	const field = useFieldControl(props);
+	const { required, ...field } = useFieldControl(props);
 	const keyOf = getKey ?? getLabel;
 	const box = useCombobox({
 		clearOnPick,
@@ -177,6 +178,11 @@ export const Combobox = <T,>({
 					)}
 					aria-expanded={box.isOpen}
 					aria-invalid={isWrong ? true : field['aria-invalid']}
+					// with clearOnPick the box empties at each pick: a native required would stop
+					// the form after every pick, so it is only said
+					aria-required={
+						clearOnPick && required ? true : field['aria-required']
+					}
 					className={cx(control.control, control[size], styles.input)}
 					onBlur={(event) => {
 						box.handleBlur();
@@ -191,6 +197,7 @@ export const Combobox = <T,>({
 						box.handleKeyDown(event);
 					}}
 					ref={mergeRefs(input, ref)}
+					required={clearOnPick ? undefined : required}
 					role='combobox'
 					value={box.text}
 				/>

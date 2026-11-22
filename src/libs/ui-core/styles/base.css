@@ -68,9 +68,22 @@
 		scrollbar-width: thin;
 	}
 
+	/* a link is told by its color, and underlined under the pointer; always underlined only for
+	   who asks for it (data-links below) or with high contrast. Without the none the browser's own
+	   underline stays, and that preference changes nothing */
 	a {
 		color: var(--ui-color-link);
+		text-decoration-line: none;
 		text-underline-offset: 2px;
+
+		/* forced colors paint links like the text around them */
+		@media (forced-colors: active) {
+			text-decoration-line: underline;
+		}
+
+		&:hover {
+			text-decoration-line: underline;
+		}
 	}
 
 	:focus-visible {

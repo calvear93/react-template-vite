@@ -74,6 +74,31 @@ describe(InputRut, () => {
 		expect(onValueChange).toHaveBeenCalledWith('', 'incomplete');
 	});
 
+	test('stops its form while the RUT is wrong, instead of sending it empty', async () => {
+		const onSubmit = vi.fn((event: Event) => event.preventDefault());
+
+		render(
+			<form aria-label='Paciente'>
+				<InputRut aria-label='RUT' name='rut' />
+				<button type='submit'>Buscar</button>
+			</form>,
+		);
+		screen.getByRole('form').addEventListener('submit', onSubmit);
+
+		const input = screen.getByRole('textbox', { name: 'RUT' });
+
+		await userEvent.type(input, '123456789');
+		await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+		expect(onSubmit).not.toHaveBeenCalled();
+		expect(input).toHaveProperty('validationMessage', 'RUT no válido');
+
+		await userEvent.type(input, '{Backspace}5');
+		await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+
+		expect(onSubmit).toHaveBeenCalledOnce();
+	});
+
 	test('never refuses a paste: it keeps what is a RUT', async () => {
 		render(<InputRut aria-label='RUT' />);
 
@@ -113,7 +138,12 @@ describe(InputRut, () => {
 
 		await userEvent.type(input, '12345');
 
-		expect(input).toBeValid();
+		// not said while it is still being typed, though its form is told
+		expect(input).not.toHaveAttribute('aria-invalid');
+		expect(input).toHaveProperty(
+			'validationMessage',
+			'Escriba el RUT completo, con su dígito verificador',
+		);
 
 		await userEvent.tab();
 

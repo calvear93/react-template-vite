@@ -518,4 +518,46 @@ describe(FormDialog, () => {
 		expect(dialog).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Abrir' })).toHaveFocus();
 	});
+
+	test('opened from another on its way out, gives the focus back to what opened the first', async () => {
+		const animations = mockAnimations();
+
+		const Chain = () => {
+			const [step, setStep] = useState<'first' | 'none' | 'second'>(
+				'none',
+			);
+
+			return (
+				<>
+					<button onClick={() => setStep('first')} type='button'>
+						Abrir
+					</button>
+					<Dialog
+						open={step === 'first'}
+						title='Revisar'
+						onOpenChange={() => setStep('none')}
+					>
+						<button onClick={() => setStep('second')} type='button'>
+							Seguir
+						</button>
+					</Dialog>
+					<Dialog
+						open={step === 'second'}
+						title='Detalle'
+						onOpenChange={() => setStep('none')}
+					/>
+				</>
+			);
+		};
+
+		render(<Chain />);
+		await open();
+		await userEvent.click(screen.getByRole('button', { name: 'Seguir' }));
+		await act(() => animations.finish());
+		await userEvent.keyboard('{Escape}');
+		await act(() => animations.finish());
+
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Abrir' })).toHaveFocus();
+	});
 });

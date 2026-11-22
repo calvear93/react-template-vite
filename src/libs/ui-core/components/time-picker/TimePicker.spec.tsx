@@ -110,13 +110,28 @@ describe(TimePicker, () => {
 			expect(onValueChange).toHaveBeenLastCalledWith('09:30');
 		});
 
+		test('tells its form a wrong time, which is not sent empty', async () => {
+			renderPicker();
+
+			await userEvent.type(field(), '25:00');
+
+			expect(field()).toHaveProperty(
+				'validationMessage',
+				expect.stringContaining(INVALID),
+			);
+
+			await userEvent.clear(field());
+
+			expect(field()).toHaveProperty('validationMessage', '');
+		});
+
 		test('says a time is not one once the field is left, and until it is right', async () => {
 			renderPicker();
 
 			await userEvent.type(field(), '25:00');
 
 			// not while it is still being typed
-			expect(field()).toBeValid();
+			expect(field()).not.toHaveAttribute('aria-invalid');
 
 			await leave();
 

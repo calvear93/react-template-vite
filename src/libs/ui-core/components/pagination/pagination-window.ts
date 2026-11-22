@@ -15,7 +15,7 @@
 export const paginationWindow = (page: number, pages: number) => {
 	const shown = [...new Set([1, page, page + 1, page - 1, pages])]
 		.filter((number) => number >= 1 && number <= pages)
-		.toSorted((a, b) => a - b);
+		.sort((a, b) => a - b);
 
 	return shown.flatMap((number, index) =>
 		index > 0 && number - shown[index - 1] > 1 ? [null, number] : [number],

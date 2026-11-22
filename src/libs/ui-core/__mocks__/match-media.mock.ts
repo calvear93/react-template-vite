@@ -1,4 +1,4 @@
-import { onTestFinished, vi } from 'vitest';
+import { onTestFinished } from 'vitest';
 
 /**
  * Replaces `matchMedia` with one whose answers the test controls (happy-dom does not know
@@ -33,16 +33,26 @@ export const mockMatchMedia = (initial: Record<string, boolean> = {}) => {
 		return list;
 	};
 
-	vi.stubGlobal('matchMedia', listOf);
-	// a test that fails before its end must not leave it to the next one
-	onTestFinished(() => {
-		vi.unstubAllGlobals();
+	// only matchMedia is put back: vi.unstubAllGlobals would undo the other stubs of the test too
+	const original = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia');
+	let restored = false;
+	const restore = () => {
+		if (restored) return;
+		restored = true;
+		if (original) Object.defineProperty(globalThis, 'matchMedia', original);
+		else Reflect.deleteProperty(globalThis, 'matchMedia');
+	};
+
+	Object.defineProperty(globalThis, 'matchMedia', {
+		configurable: true,
+		value: listOf,
+		writable: true,
 	});
+	// a test that fails before its end must not leave it to the next one
+	onTestFinished(restore);
 
 	return {
-		restore: () => {
-			vi.unstubAllGlobals();
-		},
+		restore,
 		set: (media: string, matches: boolean) => {
 			const list = listOf(media);
 

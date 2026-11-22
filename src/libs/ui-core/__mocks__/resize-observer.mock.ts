@@ -35,22 +35,36 @@ export const mockResizeObserver = () => {
 		readonly unobserve = vi.fn();
 	}
 
-	vi.stubGlobal('ResizeObserver', FakeResizeObserver);
-	// a test that fails before its end must not leave it to the next one
-	onTestFinished(() => {
-		vi.unstubAllGlobals();
+	// only ResizeObserver is put back: vi.unstubAllGlobals would undo the other stubs of the test too
+	const original = Object.getOwnPropertyDescriptor(
+		globalThis,
+		'ResizeObserver',
+	);
+	let restored = false;
+	const restore = () => {
+		if (restored) return;
+		restored = true;
+		if (original)
+			Object.defineProperty(globalThis, 'ResizeObserver', original);
+		else Reflect.deleteProperty(globalThis, 'ResizeObserver');
+	};
+
+	Object.defineProperty(globalThis, 'ResizeObserver', {
+		configurable: true,
+		value: FakeResizeObserver,
+		writable: true,
 	});
+	// a test that fails before its end must not leave it to the next one
+	onTestFinished(restore);
 
 	return {
+		restore,
 		/** How many observers watch something now. */
 		get count() {
 			return watching.size;
 		},
 		resize: () => {
 			for (const observer of watching) observer.notify();
-		},
-		restore: () => {
-			vi.unstubAllGlobals();
 		},
 	};
 };

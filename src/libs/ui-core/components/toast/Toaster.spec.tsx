@@ -102,6 +102,40 @@ describe(Toaster, () => {
 		expect(screen.queryByText('No se pudo enviar')).not.toBeInTheDocument();
 	});
 
+	test('does not stack the same toast: the one on screen starts its time again', () => {
+		render(<Toaster />);
+
+		let first = 0;
+		let again = 0;
+
+		act(() => {
+			first = toast('No se pudo cargar', { tone: 'danger' });
+			again = toast('No se pudo cargar', { tone: 'danger' });
+		});
+
+		expect(again).toBe(first);
+		expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+		act(() => {
+			toast('Guardado', { duration: 1000 });
+		});
+		act(() => {
+			vi.advanceTimersByTime(800);
+			toast('Guardado', { duration: 1000 });
+		});
+		act(() => {
+			vi.advanceTimersByTime(800);
+		});
+
+		expect(screen.getByText('Guardado')).toBeInTheDocument();
+
+		act(() => {
+			vi.advanceTimersByTime(60_000);
+		});
+
+		expect(screen.queryByText('Guardado')).not.toBeInTheDocument();
+	});
+
 	test('keeps a toast without a duration until it is closed', () => {
 		render(<Toaster closeLabel='Quitar aviso' />);
 

@@ -77,9 +77,11 @@
 			margin-block-end: 0;
 		}
 
+		/* the text's own color: the underline is what tells it apart */
 		& a {
 			color: inherit;
 			font-weight: 600;
+			text-decoration-line: underline;
 		}
 	}
 

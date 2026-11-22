@@ -180,13 +180,15 @@ export const useCombobox = <T>({
 
 		request.current?.abort();
 		setNote('searching');
+		// the results in sight are of the old text: none of them is the one Enter takes
+		setActive(-1);
 		typing.run(query);
 	};
 
 	const handleEnter = (event: KeyboardEvent<HTMLInputElement>) => {
 		// Enter never sends the form from a search that is open or on its way
 		if (isOpen || note === 'searching') event.preventDefault();
-		if (isOpen && active >= 0) pick(items[active]);
+		if (isOpen && active >= 0 && note !== 'searching') pick(items[active]);
 	};
 
 	const handleArrow = (
@@ -197,6 +199,10 @@ export const useCombobox = <T>({
 
 		if (isOpen) {
 			event.preventDefault();
+
+			// the arrows wait for the results of what is typed
+			if (note === 'searching') return;
+
 			setActive(Math.max(0, Math.min(active + step, items.length - 1)));
 		} else if (step > 0 && query.length >= minLength) {
 			// ↓ on a closed box looks again for what it holds

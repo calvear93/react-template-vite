@@ -28,7 +28,7 @@ const SizeSelect = ({
 	const id = useId();
 	const offered = [...new Set([...sizes, size ?? 0])]
 		.filter((value) => value > 0)
-		.toSorted((a, b) => a - b);
+		.sort((a, b) => a - b);
 
 	return (
 		<span className={styles.option}>
@@ -141,14 +141,16 @@ export const Pager = ({
 	const noun = givenNoun ?? texts.noun;
 	const figure = (value: number) => formatNumber(value, locale);
 	const count = Math.max(Math.trunc(pages) || 1, 1);
+	// a page past the last (its last row just removed) counts as the last one
+	const current = Math.min(Math.max(page, 1), count);
 	const counted = `${figure(total)} ${plural(total, noun[0], noun[1], locale)}`;
 	const summary = size
 		? texts.range(
-				figure((page - 1) * size + 1),
-				figure(Math.min(page * size, total)),
+				figure((current - 1) * size + 1),
+				figure(Math.min(current * size, total)),
 				counted,
 			)
-		: `${counted} · ${texts.pageOf(figure(page), figure(count))}`;
+		: `${counted} · ${texts.pageOf(figure(current), figure(count))}`;
 
 	return (
 		<div className={cx(styles.root, className)} {...props}>

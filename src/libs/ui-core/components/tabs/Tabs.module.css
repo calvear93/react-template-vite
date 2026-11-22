@@ -1,4 +1,7 @@
-/* The variants (box, vertical) change the tabs through custom properties of the root. */
+/* The variants (box, vertical) change the tabs through custom properties of the root. The line
+   under a row of tabs is drawn inside the list (an inset shadow), so the line of the chosen tab
+   covers it without leaving the list: a list that scrolls sideways never scrolls down by a pixel
+   (a border under it does that only with forced colors, where shadows are not drawn). */
 @layer ui.components {
 	.root {
 		--ui-tabs-list-line: var(--ui-color-line);
@@ -33,7 +36,11 @@
 		align-items: flex-end;
 		max-inline-size: 100%;
 		overflow-x: auto;
-		border-block-end: 1px solid var(--ui-tabs-list-line);
+		box-shadow: inset 0 -1px 0 var(--ui-tabs-list-line);
+
+		@media (forced-colors: active) {
+			border-block-end: 1px solid var(--ui-tabs-list-line);
+		}
 
 		.box > & {
 			display: inline-flex;
@@ -44,12 +51,15 @@
 			border-radius: var(--ui-radius-base);
 		}
 
+		/* a column of tabs does not scroll: its chosen tab covers the line beside it */
 		.vertical > & {
 			flex: none;
 			flex-direction: column;
 			align-items: stretch;
+			overflow-x: visible;
 			border-block-end: 0;
 			border-inline-end: 1px solid var(--ui-tabs-list-line);
+			box-shadow: none;
 		}
 	}
 
@@ -75,7 +85,6 @@
 			box-shadow var(--ui-duration-normal) var(--ui-easing-default),
 			border-color var(--ui-duration-normal) var(--ui-easing-default);
 		min-block-size: var(--ui-tabs-tab-height);
-		margin-block-end: -1px;
 		border-block-end: 2px solid transparent;
 
 		&:hover {

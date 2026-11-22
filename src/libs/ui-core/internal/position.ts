@@ -96,7 +96,7 @@ const placeBeside = (
 	const height = Math.min(popup.height, maxHeight);
 
 	return {
-		maxHeight: Math.max(height, viewport.height - 2 * margin),
+		maxHeight: Math.min(maxHeight, viewport.height - 2 * margin),
 		side,
 		left: fit(
 			side === 'left'

@@ -65,7 +65,7 @@ const ReportList = () => {
 			(!filters.state || report.state === filters.state) &&
 			(report.folio.toLowerCase().includes(query) ||
 				report.worker.toLowerCase().includes(query)),
-	).toSorted(
+	).sort(
 		(a, b) =>
 			compare(a, b, sort.column, byText) *
 			(sort.direction === 'asc' ? 1 : -1),

@@ -9,6 +9,8 @@ export interface ToastItem {
 	message: ReactNode;
 	tone: Exclude<Tone, 'neutral'>;
 	description?: ReactNode;
+	/** How many times it was asked while on screen: each one starts its time again. */
+	times?: number;
 }
 
 export interface ToastOptions {
@@ -34,7 +36,9 @@ const emit = (next: readonly ToastItem[]) => {
  * `danger` one stays until it is closed (give it a `duration` to change that).
  * Callable from anywhere (a handler, a service): the Toaster of UiProvider shows
  * it. What must be read before going on is an Alert, and the error of a dialog
- * goes inside the dialog: a toast under a modal cannot be reached.
+ * goes inside the dialog: a toast under a modal cannot be reached. The same text
+ * and tone asked again while it is on screen does not stack: the one there starts
+ * its time again.
  *
  * @example
  * ```ts
@@ -51,6 +55,26 @@ export const toast = (
 	message: ReactNode,
 	{ description, duration, tone = 'info' }: ToastOptions = {},
 ) => {
+	const same = items.find(
+		(item) =>
+			typeof message === 'string' &&
+			item.message === message &&
+			item.description === description &&
+			item.tone === tone,
+	);
+
+	if (same) {
+		emit(
+			items.map((item) =>
+				item === same
+					? { ...item, times: (item.times ?? 1) + 1 }
+					: item,
+			),
+		);
+
+		return same.id;
+	}
+
 	const id = ++lastId;
 
 	emit([

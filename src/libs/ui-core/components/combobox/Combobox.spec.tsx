@@ -469,6 +469,29 @@ describe(Combobox, () => {
 		expect(onSubmit).toHaveBeenCalledOnce();
 	});
 
+	test('never takes with Enter a result of the text typed before', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+
+		const onValueChange = vi.fn();
+
+		renderBox({ delay: 300, onValueChange });
+
+		await userEvent.type(box(), 'san');
+		await vi.advanceTimersByTimeAsync(300);
+		await option('Santiago');
+		// the old results are still in sight while the new search waits
+		await userEvent.type(box(), ' b{ArrowDown}{Enter}');
+
+		expect(onValueChange).not.toHaveBeenCalled();
+		expect(box()).not.toHaveAttribute('aria-activedescendant');
+
+		await vi.advanceTimersByTimeAsync(300);
+		await option(SAN_BERNARDO.name);
+		await userEvent.keyboard('{Enter}');
+
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(SAN_BERNARDO);
+	});
+
 	test('keeps nothing with `clearOnPick`: it gives the item and empties', async () => {
 		const onValueChange = vi.fn();
 
@@ -541,6 +564,36 @@ describe(Combobox, () => {
 
 		expect(input).toBeRequired();
 		expect(input).toHaveAccessibleDescription('Escriba al menos 2 letras');
+	});
+
+	test('with `clearOnPick` it is only said to be required: its box empties at each pick', async () => {
+		const onSubmit = vi.fn((event: Event) => event.preventDefault());
+
+		render(
+			<form aria-label='Equipo'>
+				<Field label='Persona' required>
+					<Combobox
+						clearOnPick
+						delay={0}
+						getLabel={(commune: Commune) => commune.name}
+						search={find}
+					/>
+				</Field>
+				<button type='submit'>Agregar</button>
+			</form>,
+		);
+		screen.getByRole('form').addEventListener('submit', onSubmit);
+
+		// said, not native: toBeRequired reads aria-required too
+		expect(box()).toHaveProperty('required', false);
+		expect(box()).toHaveAttribute('aria-required', 'true');
+
+		await userEvent.type(box(), 'san');
+		await option('Santiago');
+		await userEvent.keyboard('{Enter}');
+		await userEvent.click(screen.getByRole('button', { name: 'Agregar' }));
+
+		expect(onSubmit).toHaveBeenCalledOnce();
 	});
 
 	test('takes other texts, and passes on what happens in its box', async () => {

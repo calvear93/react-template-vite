@@ -178,6 +178,36 @@ describe(FilterBar, () => {
 		]);
 	});
 
+	test('waits for a date that is half typed: it is not applied as none', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+
+		const applied: Record<string, FormDataEntryValue>[] = [];
+
+		render(
+			<FilterBar
+				aria-label='Filtros'
+				autoSubmit
+				onSubmit={(data) => applied.push(Object.fromEntries(data))}
+			>
+				<DatePicker aria-label='Desde' name='from' />
+			</FilterBar>,
+		);
+
+		const from = screen.getByRole('textbox', { name: 'Desde' });
+
+		await userEvent.type(from, '04112026');
+		await userEvent.type(from, '{Backspace}');
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(applied).toStrictEqual([{ from: '2026-11-04' }]);
+		expect(from).toHaveValue('04-11-202');
+
+		await userEvent.clear(from);
+		await vi.advanceTimersByTimeAsync(1000);
+
+		expect(applied).toStrictEqual([{ from: '2026-11-04' }, { from: '' }]);
+	});
+
 	test('clears and applies with its reset button', async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 

@@ -38,11 +38,15 @@ const follow = (
 	shown: readonly Shown[],
 	items: readonly ToastItem[],
 ): Shown[] => {
-	const kept = new Set(items.map((item) => item.id));
+	const kept = new Map(items.map((item) => [item.id, item]));
 	const known = new Set(shown.map(({ item }) => item.id));
 
 	return [
-		...shown.map(({ item }) => ({ isDismissed: !kept.has(item.id), item })),
+		// a toast asked again comes as a new object: the fresh one replaces it
+		...shown.map(({ item }) => ({
+			isDismissed: !kept.has(item.id),
+			item: kept.get(item.id) ?? item,
+		})),
 		...items
 			.filter((item) => !known.has(item.id))
 			.map((item) => ({ isDismissed: false, item })),
@@ -69,7 +73,7 @@ const Toast = ({
 		const timer = setTimeout(() => dismissToast(item.id), item.duration);
 
 		return () => clearTimeout(timer);
-	}, [isDismissed, isPaused, item.duration, item.id]);
+	}, [isDismissed, isPaused, item.duration, item.id, item.times]);
 
 	// its way out is over: the toaster forgets it
 	useEffect(() => {
@@ -150,7 +154,9 @@ export const Toaster = ({
 					key={item.id}
 					onGone={() =>
 						setShown((current) =>
-							current.filter((other) => other.item !== item),
+							current.filter(
+								(other) => other.item.id !== item.id,
+							),
 						)
 					}
 				/>

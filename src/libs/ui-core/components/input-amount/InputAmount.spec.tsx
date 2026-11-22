@@ -131,7 +131,7 @@ describe(InputAmount, () => {
 			await userEvent.type(input(), typed);
 
 			// not while it is still being typed
-			expect(input()).toBeValid();
+			expect(input()).not.toHaveAttribute('aria-invalid');
 
 			await userEvent.tab();
 
@@ -163,6 +163,8 @@ describe(InputAmount, () => {
 		await userEvent.tab();
 
 		expect(input()).toHaveAccessibleDescription('Desde $1.000');
+		// its form is told too: it is not sent out of its limits
+		expect(input()).toHaveProperty('validationMessage', 'Desde $1.000');
 
 		await userEvent.clear(input());
 		await userEvent.tab();

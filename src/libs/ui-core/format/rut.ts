@@ -46,8 +46,9 @@ export const checkDigit = (body: string) => {
 	let sum = 0;
 	let factor = 2;
 
-	for (const digit of [...body].toReversed()) {
-		sum += Number(digit) * factor;
+	// from the last digit back (no toReversed: it is newer than the browser floor)
+	for (let index = body.length - 1; index >= 0; index -= 1) {
+		sum += Number(body[index]) * factor;
 		factor = factor === 7 ? 2 : factor + 1;
 	}
 
