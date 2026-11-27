@@ -151,11 +151,17 @@ export const Popup = ({
 	);
 };
 
+/** What a popup is placed next to: whatever gives the box it has now. */
+export type PopupAnchor = Pick<Element, 'getBoundingClientRect'>;
+
 export interface PopupProps
 	extends
 		Omit<ComponentProps<'div'>, 'popover'>,
 		Omit<PositionOptions, 'margin'> {
-	/** The element the popup hangs from. */
-	anchor: RefObject<HTMLElement | null>;
+	/**
+	 * What the popup hangs from: an element, or anything that gives its box (a point,
+	 * as a box of no size).
+	 */
+	anchor: RefObject<PopupAnchor | null>;
 	open: boolean;
 }

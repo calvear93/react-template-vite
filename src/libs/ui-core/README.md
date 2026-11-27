@@ -219,9 +219,12 @@ component reads them with `useTexts()` and puts over them the ones it is given:
 ```
 
 A text with a blank is a function of what fills it (`pager.pageOf(page, pages)`) or a template
-with its name in braces (`dateMessages.max`: `{date}`). To add a language, write its `UiTexts`
-next to the others and register it in `i18n/texts.ts`; an app can also give a whole one in
-`texts`. `SettingsDialog` offers English and Spanish (`languages` changes the list).
+with its name in braces (`dateMessages.max`: `{date}`). A text that changes with a count is a
+pair (`CountedText`): the one for one and the one for every other number, `{count}` where the
+component writes it (`editableGrid.add`: `['Add {count} row', 'Add {count} rows']`). To add a
+language, write its `UiTexts` next to the others and register it in `i18n/texts.ts`; an app can
+also give a whole one in `texts`. `SettingsDialog` offers English and Spanish (`languages`
+changes the list).
 
 **What does not follow it**
 
@@ -389,15 +392,16 @@ Shared conventions:
 
 ### Navigation and tables
 
-| Component    | What it is                                                                 | Main props                                                                                                             |
-| ------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `Tabs`       | Views of one subject (`TabsList`, `Tab`, `TabsPanel`)                      | `value`, `defaultValue`, `onValueChange`, `variant`                                                                    |
-| `Breadcrumb` | The trail to the current page                                              | `items`                                                                                                                |
-| `Stepper`    | The steps of a process, the current one said in words                      | `steps`, `current`, `orientation`, `compact`                                                                           |
-| `Pagination` | Pages of a list, by number                                                 | `page`, `pages`, `onPageChange` or `href`, `edges`, `brief`                                                            |
-| `Pager`      | Pagination with the range shown, the page size and a jump                  | `page`, `pages`, `total`, `size`, `sizes`, `onPageChange`, `onSizeChange`, `jump`, `noun`                              |
-| `Table`      | A plain table with the kit's look                                          | native                                                                                                                 |
-| `DataTable`  | A table from data: sortable columns, row actions, cards on a narrow screen | `caption`, `columns`, `rows`, `getRowId`, `sort`, `onSortChange`, `onRowOpen`, `empty`, `toolbar`, `footer`, `density` |
+| Component      | What it is                                                                                                                                    | Main props                                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Tabs`         | Views of one subject (`TabsList`, `Tab`, `TabsPanel`)                                                                                         | `value`, `defaultValue`, `onValueChange`, `variant`                                                                    |
+| `Breadcrumb`   | The trail to the current page                                                                                                                 | `items`                                                                                                                |
+| `Stepper`      | The steps of a process, the current one said in words                                                                                         | `steps`, `current`, `orientation`, `compact`                                                                           |
+| `Pagination`   | Pages of a list, by number                                                                                                                    | `page`, `pages`, `onPageChange` or `href`, `edges`, `brief`                                                            |
+| `Pager`        | Pagination with the range shown, the page size and a jump                                                                                     | `page`, `pages`, `total`, `size`, `sizes`, `onPageChange`, `onSizeChange`, `jump`, `noun`                              |
+| `Table`        | A plain table with the kit's look                                                                                                             | native                                                                                                                 |
+| `DataTable`    | A table from data: sortable columns, row actions, cards on a narrow screen                                                                    | `caption`, `columns`, `rows`, `getRowId`, `sort`, `onSortChange`, `onRowOpen`, `empty`, `toolbar`, `footer`, `density` |
+| `EditableGrid` | Rows to type or paste, as a spreadsheet: selection, clipboard, undo, fill, lookups and suggestions (`useEditableGrid()` reads and loads them) | `columns`, `label`, `grid`, `defaultRows`, `lookup`, `maxRows`, `emptyRows`, `addCount`, `help`, `labels`, `onChange`  |
 
 ### Functions
 
@@ -461,11 +465,39 @@ Every format takes an optional `locale` last (see [Language](#language)).
 - `Calendar` has a fixed width (its seven days): its month and year selects do not size to their
   chosen option, so it is the same size whatever month it shows.
 - Long lists are drawn whole, not windowed: every option stays in the page, so the keys, a screen
-  reader and find-in-page reach it. A `SearchSelect` / `MultiSelect` was measured with 2,000
+  reader and find-in-page reach it. The one exception is `EditableGrid` (below): it is typed in
+  at any row, so it cannot be paged. A `SearchSelect` / `MultiSelect` was measured with 2,000
   options (each label is folded once, an arrow key draws two options); keep `options` the same
   array between renders, since a new one is folded and drawn again. A `DataTable` draws only
   the rows that change while `columns` and `onRowOpen` are the same between renders, but a new
   order still lays every row out again: page it (`Pager`) rather than show hundreds of rows.
+- `EditableGrid` needs `UiProvider`: it asks to confirm before it removes rows with data, and
+  says with a toast what its menu copied or could not paste. Its rows are its own (no `rows`
+  prop): read and load them with the controller of `useEditableGrid()`, given as `grid`; a
+  controller drives one grid. Keep `columns` the same array between renders (a new one draws
+  every row again, and a different set of keys forgets what could be undone).
+- `EditableGrid` draws up to 100 rows whole. Over that, only the rows in sight (and a few around
+  them) are in the page: find-in-page does not reach the others, and `aria-rowcount` /
+  `aria-rowindex` say where each row is. The row with the focus stays in the page wherever the
+  scroll is. Its rows have one height: a long text of its lookup column is cut with an ellipsis
+  (`title` has it whole). Measured in Chromium, a production build: loading 20,000 rows, a key
+  in a cell and a block of 5,000 × 5 cells pasted leave no task over 50 ms, and a scroll through
+  all 20,000 has no frame over 30 ms.
+- The columns of an `EditableGrid` are exactly as wide as their `width` says (the table has a
+  fixed layout, so they do not move while rows come and go); those without one, and the lookup
+  column, share what is left. Keep at least one without a `width`. The table is never narrower
+  than `--ui-grid-min-width` (56rem): in a narrow place (a dialog) set it lower, and
+  `--ui-grid-max-height` (60vh) for how tall the grid gets before it scrolls.
+- `EditableGrid` asks its `lookup` only for the rows in the page, each value once: a sheet of
+  thousands of values pasted asks for the ones seen, and for the rest as they are scrolled to.
+- `maxRows` of `EditableGrid` limits what the person adds (a paste, an insert, a duplicate, a
+  fill, its button, Enter on the last row): a full grid ends without an empty row. `setRows()`
+  takes every row it is given.
+- `EditableGrid` is `role='grid'`, yet ← and → move inside the text of a cell, not between
+  cells, and every cell is a Tab stop: it is a table of inputs. “Paste” of its menu reads the
+  clipboard, which the browser asks permission for once (Ctrl+V never asks). The selection of
+  several cells and the fill handle are for a mouse or a keyboard: a touch screen types and
+  pastes in one cell at a time.
 - A module of the kit has no side effect on import: what must run once goes in `UiProvider`.
 - `Tooltip` shows on hover and focus only: never the only place of something a touch screen
   needs.

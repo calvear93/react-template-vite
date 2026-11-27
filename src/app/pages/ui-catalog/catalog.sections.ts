@@ -95,6 +95,16 @@ export const CATALOG_SECTIONS: readonly CatalogSection[] = [
 		}),
 	},
 	{
+		id: 'grid',
+		icon: 'clipboard',
+		title: 'Editable grid',
+		Component: lazy(async () => {
+			const { GridSection } = await import('./sections/grid.section.tsx');
+
+			return { default: GridSection };
+		}),
+	},
+	{
 		id: 'shell',
 		icon: 'panel-left',
 		title: 'Page and shell',

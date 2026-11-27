@@ -3,10 +3,86 @@
  * the shape every other language follows. A text with a blank is a function of what fills it,
  * or a template with its name in braces (`{date}`) that the component fills.
  */
+
+/**
+ * A text that changes with a count: the one for one, and the one for every other number
+ * (none, several). `{count}` is where the component writes the number.
+ */
+export type CountedText = readonly [one: string, other: string];
+
 export const UI_TEXTS_EN = {
 	dataGrid: {
 		no: 'No',
 		yes: 'Yes',
+	},
+	editableGrid: {
+		add: ['Add {count} row', 'Add {count} rows'] as CountedText,
+		clearCells: ['Clear cell', 'Clear {count} cells'] as CountedText,
+		clearRows: ['Clear row', 'Clear {count} rows'] as CountedText,
+		copied: 'Copied',
+		copy: 'Copy',
+		copyFailed: 'The browser did not allow copying: use Ctrl+C.',
+		copyRows: ['Copy row', 'Copy {count} rows'] as CountedText,
+		cut: 'Cut',
+		deleteKey: 'Del',
+		duplicate: ['Duplicate row', 'Duplicate {count} rows'] as CountedText,
+		empty: 'Clear',
+		emptyOption: '—',
+		emptyTitle: 'Clear the grid',
+		failed: 'The lookup failed',
+		fillDown: 'Fill down',
+		fillHandle: 'Drag to fill; double click: down',
+		missing: 'Not found',
+		noSuggestions: 'No suggestions',
+		paste: 'Paste',
+		redo: 'Redo',
+		remove: 'Remove',
+		removeRows: ['Remove row', 'Remove {count} rows'] as CountedText,
+		rowError: 'Row with an error',
+		searching: 'Searching…',
+		suggestionsList: 'Suggestions',
+		undo: 'Undo',
+		count: [
+			'{count} row with data of {total}',
+			'{count} rows with data of {total}',
+		] as CountedText,
+		emptyMessage: [
+			'The row with data will be removed.',
+			'The {count} rows with data will be removed.',
+		] as CountedText,
+		errors: [
+			'{count} row with an error',
+			'{count} rows with an error',
+		] as CountedText,
+		insertAbove: [
+			'Insert row above',
+			'Insert {count} rows above',
+		] as CountedText,
+		insertBelow: [
+			'Insert row below',
+			'Insert {count} rows below',
+		] as CountedText,
+		pasteDenied:
+			'The browser did not allow pasting from the menu: use Ctrl+V.',
+		removeRowsMessage: [
+			'{count} row with data will be removed.',
+			'{count} rows with data will be removed.',
+		] as CountedText,
+		removeRowsTitle: [
+			'Remove {count} row',
+			'Remove {count} rows',
+		] as CountedText,
+		suggestions: [
+			'{count} suggestion',
+			'{count} suggestions',
+		] as CountedText,
+		cell: (title: string, row: string) => `${title}, row ${row}`,
+		menu: (row: string) => `Actions of row ${row}`,
+		notAllowed: (value: string) => `${value} (not available)`,
+		notAllowedTitle: (value: string) => `${value} is not available`,
+		removeRow: (row: string) => `Remove row ${row}`,
+		menuRows: (first: string, last: string) =>
+			`Actions of rows ${first} to ${last}`,
 	},
 	alert: {
 		close: 'Close message',

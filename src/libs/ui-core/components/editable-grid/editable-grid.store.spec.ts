@@ -1,0 +1,333 @@
+import { describe, expect, test, vi } from 'vitest';
+import { type EditableGridColumn } from './editable-grid.model.ts';
+import { createGridStore, type GridConfig } from './editable-grid.store.ts';
+
+const COLUMNS: readonly EditableGridColumn[] = [
+	{ inherit: true, key: 'order', placeholder: 'H…', title: 'Pedido' },
+	{ key: 'code', title: 'Código' },
+	{
+		key: 'place',
+		title: 'Local',
+		transform: (value) => value.toUpperCase(),
+	},
+];
+
+const LIMITS = { emptyRows: 3, maxRows: 6 };
+
+const build = (config: Partial<GridConfig> = {}) => {
+	const onChange = vi.fn();
+	const store = createGridStore(
+		{ columns: COLUMNS, ...LIMITS, onChange, ...config },
+		[
+			{ code: 'A', order: 'H1', row: 1 },
+			{ code: 'B', row: 2 },
+		],
+	);
+
+	return {
+		onChange,
+		store,
+		codes: () => store.rows().map((row) => row.cells.code),
+		places: () => store.rows().map((row) => row.cells.place),
+	};
+};
+
+describe(createGridStore, () => {
+	test('tells who listens of each change, until it stops listening', () => {
+		const { store } = build();
+		const listener = vi.fn();
+		const stop = store.subscribe(listener);
+
+		store.select({ col: 0, row: 0 });
+
+		expect(listener).toHaveBeenCalledOnce();
+
+		// the same selection, the same preview, the same list: nothing to tell
+		store.select({ col: 0, row: 0 });
+		store.setPreview(null);
+		store.setSuggesting(null);
+
+		expect(listener).toHaveBeenCalledOnce();
+
+		stop();
+		store.select({ col: 1, row: 1 });
+
+		expect(listener).toHaveBeenCalledOnce();
+	});
+
+	test('gives the same view of a row while it draws the same, and none past the last row', () => {
+		const { store } = build();
+		const view = store.viewOf(1);
+
+		store.type(0, 'code', 'A2');
+
+		expect(store.viewOf(1)).toBe(view);
+		expect(store.viewOf(99)).toBeUndefined();
+
+		store.type(1, 'code', 'B2');
+
+		expect(store.viewOf(1)).not.toBe(view);
+	});
+
+	test('hints what a cell inherits on a row with data, and the example on the first empty row', () => {
+		const { store } = build();
+
+		expect([1, 2].map((row) => store.viewOf(row)?.hints)).toStrictEqual([
+			['H1', '', ''],
+			['H…', '', ''],
+		]);
+	});
+
+	test('tells nothing of a selection there is not', () => {
+		const { store } = build();
+
+		expect({
+			corner: store.corner(),
+			head: store.headMark(),
+			isMulti: store.isMulti(),
+			pinned: store.pinned(),
+		}).toStrictEqual({ corner: '', head: '', isMulti: false, pinned: ':' });
+	});
+
+	test('keeps the selection inside the grid, and tells its corner and its whole columns', () => {
+		const { store } = build();
+
+		store.select({ col: -4, row: -1 }, { col: 9, row: 99 });
+
+		expect(store.range()).toStrictEqual({
+			bottom: 2,
+			left: 0,
+			right: 2,
+			top: 0,
+		});
+		expect({
+			corner: store.corner(),
+			head: store.headMark(),
+			isMulti: store.isMulti(),
+			pinned: store.pinned(),
+		}).toStrictEqual({
+			corner: '2:2',
+			head: '0:2',
+			isMulti: true,
+			pinned: '0:2',
+		});
+	});
+
+	test('confirms a cell with the form of its column, and tells once', () => {
+		const { onChange, places, store } = build();
+
+		store.type(0, 'place', 'loc01');
+
+		expect(store.isEditing()).toBe(true);
+		expect(onChange).not.toHaveBeenCalled();
+
+		store.commit(0, 'place');
+		// confirmed already: the focus leaving it again tells nothing
+		store.commit(0, 'place');
+
+		expect(places()[0]).toBe('LOC01');
+		expect(onChange).toHaveBeenCalledOnce();
+	});
+
+	test('undoes a confirmed cell as one step, which can be done again', () => {
+		const { places, store } = build();
+
+		store.type(0, 'place', 'b');
+		store.type(0, 'place', 'loc01');
+		store.commit(0, 'place');
+		store.undo();
+
+		expect(places()[0]).toBe('');
+		expect(store.canRedo()).toBe(true);
+
+		store.redo();
+
+		expect(places()[0]).toBe('LOC01');
+	});
+
+	test('gives its form to a cell a key confirmed untouched, and ignores a cell that is not there', () => {
+		const { onChange, places, store } = build();
+
+		store.setRows([{ code: 'A', place: 'loc02' }]);
+		store.commit(0, 'place', true);
+
+		expect(places()[0]).toBe('LOC02');
+		expect(onChange).toHaveBeenCalledOnce();
+
+		store.type(99, 'code', 'X');
+		store.commit(99, 'code', true);
+		store.commit(0, 'missing', true);
+
+		expect(onChange).toHaveBeenCalledOnce();
+	});
+
+	test('has nothing to undo at first; undoing what is being typed takes it back', () => {
+		const { codes, store } = build();
+
+		expect(store.undo()).toBe(false);
+		expect(store.redo()).toBe(false);
+
+		store.type(0, 'code', 'AX');
+
+		expect(store.canUndo()).toBe(true);
+		expect(store.undo()).toBe(true);
+		expect(codes()[0]).toBe('A');
+	});
+
+	test('pastes a block up to the limit of rows, and nothing past it', () => {
+		const { codes, store } = build();
+
+		store.pasteBlock('1\n2\n3\n4\n5\n6\n7', 3, 1);
+
+		expect(codes()).toStrictEqual(['A', 'B', '', '1', '2', '3']);
+
+		store.pasteBlock('9', 6, 1);
+
+		expect(codes()).toHaveLength(6);
+		expect(store.room()).toBe(0);
+	});
+
+	test('writes a value in the cells of a range that are there, and tells what a range has', () => {
+		const { places, store } = build();
+
+		store.setCells({ bottom: 9, left: 2, right: 2, top: 1 }, 'loc03');
+
+		expect(places()).toStrictEqual(['', 'LOC03', 'LOC03', '']);
+		expect(
+			store.rangeInfo({ bottom: 9, left: 0, right: 0, top: 0 }),
+		).toStrictEqual({ filledRows: 3, hasValue: true });
+		expect(
+			store.rangeInfo({ bottom: 3, left: 0, right: 2, top: 3 }),
+		).toStrictEqual({ filledRows: 0, hasValue: false });
+	});
+
+	test('puts a text in the selection: a block from its corner, a value in each cell', () => {
+		const { codes, places, store } = build();
+
+		// nothing selected: nowhere to put it
+		store.putText('X');
+
+		expect(codes()).toStrictEqual(['A', 'B', '']);
+
+		store.select({ col: 1, row: 0 }, { col: 1, row: 1 });
+		store.putText(' X ');
+
+		expect(codes()).toStrictEqual(['X', 'X', '']);
+
+		store.putText('1\t2\n3\t4');
+
+		expect(codes()).toStrictEqual(['1', '3', '']);
+		expect(places()[1]).toBe('4');
+	});
+
+	test('never leaves the grid without a row, nor inserts without room', () => {
+		const { codes, store } = build({ maxRows: 3 });
+
+		store.insertRows(0, 2);
+		store.duplicateRows(0, 1);
+		store.addRows(5);
+
+		expect(codes()).toStrictEqual(['A', 'B', '']);
+
+		store.removeRows(0, 2);
+
+		expect(codes()).toStrictEqual(['']);
+		expect(store.selection()).toStrictEqual({
+			anchor: { col: 0, row: 0 },
+			focus: { col: 0, row: 0 },
+		});
+	});
+
+	test('fills down only with a selection, and only when rows follow', () => {
+		const { codes, onChange, store } = build();
+
+		store.fillDown();
+		store.select({ col: 1, row: 2 });
+		store.fillDown();
+
+		expect(onChange).not.toHaveBeenCalled();
+
+		store.select({ col: 1, row: 0 });
+		store.fillDown();
+
+		expect(codes()).toStrictEqual(['A', 'A', '']);
+		expect(store.fillTargets(0)).toStrictEqual([1]);
+	});
+
+	test('keeps what could be undone while its columns stay, whatever else it is given again', () => {
+		const { store } = build();
+		const lookup = { column: 'code', resolve: vi.fn(), title: 'Nombre' };
+
+		store.type(0, 'code', 'AX');
+		store.commit(0, 'code');
+		store.configure({ columns: COLUMNS, ...LIMITS });
+		store.configure({ columns: COLUMNS, ...LIMITS, lookup });
+
+		expect(store.lookupColumn()).toBe('code');
+		expect(store.canUndo()).toBe(true);
+	});
+
+	test('takes other columns: the cells of the ones that stay are kept, the history is not', () => {
+		const { store } = build();
+
+		store.type(0, 'code', 'AX');
+		store.commit(0, 'code');
+		store.select({ col: 1, row: 0 });
+		store.configure({
+			...LIMITS,
+			columns: [
+				{ key: 'code', title: 'Código' },
+				{ key: 'note', title: 'Nota' },
+			],
+		});
+
+		expect(store.keys()).toStrictEqual(['code', 'note']);
+		expect(store.rows()[0].cells).toStrictEqual({ code: 'AX', note: '' });
+		expect(store.canUndo()).toBe(false);
+		expect(store.selection()).toBeNull();
+	});
+
+	test('asks no lookup when it has none', () => {
+		const { store } = build();
+
+		expect(store.watchLookup('A')).toBeUndefined();
+		expect(store.viewOf(0)?.lookup).toBeUndefined();
+	});
+
+	test('says what a value is when it is given, without asking', () => {
+		const resolve = vi.fn(() => Promise.resolve('x'));
+		const { store } = build({
+			lookup: { column: 'code', resolve, title: 'Nombre' },
+		});
+
+		store.prefillLookup('A', 'Gasa');
+		store.prefillLookup('B', null);
+
+		expect(
+			[0, 1, 2].map((row) => store.viewOf(row)?.lookup?.state),
+		).toStrictEqual(['found', 'missing', 'none']);
+		expect(store.viewOf(0)?.lookup?.text).toBe('Gasa');
+		expect(resolve).not.toHaveBeenCalled();
+	});
+
+	test('marks the rows that are wrong and counts them; the marks of rows that go, go', () => {
+		const { store } = build();
+
+		store.markErrors([
+			{ message: 'Sin stock', row: 2 },
+			{ message: 'No está', row: 40 },
+			{ message: 'No es', source: { line: 3 } },
+		]);
+
+		expect(store.totals()).toStrictEqual({
+			errors: 1,
+			filled: 2,
+			total: 3,
+		});
+		expect(store.totals()).toBe(store.totals());
+
+		store.removeRows(1, 1);
+
+		expect(store.totals().errors).toBe(0);
+	});
+});

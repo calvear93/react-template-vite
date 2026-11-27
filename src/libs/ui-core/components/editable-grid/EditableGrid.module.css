@@ -1,0 +1,447 @@
+/* A grid of rows to type or paste, drawn as the tables of the kit: the row being typed in and the
+   row under the pointer stand out, the head and the row number stay in view when it scrolls, and
+   a row that could not be taken carries its mark. Its rows have one height: over a hundred of
+   them, only the ones in sight are in the page (EditableGrid.tsx). */
+@layer ui.components {
+	.root {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+	}
+
+	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8);
+		align-items: center;
+	}
+
+	.frame {
+		/* the fill handle is placed in it, and scrolls with the cells */
+		position: relative;
+		overflow: auto;
+		background: var(--ui-color-card);
+		border: 1px solid var(--ui-color-line-soft);
+		border-radius: var(--ui-radius-surface);
+		box-shadow: var(--ui-shadow-xs);
+		max-block-size: var(--ui-grid-max-height, 60vh);
+
+		/* a cell that takes the focus is never left under the head or the row numbers */
+		scroll-padding-block-start: var(--ui-grid-head, 2.25rem);
+		scroll-padding-inline-start: 3.5rem;
+	}
+
+	.table {
+		font-size: var(--ui-font-size-14);
+		table-layout: fixed;
+		border-collapse: separate;
+		border-spacing: 0;
+		inline-size: 100%;
+		min-inline-size: var(--ui-grid-min-width, 56rem);
+
+		& thead th {
+			position: sticky;
+			z-index: 2;
+			padding: var(--ui-space-8) var(--ui-space-12);
+			overflow: hidden;
+			color: var(--ui-color-secondary-foreground);
+			font-weight: bold;
+			font-size: var(--ui-font-size-11);
+			letter-spacing: 0.04em;
+			white-space: nowrap;
+			text-align: start;
+			text-transform: uppercase;
+			text-overflow: ellipsis;
+			background: var(--ui-color-surface-2);
+			border-block-end: 1px solid var(--ui-color-line);
+			inset-block-start: 0;
+		}
+
+		& td,
+		& tbody th {
+			padding: 0;
+			background: var(--ui-color-card);
+			border-block-end: 1px solid var(--ui-color-line-soft);
+			border-inline-end: 1px solid var(--ui-color-line-soft);
+			transition: background-color var(--ui-duration-fast)
+				var(--ui-easing-default);
+		}
+
+		& td:last-child {
+			border-inline-end: 0;
+		}
+
+		/* the row number: in view when the grid scrolls sideways */
+		& tbody th {
+			position: sticky;
+			z-index: 1;
+			padding: 0 var(--ui-space-12) 0 var(--ui-space-8);
+			color: var(--ui-color-foreground-soft);
+			font-weight: normal;
+			font-size: var(--ui-font-size-13);
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+			text-align: end;
+			background: var(--ui-color-surface-2);
+			inset-inline-start: 0;
+		}
+
+		/* the room of the rows that are not in the page */
+		& .gap {
+			padding: 0;
+			border: 0;
+		}
+	}
+
+	/* the title of a column selects it: its pointer says so, and a column selected whole is marked */
+	.head {
+		cursor: pointer;
+
+		.table &[data-selected] {
+			color: var(--ui-color-primary-foreground);
+			background: var(--ui-color-primary);
+
+			@media (forced-colors: active) {
+				outline: 2px solid Highlight;
+				outline-offset: -2px;
+			}
+		}
+	}
+
+	.numberHead {
+		cursor: pointer;
+		inline-size: 3.5rem;
+
+		.table & {
+			z-index: 3;
+			text-align: end;
+			inset-inline-start: 0;
+		}
+	}
+
+	.action {
+		text-align: center;
+		inline-size: 3rem;
+	}
+
+	/* the row under the pointer, and the one being typed in (its number in the brand's ink) */
+	.row {
+		&:hover > td,
+		&:hover > th {
+			background-color: color-mix(
+				in srgb,
+				var(--ui-color-secondary) 35%,
+				var(--ui-color-card)
+			);
+		}
+
+		&:focus-within > td {
+			background-color: color-mix(
+				in srgb,
+				var(--ui-color-secondary) 45%,
+				var(--ui-color-card)
+			);
+		}
+
+		&:focus-within > th {
+			color: var(--ui-color-secondary-foreground);
+			font-weight: 600;
+			background-color: var(--ui-color-secondary);
+		}
+
+		/* The selected cells, as in a spreadsheet: a tint of the brand and a line around the
+		   block; the active cell keeps the ring of its focus. Each edge of the block draws
+		   its side (the attribute sets its width; the rest, none). */
+		.table & > td[data-range] {
+			background-color: color-mix(
+				in srgb,
+				var(--ui-color-primary) 18%,
+				var(--ui-color-card)
+			);
+			box-shadow:
+				inset 0 var(--ui-grid-range-top, 0) 0 0 var(--ui-color-primary),
+				inset calc(-1 * var(--ui-grid-range-right, 0px)) 0 0 0
+					var(--ui-color-primary),
+				inset 0 calc(-1 * var(--ui-grid-range-bottom, 0px)) 0 0
+					var(--ui-color-primary),
+				inset var(--ui-grid-range-left, 0) 0 0 0 var(--ui-color-primary);
+
+			@media (forced-colors: active) {
+				outline: 2px solid Highlight;
+				outline-offset: -2px;
+			}
+		}
+
+		& > td[data-range~='top'] {
+			--ui-grid-range-top: 2px;
+		}
+
+		& > td[data-range~='right'] {
+			--ui-grid-range-right: 2px;
+		}
+
+		& > td[data-range~='bottom'] {
+			--ui-grid-range-bottom: 2px;
+		}
+
+		& > td[data-range~='left'] {
+			--ui-grid-range-left: 2px;
+		}
+
+		/* the cells a drag of the fill handle will fill, dashed */
+		& > td[data-preview] {
+			outline: 1px dashed var(--ui-color-primary);
+			outline-offset: -3px;
+		}
+
+		/* A row that could not be taken: the danger fill, a bar at its start and the mark on
+		   its number, whose message shows on hover and focus */
+		.table &[data-error] > td,
+		.table &[data-error] > th {
+			background-color: var(--ui-color-danger-subtle);
+		}
+
+		.table &[data-error] > th {
+			color: var(--ui-color-danger-text);
+			font-weight: 600;
+			box-shadow: inset 3px 0 0 var(--ui-color-danger-base);
+		}
+	}
+
+	/* while a block is selected, a drag marks cells, not the texts of the table */
+	.body[data-multi] {
+		user-select: none;
+	}
+
+	.cell {
+		padding: var(--ui-space-4) var(--ui-space-12);
+		color: var(--ui-color-foreground);
+		font: inherit;
+		background: transparent;
+		border: 0;
+		border-radius: 0;
+		inline-size: 100%;
+		min-block-size: 2.5rem;
+
+		&:focus {
+			background: var(--ui-color-card);
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: calc(-1 * var(--ui-ring-width));
+		}
+
+		&::placeholder {
+			color: var(--ui-color-placeholder);
+		}
+	}
+
+	.numeric {
+		.table & {
+			font-variant-numeric: tabular-nums;
+			text-align: end;
+		}
+
+		& .cell {
+			font-variant-numeric: tabular-nums;
+			text-align: end;
+		}
+	}
+
+	/* a value the grid would send but does not allow (a pasted option out of the list) */
+	.cellError {
+		color: var(--ui-color-danger-text);
+		font-weight: 600;
+		background: var(--ui-color-danger-subtle);
+	}
+
+	/* a column of options: a native select with the chevron of the Select of the kit */
+	.select {
+		position: relative;
+		display: block;
+
+		& > .cell {
+			cursor: pointer;
+			appearance: none;
+			padding-inline-end: var(--ui-space-32);
+
+			@media (forced-colors: active) {
+				appearance: auto;
+				padding-inline-end: var(--ui-space-12);
+			}
+		}
+	}
+
+	.indicator {
+		position: absolute;
+		color: var(--ui-color-foreground-soft);
+		pointer-events: none;
+		inset-block-start: 50%;
+		inset-inline-end: var(--ui-space-8);
+		translate: 0 -50%;
+
+		@media (forced-colors: active) {
+			display: none;
+		}
+	}
+
+	/* the texts of the selected cells show no caret nor marked characters: the cells are what is
+	   selected */
+	td[data-range] .cell {
+		caret-color: transparent;
+
+		&::selection {
+			background: transparent;
+		}
+	}
+
+	/* the lookup of a value, with the mark of its state: its own (a badge), searching, missing,
+	   failed */
+	.lookup {
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: center;
+		padding: var(--ui-space-4) var(--ui-space-12);
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-13);
+		block-size: 2.5rem;
+
+		& > :not(.text) {
+			flex: none;
+		}
+
+		&[data-state='found'],
+		&[data-state='custom'] {
+			color: var(--ui-color-foreground);
+		}
+
+		&[data-state='missing'] {
+			color: var(--ui-color-danger-text);
+		}
+
+		&[data-state='failed'] {
+			color: var(--ui-color-warning-text);
+		}
+	}
+
+	.text {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		min-inline-size: 0;
+	}
+
+	.mark {
+		display: inline-flex;
+		padding: 0;
+		color: var(--ui-color-danger-base);
+		vertical-align: middle;
+		background: none;
+		border: 0;
+		border-radius: var(--ui-radius-full);
+		cursor: help;
+		margin-inline-end: var(--ui-space-4);
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 2px;
+		}
+	}
+
+	/* Quitar: a trash that turns red when it is about to remove; faint on an empty row until the
+	   row is under the pointer or in focus */
+	.remove {
+		color: var(--ui-color-foreground-soft);
+		transition:
+			color var(--ui-duration-fast) var(--ui-easing-default),
+			background-color var(--ui-duration-fast) var(--ui-easing-default),
+			opacity var(--ui-duration-fast) var(--ui-easing-default);
+
+		&:hover,
+		&:focus-visible {
+			color: var(--ui-color-destructive);
+			background-color: var(--ui-color-danger-subtle);
+		}
+
+		.row[data-empty] & {
+			opacity: 0.35;
+		}
+
+		.row[data-empty]:hover &,
+		.row[data-empty]:focus-within & {
+			opacity: 1;
+		}
+	}
+
+	/* The fill handle: the square at the corner of the selection */
+	.handle {
+		position: absolute;
+		z-index: 2;
+		background: var(--ui-color-primary);
+		border: 1px solid var(--ui-color-card);
+		cursor: crosshair;
+		inline-size: 8px;
+		block-size: 8px;
+		touch-action: none;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-4) var(--ui-space-16);
+		justify-content: space-between;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-13);
+	}
+
+	.errors {
+		color: var(--ui-color-danger-text);
+		font-weight: 600;
+	}
+
+	/* The suggestions of a cell: the list of a combobox, wider than the cell; each one its value,
+	   what it is and its badge */
+	.suggestions {
+		min-inline-size: 20rem;
+		max-inline-size: 34rem;
+	}
+
+	.suggestion {
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: baseline;
+
+		& > :last-child:not(.suggestionValue, .suggestionDetail) {
+			margin-inline-start: auto;
+		}
+	}
+
+	.suggestionValue {
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.suggestionDetail {
+		overflow: hidden;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-13);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	/* The menu of a right click: the panel of a dropdown menu, a little wider, with the shortcut
+	   of an item at its end, quieter than its text */
+	.menu {
+		min-inline-size: 15rem;
+	}
+
+	.hint {
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-12);
+		white-space: nowrap;
+		margin-inline-start: auto;
+		padding-inline-start: var(--ui-space-24);
+	}
+}

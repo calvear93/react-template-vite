@@ -7,33 +7,34 @@ kit before writing any element, and never redraw one it already has. API referen
 
 ## Pick the component
 
-| Need                                      | Use                                                                                                         |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| The frame of the app, a page, its heading | `AppShell` (in `AppLayout`), `Page`, `PageHeader`                                                           |
-| An action / a link that looks like one    | `Button` (`href` makes it a link); secondary ones in a `DropdownMenu`                                       |
-| A form field                              | `Field` + `Input` / `Textarea` / `Select` / `Checkbox` / `RadioGroup` / `Switch`                            |
-| A phone, a date, a time                   | `InputPhone`, `DatePicker` (ISO `YYYY-MM-DD`), `TimePicker` (`HH:mm`; `picker`: columns, list, clock)       |
-| A few known options, one                  | `Select` (native; an item with `options` is a group, a heading only)                                        |
-| A long known list, one, searched          | `SearchSelect`                                                                                              |
-| Several options at once                   | `MultiSelect` (`searchable` for a long list)                                                                |
-| Options that come from an API, searched   | `Combobox`; people → `PeoplePicker`                                                                         |
-| An amount of money                        | `InputAmount` (value: a number, or `null`; `currency` when it is not the app's)                             |
-| Two to four exclusive options, as buttons | `SegmentedControl`; with descriptions → `RadioGroup`                                                        |
-| A file                                    | `FileUpload`                                                                                                |
-| A list from data                          | `DataTable` (+ `FilterBar` in its own `Card` above, `Pager` below: page it, do not show hundreds of rows)   |
-| A record                                  | `Card` + `DataGrid`; history → `Timeline`; figures → `KpiRow`                                               |
-| Loading / empty / error                   | `Spinner` or `Skeleton` / `EmptyState` / `Alert tone='danger'` or `ErrorAlert`                              |
-| A status                                  | `Badge`, `StatusDot`                                                                                        |
-| A modal task / a form that saves          | `Dialog` / `FormDialog`; beside the page → `Drawer`                                                         |
-| A small panel hanging from a button       | `Popover` (not modal); a hint on a control → `Tooltip`                                                      |
-| Sections that fold                        | `Accordion` + `AccordionItem`; one alone → `Collapsible`                                                    |
-| «Are you sure?»                           | `const confirm = useConfirm()` → `await confirm({ title, tone })`; irreversible → `requireText`             |
-| A notice to read, a choice, a text        | `const { alert, choose, prompt } = useDialogs()` → `await choose({ title, options })`                       |
-| «Saved» / «could not save»                | `toast(message, { tone })` — inside a dialog, show the error in it                                          |
-| Views of one subject, steps, a trail      | `Tabs`, `Stepper`, `Breadcrumb`                                                                             |
-| The settings of the person                | `SettingsDialog` (theme, text size, language, contrast, links, motion + the app's `sections`); `useTheme()` |
-| An icon                                   | `Icon name` (see `ICON_NAMES`)                                                                              |
-| A Chilean RUT                             | `InputRut` (kept for apps of that country)                                                                  |
+| Need                                             | Use                                                                                                         |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| The frame of the app, a page, its heading        | `AppShell` (in `AppLayout`), `Page`, `PageHeader`                                                           |
+| An action / a link that looks like one           | `Button` (`href` makes it a link); secondary ones in a `DropdownMenu`                                       |
+| A form field                                     | `Field` + `Input` / `Textarea` / `Select` / `Checkbox` / `RadioGroup` / `Switch`                            |
+| A phone, a date, a time                          | `InputPhone`, `DatePicker` (ISO `YYYY-MM-DD`), `TimePicker` (`HH:mm`; `picker`: columns, list, clock)       |
+| A few known options, one                         | `Select` (native; an item with `options` is a group, a heading only)                                        |
+| A long known list, one, searched                 | `SearchSelect`                                                                                              |
+| Several options at once                          | `MultiSelect` (`searchable` for a long list)                                                                |
+| Options that come from an API, searched          | `Combobox`; people → `PeoplePicker`                                                                         |
+| An amount of money                               | `InputAmount` (value: a number, or `null`; `currency` when it is not the app's)                             |
+| Two to four exclusive options, as buttons        | `SegmentedControl`; with descriptions → `RadioGroup`                                                        |
+| A file                                           | `FileUpload`                                                                                                |
+| A list from data                                 | `DataTable` (+ `FilterBar` in its own `Card` above, `Pager` below: page it, do not show hundreds of rows)   |
+| Many rows to type or to paste from a spreadsheet | `EditableGrid` + `const grid = useEditableGrid()` (`grid.getRows()`, `setRows()`, `markErrors()`, `fill()`) |
+| A record                                         | `Card` + `DataGrid`; history → `Timeline`; figures → `KpiRow`                                               |
+| Loading / empty / error                          | `Spinner` or `Skeleton` / `EmptyState` / `Alert tone='danger'` or `ErrorAlert`                              |
+| A status                                         | `Badge`, `StatusDot`                                                                                        |
+| A modal task / a form that saves                 | `Dialog` / `FormDialog`; beside the page → `Drawer`                                                         |
+| A small panel hanging from a button              | `Popover` (not modal); a hint on a control → `Tooltip`                                                      |
+| Sections that fold                               | `Accordion` + `AccordionItem`; one alone → `Collapsible`                                                    |
+| «Are you sure?»                                  | `const confirm = useConfirm()` → `await confirm({ title, tone })`; irreversible → `requireText`             |
+| A notice to read, a choice, a text               | `const { alert, choose, prompt } = useDialogs()` → `await choose({ title, options })`                       |
+| «Saved» / «could not save»                       | `toast(message, { tone })` — inside a dialog, show the error in it                                          |
+| Views of one subject, steps, a trail             | `Tabs`, `Stepper`, `Breadcrumb`                                                                             |
+| The settings of the person                       | `SettingsDialog` (theme, text size, language, contrast, links, motion + the app's `sections`); `useTheme()` |
+| An icon                                          | `Icon name` (see `ICON_NAMES`)                                                                              |
+| A Chilean RUT                                    | `InputRut` (kept for apps of that country)                                                                  |
 
 Not there? Compose it from kit components in `src/app/components/` (or the page's
 `components/`). Only a piece that is generic and reusable goes into the lib — that is a change
@@ -84,6 +85,10 @@ under `src/libs/**`: non-trivial, with a change record.
   a `SegmentedControl` a `group` of `radio`s. The dialogs of `useDialogs()` are an `alertdialog`
   (notice, confirmation, choice) or a `dialog` with one `textbox` (prompt); `SettingsDialog` is a
   `dialog` whose categories are `tab`s.
+- An `EditableGrid` is a `grid` named by its `label`; a cell is a `textbox` (a `combobox` in a
+  column that suggests or has options) named “<title>, row <n>”. Type with `fireEvent.input` and
+  confirm with `fireEvent.blur` (or Enter); read its rows through the controller of
+  `useEditableGrid()`. Over 100 rows only its first ones are in a spec.
 - Those dialogs and that window are loaded on demand in a browser. A spec finds them at once
   (`getByRole`): the setup file `__mocks__/preload.setup.ts` loads them before each spec file.
   The path where they are not there yet is tested with fresh modules (`vi.resetModules()` and a

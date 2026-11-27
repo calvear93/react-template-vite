@@ -1,0 +1,19 @@
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ui-space-12);
+	inline-size: 100%;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ui-space-8);
+	align-items: center;
+}
+
+.count {
+	color: var(--ui-color-foreground-soft);
+	font-size: var(--ui-font-size-13);
+	margin-inline-start: auto;
+}

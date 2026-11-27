@@ -11,7 +11,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { mockAnimations } from '../../__mocks__/animations.mock.ts';
 import { mockPopover } from '../../__mocks__/popover.mock.ts';
 import { mockRect } from '../../__mocks__/rect.mock.ts';
-import { Popup, type PopupProps } from './Popup.tsx';
+import { Popup, type PopupAnchor, type PopupProps } from './Popup.tsx';
 
 const Harness = (props: Omit<PopupProps, 'anchor'>) => {
 	const anchor = useRef<HTMLButtonElement>(null);
@@ -62,6 +62,27 @@ describe(Popup, () => {
 		expect(popup).toHaveAttribute('data-side', 'bottom');
 		expect(popup).toHaveStyle({ left: '100px', top: '144px' });
 		expect(popup).toHaveClass('extra');
+	});
+
+	test('is placed at a point: an anchor that is a box of no size', () => {
+		const AtPoint = () => {
+			const anchor = useRef<PopupAnchor>({
+				getBoundingClientRect: () => new DOMRect(200, 300, 0, 0),
+			});
+
+			return (
+				<Popup anchor={anchor} gap={2} open role='menu'>
+					Actions
+				</Popup>
+			);
+		};
+
+		render(<AtPoint />);
+
+		expect(screen.getByRole('menu')).toHaveStyle({
+			left: '200px',
+			top: '302px',
+		});
 	});
 
 	test('goes to the top layer where the browser has the Popover API', () => {

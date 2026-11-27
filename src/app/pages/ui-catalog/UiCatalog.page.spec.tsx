@@ -84,6 +84,7 @@ describe(UiCatalogPage, () => {
 			example: 'Stepper',
 			title: 'Navigation and tables',
 		},
+		{ id: 'grid', example: 'EditableGrid', title: 'Editable grid' },
 		{ id: 'shell', example: 'PageHeader', title: 'Page and shell' },
 	])(
 		'opens the section $id from its route',

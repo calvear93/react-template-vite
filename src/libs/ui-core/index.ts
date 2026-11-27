@@ -35,6 +35,8 @@ export * from './components/date-picker/DatePicker.tsx';
 export * from './components/dialog/Dialog.tsx';
 export * from './components/drawer/Drawer.tsx';
 export * from './components/dropdown-menu/DropdownMenu.tsx';
+export { useEditableGrid } from './components/editable-grid/editable-grid.hook.ts';
+export * from './components/editable-grid/EditableGrid.tsx';
 export * from './components/empty-state/EmptyState.tsx';
 export * from './components/field/Field.tsx';
 export * from './components/file-upload/FileUpload.tsx';

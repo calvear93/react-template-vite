@@ -8,6 +8,7 @@ import { Chip } from '../components/chip/Chip.tsx';
 import { DataGrid } from '../components/data-grid/DataGrid.tsx';
 import { DatePicker } from '../components/date-picker/DatePicker.tsx';
 import { Dialog } from '../components/dialog/Dialog.tsx';
+import { EditableGrid } from '../components/editable-grid/EditableGrid.tsx';
 import { FilterChips } from '../components/filter-chips/FilterChips.tsx';
 import { InputAmount } from '../components/input-amount/InputAmount.tsx';
 import { Label } from '../components/label/Label.tsx';
@@ -31,6 +32,23 @@ const date = () =>
 	screen.getByRole<HTMLInputElement>('textbox', { name: DATE });
 const sent = (name: string) =>
 	new FormData(screen.getByRole<HTMLFormElement>('form')).get(name);
+
+/** A grid of one row with data among 1,200: its count needs a separator of thousands. */
+const Grid = () => (
+	<UiProvider>
+		<EditableGrid
+			columns={[{ key: 'code', title: 'Code' }]}
+			defaultRows={[{ code: 'A-1' }]}
+			emptyRows={1200}
+			label='Items'
+		/>
+	</UiProvider>
+);
+
+const gridCell = (name: string) =>
+	within(screen.getByRole('grid', { name: 'Items' })).getByRole('textbox', {
+		name,
+	});
 
 /**
  * The kit as it is by itself, for an app that sets no language: English texts, dates and
@@ -104,6 +122,28 @@ describe('the kit in English', () => {
 		expect(
 			screen.getByRole('menu', { name: 'Menu of John Tolkien' }),
 		).toBeVisible();
+	});
+
+	test('names and counts the rows of a grid in English', () => {
+		render(<Grid />);
+
+		expect(gridCell('Code, row 1')).toHaveValue('A-1');
+		expect(
+			screen.getByRole('button', { name: 'Add 10 rows' }),
+		).toBeVisible();
+		expect(screen.getByText('1 row with data of 1,200')).toBeVisible();
+	});
+
+	test('names and counts the rows of a grid again when the person chooses another language', () => {
+		render(<Grid />);
+
+		act(() => setLocale(CHILE));
+
+		expect(gridCell('Code, fila 1')).toHaveValue('A-1');
+		expect(
+			screen.getByRole('button', { name: 'Agregar 10 filas' }),
+		).toBeVisible();
+		expect(screen.getByText('1 fila con datos de 1.200')).toBeVisible();
 	});
 
 	test('counts and pages as English writes its numbers', () => {

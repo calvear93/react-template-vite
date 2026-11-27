@@ -94,3 +94,41 @@ export const DEMO_PEOPLE: readonly DemoPerson[] = [
 	},
 	{ email: 'annalisa.wilson@example.org', name: 'Wilson, Annalisa' },
 ];
+
+export interface DemoItem {
+	code: string;
+	name: string;
+}
+
+const ITEM_NAMES = [
+	'Ballpoint pen, blue',
+	'Copy paper A4, 500 sheets',
+	'Packing tape, 48 mm',
+	'Cardboard box, 40 × 30 cm',
+	'Shipping label, roll of 500',
+	'Bubble wrap, 10 m',
+	'Permanent marker, black',
+	'Sticky notes, 76 mm',
+	'Cable tie, 20 cm',
+	'Stapler, full strip',
+	'Cleaning cloth, microfibre',
+	'Desk lamp, LED',
+];
+
+/** The batch an item is of, after the first ones of each name. */
+const batchOf = (index: number) =>
+	index < ITEM_NAMES.length
+		? ''
+		: ` · batch ${Math.floor(index / ITEM_NAMES.length)}`;
+
+/** 120 items of a warehouse, the same on every load: what a code typed in a grid is. */
+export const DEMO_ITEMS: readonly DemoItem[] = Array.from(
+	{ length: 120 },
+	(_, index) => ({
+		code: String(200_300 + index * 7),
+		name: ITEM_NAMES[index % ITEM_NAMES.length] + batchOf(index),
+	}),
+);
+
+/** The stores an item is sent from. */
+export const DEMO_STORES = ['NORTH', 'SOUTH', 'EAST'] as const;

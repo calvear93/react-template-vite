@@ -1,3 +1,4 @@
+/* EditableGrid imports `.option` too: the suggestions of its cells are drawn as these. */
 @layer ui.components {
 	@keyframes spin {
 		to {
