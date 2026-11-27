@@ -20,10 +20,11 @@
 			inline-size: var(--ui-size-icon-sm);
 			block-size: var(--ui-size-icon-sm);
 			border-block-start-color: currentcolor;
+		}
 
-			:root[data-motion='reduce'] & {
-				animation-duration: 2.4s;
-			}
+		/* outside the block of :before: a nested & never stands for a pseudo-element */
+		:root[data-motion='reduce'] &:before {
+			animation-duration: 2.4s;
 		}
 	}
 
