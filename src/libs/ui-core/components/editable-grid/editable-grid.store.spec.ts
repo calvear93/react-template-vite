@@ -174,6 +174,28 @@ describe(createGridStore, () => {
 		expect(codes()[0]).toBe('A');
 	});
 
+	test('keeps the selection inside the grid after a block wider than its columns, and after its last rows go', () => {
+		const { codes, places, store } = build();
+
+		// two cells of the block have no column: they are left out, and so is the selection
+		store.pasteBlock('1\tx\ty\tz\n2\tw', 0, 1);
+
+		expect(codes().slice(0, 2)).toStrictEqual(['1', '2']);
+		expect(places().slice(0, 2)).toStrictEqual(['X', 'W']);
+		expect(store.selection()).toStrictEqual({
+			anchor: { col: 1, row: 0 },
+			focus: { col: 2, row: 1 },
+		});
+
+		store.removeRows(1, 2);
+
+		expect(store.rows()).toHaveLength(1);
+		expect(store.selection()).toStrictEqual({
+			anchor: { col: 1, row: 0 },
+			focus: { col: 1, row: 0 },
+		});
+	});
+
 	test('pastes a block up to the limit of rows, and nothing past it', () => {
 		const { codes, store } = build();
 

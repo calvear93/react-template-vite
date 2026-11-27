@@ -53,7 +53,9 @@ export const createLookups = (onChange: () => void) => {
 			});
 
 		try {
-			if (!isWanted(value)) return SKIPPED;
+			// nobody shows it any more, or it was said while it waited (`set`)
+			if (!isWanted(value) || found.get(value) !== undefined)
+				return SKIPPED;
 
 			return await answer(value);
 		} finally {
@@ -68,14 +70,19 @@ export const createLookups = (onChange: () => void) => {
 		// asked and not answered yet reads as it did before it was asked: nothing to tell
 		found.set(value, undefined);
 
-		try {
-			const answer = await limited(value, source);
+		let answer: Awaited<ReturnType<typeof limited>> | typeof LOOKUP_FAILED;
 
-			if (answer === SKIPPED) found.delete(value);
-			else found.set(value, answer ?? null);
+		try {
+			answer = await limited(value, source);
 		} catch {
-			found.set(value, LOOKUP_FAILED);
+			answer = LOOKUP_FAILED;
 		}
+
+		// said while it was asked (`set`): a late answer, or a late failure, never replaces it
+		if (found.get(value) !== undefined) return;
+
+		if (answer === SKIPPED) found.delete(value);
+		else found.set(value, answer ?? null);
 
 		changed();
 	};
@@ -126,7 +133,8 @@ export const createLookups = (onChange: () => void) => {
 			if (isChanged) changed();
 		},
 		/**
-		 * Says what a value is without asking: it is known already.
+		 * Says what a value is without asking: it is known already. A lookup of it
+		 * still on its way changes nothing when it arrives.
 		 *
 		 * @param value - the value
 		 * @param text - its text, or `null` when nothing has it

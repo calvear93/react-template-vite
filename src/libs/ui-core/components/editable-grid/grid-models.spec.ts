@@ -289,6 +289,46 @@ describe(createLookups, () => {
 		expect(onChange).toHaveBeenCalledOnce();
 	});
 
+	test('keeps what it was told of a value while its lookup was still asked', async () => {
+		const onChange = vi.fn();
+		const lookups = createLookups(onChange);
+		const late = Promise.withResolvers<string>();
+		const down = Promise.withResolvers<string>();
+		const resolve = vi
+			.fn<(value: string) => Promise<string>>()
+			.mockReturnValueOnce(late.promise)
+			.mockReturnValueOnce(down.promise);
+
+		lookups.watch('1', { resolve });
+		lookups.watch('2', { resolve });
+		lookups.set('1', 'Gasa');
+		lookups.set('2', null);
+		late.resolve('Otra');
+		down.reject(new Error('down'));
+		await settle();
+
+		// a late answer, or a late failure, never replaces it
+		expect(lookups.read('1')).toBe('Gasa');
+		expect(lookups.read('2')).toBeNull();
+		expect(onChange).toHaveBeenCalledTimes(2);
+	});
+
+	test('asks no value it was told while it waited its turn', async () => {
+		const first = Promise.withResolvers<string>();
+		const lookups = createLookups(vi.fn());
+		const resolve = vi.fn(() => first.promise);
+		const source = { concurrency: 1, resolve };
+
+		lookups.watch('1', source);
+		lookups.watch('2', source);
+		lookups.set('2', 'Venda');
+		first.resolve('Gasa');
+		await settle();
+
+		expect(resolve).toHaveBeenCalledOnce();
+		expect(lookups.read('2')).toBe('Venda');
+	});
+
 	test('asks a few at a time, and skips a value no cell shows any more', async () => {
 		const answers: (() => void)[] = [];
 		const lookups = createLookups(vi.fn());
