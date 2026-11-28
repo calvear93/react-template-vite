@@ -145,6 +145,9 @@
 	/* the name of the application at the center of the bar, as the title of a window; on a
 	   narrow screen it is a plain text next to the logo */
 	.title {
+		/* half its width back onto the center, which is measured from where the text starts */
+		--ui-shell-title-shift: -50%;
+
 		position: absolute;
 		display: flex;
 		flex-direction: column;
@@ -156,7 +159,7 @@
 		inset-block: 0;
 		inset-inline-start: 50%;
 		max-inline-size: min(560px, 40vw);
-		translate: -50% 0;
+		translate: var(--ui-shell-title-shift) 0;
 
 		@media (width <= 900px) {
 			position: static;
@@ -166,6 +169,10 @@
 			max-inline-size: none;
 			text-align: start;
 			translate: none;
+		}
+
+		&:dir(rtl) {
+			--ui-shell-title-shift: 50%;
 		}
 	}
 
@@ -223,12 +230,16 @@
 
 		/* the panel of a narrow screen comes from the edge, and is flush with it */
 		@media (width <= 900px) {
+			/* it waits past the edge it is at, and casts its shadow into the page */
+			--ui-shell-panel-away: -100%;
+			--ui-shell-panel-shadow: var(--ui-shadow-side-start);
+
 			position: fixed;
 			z-index: var(--ui-z-panel);
 			margin: 0;
 			border: 0;
 			border-radius: 0;
-			transform: translateX(-100%);
+			transform: translateX(var(--ui-shell-panel-away));
 			visibility: hidden;
 			transition:
 				transform var(--ui-duration-normal) var(--ui-easing-exit),
@@ -238,8 +249,13 @@
 			inline-size: 280px;
 			max-inline-size: 85vw;
 
+			&:dir(rtl) {
+				--ui-shell-panel-away: 100%;
+				--ui-shell-panel-shadow: var(--ui-shadow-side-end);
+			}
+
 			[data-menu-open='true'] > & {
-				box-shadow: var(--ui-shadow-side-start);
+				box-shadow: var(--ui-shell-panel-shadow);
 				transform: translateX(0);
 				visibility: visible;
 				transition:

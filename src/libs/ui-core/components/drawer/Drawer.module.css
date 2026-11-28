@@ -22,7 +22,8 @@
 		backdrop-filter: var(--ui-material-filter);
 	}
 
-	/* it slides from its side, and back to it */
+	/* it slides from its side, and back to it. The sides follow the text: under one written to the
+	   left `right` is at the left, and comes from there */
 	.right {
 		--ui-modal-from: 100% 0;
 		--ui-modal-to: 100% 0;
@@ -31,6 +32,13 @@
 		inset-inline-end: 0;
 		border-inline-start: 1px solid var(--ui-color-line-soft);
 		box-shadow: var(--ui-shadow-side-end);
+
+		&:dir(rtl) {
+			--ui-modal-from: -100% 0;
+			--ui-modal-to: -100% 0;
+
+			box-shadow: var(--ui-shadow-side-start);
+		}
 	}
 
 	.left {
@@ -41,6 +49,13 @@
 		inset-inline-start: 0;
 		border-inline-end: 1px solid var(--ui-color-line-soft);
 		box-shadow: var(--ui-shadow-side-start);
+
+		&:dir(rtl) {
+			--ui-modal-from: 100% 0;
+			--ui-modal-to: 100% 0;
+
+			box-shadow: var(--ui-shadow-side-end);
+		}
 	}
 
 	.sm {

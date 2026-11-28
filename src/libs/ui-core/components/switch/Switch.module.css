@@ -19,6 +19,10 @@
 	}
 
 	.input {
+		/* the way its knob travels: to the end of the text, which a text written to the left has
+		   at the left */
+		--ui-switch-way: 1;
+
 		position: relative;
 		flex: none;
 		margin: 0;
@@ -75,10 +79,15 @@
 			&:after {
 				background-color: var(--ui-color-knob-checked);
 				translate: calc(
-						var(--ui-switch-width) - var(--ui-switch-knob) - 6px
+						(var(--ui-switch-width) - var(--ui-switch-knob) - 6px) *
+							var(--ui-switch-way)
 					)
 					0;
 			}
+		}
+
+		&:dir(rtl) {
+			--ui-switch-way: -1;
 		}
 
 		&:focus-visible {

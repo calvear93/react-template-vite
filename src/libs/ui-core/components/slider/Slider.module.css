@@ -134,13 +134,20 @@
 	}
 
 	.mark {
+		/* half its width back onto its point: the point is measured from where the text starts */
+		--ui-slider-mark-shift: -50%;
+
 		position: absolute;
 		white-space: nowrap;
-		translate: -50% 0;
+		translate: var(--ui-slider-mark-shift) 0;
 		inset-inline-start: calc(
 			var(--ui-slider-thumb) / 2 + (100% - var(--ui-slider-thumb)) *
 				var(--ui-slider-at)
 		);
+
+		&:dir(rtl) {
+			--ui-slider-mark-shift: 50%;
+		}
 
 		&[data-edge='start'] {
 			translate: 0 0;

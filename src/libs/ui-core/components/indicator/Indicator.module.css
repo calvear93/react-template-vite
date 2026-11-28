@@ -15,6 +15,9 @@
 		--ui-indicator-x: 50%;
 		--ui-indicator-y: -50%;
 
+		/* the corners follow the text, so what centers the mark on one turns with it */
+		--ui-indicator-way: 1;
+
 		position: absolute;
 		display: inline-flex;
 		align-items: center;
@@ -32,7 +35,8 @@
 		background-color: var(--ui-indicator-fill);
 		border-radius: var(--ui-radius-full);
 		box-shadow: 0 0 0 2px var(--ui-color-card);
-		translate: var(--ui-indicator-x) var(--ui-indicator-y);
+		translate: calc(var(--ui-indicator-x) * var(--ui-indicator-way))
+			var(--ui-indicator-y);
 		pointer-events: none;
 		font-variant-numeric: tabular-nums;
 
@@ -40,6 +44,10 @@
 			color: Canvas;
 			background-color: CanvasText;
 			forced-color-adjust: none;
+		}
+
+		&:dir(rtl) {
+			--ui-indicator-way: -1;
 		}
 	}
 
