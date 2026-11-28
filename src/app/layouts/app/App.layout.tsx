@@ -1,9 +1,10 @@
-import { useLocation } from '#libs/router';
+import { useLocation, useNavigation } from '#libs/router';
 import {
 	AppShell,
 	type AppShellSection,
 	Badge,
 	Button,
+	NavigationProgress,
 	SettingsDialog,
 } from '#libs/ui-core';
 import { type PropsWithChildren, useState } from 'react';
@@ -27,16 +28,19 @@ const MENU: readonly AppShellSection[] = [
 /**
  * App layout: the shell of the UI kit (header, menu and content) around every page, with the
  * name of the application, its environment and the settings of the person (theme, contrast,
- * motion, text size, language).
+ * motion, text size, language). A thin bar runs along the top while the next page or its data
+ * is on its way.
  *
  * @returns app layout
  */
 export const AppLayout = ({ children }: AppLayoutProps) => {
 	const { pathname } = useLocation();
+	const navigation = useNavigation();
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
 	return (
 		<>
+			<NavigationProgress active={navigation.state !== 'idle'} />
 			<AppShell
 				logo={<img alt='' src={logoUrl} />}
 				menu={MENU}

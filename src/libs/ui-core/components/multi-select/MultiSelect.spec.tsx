@@ -404,4 +404,49 @@ describe(MultiSelect, () => {
 		expect(screen.getByText('1 seleccionada')).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Limpiar' })).toBeVisible();
 	});
+
+	test('reaches every option of a long list by the keys and by the search', async () => {
+		const options = Array.from({ length: 2000 }, (_, index) => ({
+			label: `Comuna ${index}`,
+			value: `c${index}`,
+		}));
+		const onValueChange = renderSelect({ options, searchable: true });
+
+		await userEvent.click(field());
+
+		expect(screen.getAllByRole('option').length).toBeLessThan(60);
+
+		await userEvent.keyboard('{ArrowUp}');
+
+		// the keys are on a real option, drawn
+		expect(
+			screen.getByRole('combobox', { name: 'Buscar' }),
+		).toHaveAttribute(ACTIVE, expect.stringMatching(/-0$/u));
+
+		await userEvent.type(
+			screen.getByRole('combobox', { name: 'Buscar' }),
+			'comuna 1999',
+		);
+		await userEvent.keyboard('{Enter}');
+
+		expect(onValueChange).toHaveBeenLastCalledWith(['c1999']);
+	});
+
+	test('walks a long list with the arrows, the option the keys are on always drawn', async () => {
+		const options = Array.from({ length: 500 }, (_, index) => ({
+			label: `Comuna ${index}`,
+			value: `c${index}`,
+		}));
+
+		renderSelect({ defaultValue: ['c450'], options });
+
+		await userEvent.click(field());
+
+		expect(active()).toContain('Comuna 450');
+
+		await userEvent.keyboard('{End}');
+
+		expect(active()).toContain('Comuna 499');
+		expect(option('Comuna 499')).toHaveAttribute('aria-posinset', '500');
+	});
 });

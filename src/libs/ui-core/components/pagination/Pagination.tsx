@@ -2,10 +2,10 @@ import { type ComponentProps, type ReactNode } from 'react';
 import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { type IconName } from '../../icon/icon.registry.ts';
-import { Icon } from '../../icon/Icon.tsx';
 import { Anchor } from '../../internal/anchor/Anchor.tsx';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
+import { Button } from '../button/Button.tsx';
 import { paginationWindow } from './pagination-window.ts';
 import styles from './Pagination.module.css';
 
@@ -44,14 +44,14 @@ export const Pagination = ({
 		target: number,
 		label: string,
 		content: ReactNode,
-		{ isCurrent = false, isDisabled = false } = {},
+		{ isCurrent = false } = {},
 	) => {
 		const shared = {
 			'aria-label': label,
 			className: cx(styles.control, isCurrent && styles.current),
 		};
 
-		if (href && !isDisabled && !isCurrent)
+		if (href && !isCurrent)
 			return (
 				<Anchor key={label} {...shared} href={href(target)}>
 					{content}
@@ -63,7 +63,7 @@ export const Pagination = ({
 				key={label}
 				{...shared}
 				aria-current={isCurrent ? 'page' : undefined}
-				disabled={isDisabled || (!onPageChange && !isCurrent)}
+				disabled={!onPageChange && !isCurrent}
 				onClick={isCurrent ? undefined : () => onPageChange?.(target)}
 				type='button'
 			>
@@ -72,11 +72,32 @@ export const Pagination = ({
 		);
 	};
 
-	// a step that leads nowhere (the page it is on, or beyond the ends) is disabled
-	const step = (target: number, label: string, icon: IconName) =>
-		control(target, label, <Icon name={icon} size='sm' />, {
-			isDisabled: target < 1 || target > total || target === current,
-		});
+	// a step that leads nowhere (the page it is on, or beyond the ends) is a disabled button
+	const step = (target: number, label: string, icon: IconName) => {
+		const isDisabled =
+			target < 1 ||
+			target > total ||
+			target === current ||
+			!(href || onPageChange);
+		const shared = {
+			children: label,
+			icon,
+			iconOnly: true,
+			size: 'sm',
+			variant: 'outlined',
+		} as const;
+
+		return href && !isDisabled ? (
+			<Button key={label} {...shared} href={href(target)} />
+		) : (
+			<Button
+				key={label}
+				{...shared}
+				disabled={isDisabled}
+				onClick={() => onPageChange?.(target)}
+			/>
+		);
+	};
 
 	return (
 		<nav

@@ -1,0 +1,42 @@
+/* The field itself is PickerField's: here, the room of its panel, the periods offered beside the
+   calendar (above it where the panel is narrow), and a foot with «Limpiar» alone, at its end.
+   Through the class the picker gives its wrapper, so each rule wins over the popup's own whatever
+   the order of the sheets. */
+@layer ui.components {
+	.picker > .popup {
+		padding: var(--ui-space-12);
+	}
+
+	.panel {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-12);
+		align-items: flex-start;
+	}
+
+	.presets {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-2);
+		align-items: stretch;
+		padding-inline-end: var(--ui-space-12);
+		border-inline-end: 1px solid var(--ui-color-line-soft);
+
+		/* above the calendar on a narrow screen: a row of periods with a line under it */
+		@media (width < 30rem) {
+			flex-flow: row wrap;
+			padding: 0 0 var(--ui-space-8);
+			border-block-end: 1px solid var(--ui-color-line-soft);
+			border-inline-end: 0;
+			inline-size: 100%;
+		}
+
+		& > * {
+			justify-content: flex-start;
+		}
+	}
+
+	.picker .footer {
+		justify-content: flex-end;
+	}
+}

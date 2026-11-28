@@ -1,0 +1,58 @@
+/* Over everything, the header included, and in the way of nothing: no press reaches it. While it
+   runs it creeps towards 90 % by itself, a transform the compositor draws (no render, no layout);
+   once complete it fills, stays a moment and fades, so the end is seen. With reduced motion the
+   durations are 0s: it stands at 90 % while it runs and is gone at once. */
+@layer ui.components {
+	@keyframes creep {
+		from {
+			transform: scaleX(0.08);
+		}
+
+		to {
+			transform: scaleX(0.9);
+		}
+	}
+
+	@keyframes leave {
+		to {
+			opacity: 0;
+		}
+	}
+
+	.root {
+		position: fixed;
+		z-index: var(--ui-z-toast);
+		display: block;
+		block-size: 3px;
+		pointer-events: none;
+		inset-block-start: 0;
+		inset-inline: 0;
+
+		&[data-leaving] {
+			animation: leave var(--ui-duration-slow) var(--ui-easing-exit)
+				var(--ui-duration-normal) forwards;
+		}
+	}
+
+	.indicator {
+		display: block;
+		block-size: 100%;
+		background-color: var(--ui-color-control-checked);
+		transform-origin: left;
+		inline-size: 100%;
+
+		@media (forced-colors: active) {
+			background-color: Highlight;
+		}
+
+		&:dir(rtl) {
+			transform-origin: right;
+		}
+
+		/* quick at first, slower and slower: about ten seconds to reach 90 % */
+		[data-state='running'] > & {
+			animation: creep calc(var(--ui-duration-slow) * 36)
+				cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+		}
+	}
+}

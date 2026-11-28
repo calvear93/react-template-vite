@@ -1,0 +1,128 @@
+import { describe, expect, test } from 'vitest';
+import { inChile } from '../../__mocks__/locale.mock.ts';
+import { type TreeNode } from '../tree/tree.model.ts';
+import {
+	filterTree,
+	indexNodes,
+	pathOf,
+	topChecked,
+} from './tree-select.model.ts';
+
+inChile();
+
+const NODES: TreeNode[] = [
+	{
+		id: 'S00',
+		label: 'Traumatismos',
+		children: [
+			{
+				id: 'S30',
+				label: 'Abdomen y región lumbar',
+				children: [
+					{ id: 'S33', description: 'S33', label: 'Esguince lumbar' },
+					{ id: 'S32', label: 'Fractura de pelvis' },
+				],
+			},
+			{ id: 'S60', label: 'Muñeca y mano' },
+		],
+	},
+	{ id: 'M00', hasChildren: true, label: 'Osteomuscular' },
+];
+
+const LOADED = new Map<string, readonly TreeNode[]>([
+	['M00', [{ id: 'M54', label: 'Dorsalgia' }]],
+]);
+
+const index = indexNodes(NODES, LOADED);
+const ids = (nodes: readonly TreeNode[]): string[] =>
+	nodes.flatMap((node) => [node.id, ...ids(node.children ?? [])]);
+
+describe(indexNodes, () => {
+	test('knows every node, given or loaded, with its parent', () => {
+		expect([...index.keys()]).toStrictEqual([
+			'S00',
+			'S30',
+			'S33',
+			'S32',
+			'S60',
+			'M00',
+			'M54',
+		]);
+		expect(index.get('S33')?.parentId).toBe('S30');
+		expect(index.get('M54')?.parentId).toBe('M00');
+		expect(index.get('S00')?.parentId).toBeUndefined();
+	});
+});
+
+describe(pathOf, () => {
+	test('names a node by the labels from its root', () => {
+		expect(pathOf('S33', index)).toStrictEqual([
+			'Traumatismos',
+			'Abdomen y región lumbar',
+			'Esguince lumbar',
+		]);
+	});
+
+	test('names nothing for a node it does not know', () => {
+		expect(pathOf('X', index)).toStrictEqual([]);
+	});
+});
+
+describe(filterTree, () => {
+	test('leaves the tree as it is without a search', () => {
+		expect(filterTree(NODES, LOADED, '  ')).toStrictEqual({
+			expand: [],
+			nodes: NODES,
+		});
+	});
+
+	test('keeps what matches, accents aside, with its ancestors opened', () => {
+		const { expand, nodes } = filterTree(NODES, LOADED, 'pelvis');
+
+		expect(ids(nodes)).toStrictEqual(['S00', 'S30', 'S32']);
+		// the ids to open: a set, whatever their order
+		expect([...expand].sort()).toStrictEqual(['S00', 'S30']);
+	});
+
+	test('matches the description of a node too', () => {
+		expect(ids(filterTree(NODES, LOADED, 's33').nodes)).toStrictEqual([
+			'S00',
+			'S30',
+			'S33',
+		]);
+	});
+
+	test('keeps a matching node whole, and searches what was loaded', () => {
+		expect(ids(filterTree(NODES, LOADED, 'abdomen').nodes)).toStrictEqual([
+			'S00',
+			'S30',
+			'S33',
+			'S32',
+		]);
+		expect(ids(filterTree(NODES, LOADED, 'dorsalgia').nodes)).toStrictEqual(
+			['M00', 'M54'],
+		);
+	});
+
+	test('keeps a node still to load that matches, ready to load', () => {
+		const { nodes } = filterTree(NODES, new Map(), 'osteo');
+
+		expect(nodes).toStrictEqual([NODES[1]]);
+	});
+
+	test('leaves nothing when nothing matches', () => {
+		expect(filterTree(NODES, LOADED, 'cráneo').nodes).toStrictEqual([]);
+	});
+});
+
+describe(topChecked, () => {
+	test('names the checked nodes whose parent is not checked', () => {
+		expect(
+			topChecked(['S00', 'S30', 'S33', 'S32', 'S60', 'M54'], index),
+		).toStrictEqual(['S00', 'M54']);
+	});
+
+	test('keeps a checked node it does not know', () => {
+		expect(topChecked(['X'], index)).toStrictEqual(['X']);
+	});
+});

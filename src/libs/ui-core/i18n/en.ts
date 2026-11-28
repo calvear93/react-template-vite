@@ -84,6 +84,12 @@ export const UI_TEXTS_EN = {
 		menuRows: (first: string, last: string) =>
 			`Actions of rows ${first} to ${last}`,
 	},
+	timeGrid: {
+		/** Said when the agenda has no time at all. */
+		empty: 'No times available',
+		/** Added to the name of a time that cannot be chosen. */
+		taken: 'taken',
+	},
 	alert: {
 		close: 'Close message',
 		errorTitle: 'The action could not be completed',
@@ -116,6 +122,8 @@ export const UI_TEXTS_EN = {
 		month: 'Month',
 		next: 'Next month',
 		previous: 'Previous month',
+		rangeEnd: 'end of the period',
+		rangeStart: 'start of the period',
 		year: 'Year',
 	},
 	chip: {
@@ -131,6 +139,23 @@ export const UI_TEXTS_EN = {
 		list: 'Results',
 		searching: 'Searching…',
 		unpicked: 'Choose an option from the list',
+	},
+	commandPalette: {
+		close: 'close',
+		move: 'move',
+		placeholder: 'Search for a page or an action…',
+		results: 'Results',
+		run: 'open',
+		search: 'Search',
+		/** The name of the dialog. */
+		title: 'Search or go to…',
+		/** Said when nothing matches what was typed. */
+		empty: (query: string) => `No results for “${query}”`,
+	},
+	copyButton: {
+		copied: 'Copied',
+		copy: 'Copy',
+		failed: 'Could not copy',
 	},
 	dataTable: {
 		attention: 'Needs attention',
@@ -152,6 +177,62 @@ export const UI_TEXTS_EN = {
 		today: 'Today',
 		year: 'yyyy',
 	},
+	dateRangeMessages: {
+		invalid: 'Not a valid period: use {format}, for example {example}',
+		incomplete: 'The end date is missing: use {format}',
+		max: 'The period cannot end after {date}',
+		min: 'The period cannot start before {date}',
+		order: 'The end date cannot be before the start date',
+		required: 'Type the period ({format}) or pick it in the calendar',
+	},
+	dateRangePicker: {
+		clear: 'Clear',
+		/** The letters of the day in the shape of the field. */
+		day: 'dd',
+		dialog: 'Choose a period',
+		format: 'Format: start and end dates, {format}, for example {example}',
+		/** The letters of the month in the shape of the field. */
+		month: 'mm',
+		open: 'Open the calendar',
+		presets: 'Frequent periods',
+		/** The letters of the year in the shape of the field. */
+		year: 'yyyy',
+	},
+	dateRangePresets: {
+		last7: 'Last 7 days',
+		last30: 'Last 30 days',
+		lastMonth: 'Last month',
+		thisMonth: 'This month',
+	},
+	dateTimeMessages: {
+		invalid:
+			'Not a valid date and time: use {format}, for example {example}',
+		max: 'The date and time cannot be after {date}',
+		min: 'The date and time cannot be before {date}',
+		incomplete:
+			'The time is missing: type {format} or pick it in the panel',
+		required:
+			'Type the date and the time ({format}) or pick them in the panel',
+	},
+	dateTimePicker: {
+		clear: 'Clear',
+		/** The letters of the time in the shape of the field. */
+		clock: 'hh:mm',
+		/** The letters of the day in the shape of the field. */
+		day: 'dd',
+		dialog: 'Choose a date and a time',
+		format: 'Format: {format} in 24 hours, for example {example}',
+		hours: 'Hours',
+		minutes: 'Minutes',
+		/** The letters of the month in the shape of the field. */
+		month: 'mm',
+		now: 'Now',
+		open: 'Open the calendar and the time',
+		time: 'Time',
+		times: 'Times',
+		/** The letters of the year in the shape of the field. */
+		year: 'yyyy',
+	},
 	dialog: {
 		cancel: 'Cancel',
 		close: 'Close',
@@ -170,14 +251,57 @@ export const UI_TEXTS_EN = {
 		choose: 'Choose a file',
 		remove: 'Remove the file',
 	},
+	fileUploadMultiple: {
+		add: 'Add files',
+		choose: 'Choose files',
+		list: 'Files chosen',
+		remove: (name: string) => `Remove ${name}`,
+	},
+	fileUploadMultipleMessages: {
+		required: 'Choose at least one file',
+		/** Over `maxFiles`: `{count}` is the limit. */
+		count: [
+			'You can attach up to {count} file',
+			'You can attach up to {count} files',
+		] as CountedText,
+		type: (name: string, accept: string) => `“${name}” must be ${accept}`,
+		size: (name: string, size: string) =>
+			`“${name}” weighs more than ${size}`,
+	},
 	filterChips: {
 		all: 'All',
+	},
+	kbd: {
+		/** The name of ⌘, read instead of the sign. */
+		command: 'Command',
+		control: 'Ctrl',
 	},
 	kpiRow: {
 		link: 'View details',
 	},
 	label: {
 		optional: '(optional)',
+	},
+	monthCalendar: {
+		next: 'Next year',
+		previous: 'Previous year',
+	},
+	monthMessages: {
+		invalid: 'Not a valid month: use {format}, for example {example}',
+		max: 'The month cannot be after {month}',
+		min: 'The month cannot be before {month}',
+		required: 'Type the month ({format}) or pick it in the list',
+	},
+	monthPicker: {
+		clear: 'Clear',
+		dialog: 'Choose a month',
+		format: 'Format: {format}, for example {example}',
+		/** The letters of the month in the shape of the field. */
+		month: 'mm',
+		open: 'Open the list of months',
+		thisMonth: 'This month',
+		/** The letters of the year in the shape of the field. */
+		year: 'yyyy',
 	},
 	multiSelect: {
 		clear: 'Clear',
@@ -186,6 +310,18 @@ export const UI_TEXTS_EN = {
 		placeholder: 'Select…',
 		search: 'Search',
 		selected: (count: number, formatted: string) => `${formatted} selected`,
+	},
+	navigationProgress: {
+		label: 'Loading page',
+	},
+	numberInput: {
+		decrement: 'Decrease',
+		increment: 'Increase',
+	},
+	numberMessages: {
+		invalid: 'Type a number',
+		max: (limit: string) => `The maximum is ${limit}`,
+		min: (limit: string) => `The minimum is ${limit}`,
 	},
 	onDemand: {
 		failed: 'This part of the application could not be loaded',
@@ -211,10 +347,24 @@ export const UI_TEXTS_EN = {
 		page: (page: number) => `Page ${page}`,
 		position: (page: number, pages: number) => `Page ${page} of ${pages}`,
 	},
+	pinInput: {
+		digit: (index: number, total: number) => `Digit ${index} of ${total}`,
+		character: (index: number, total: number) =>
+			`Character ${index} of ${total}`,
+	},
+	pinMessages: {
+		required: 'Type the code',
+		incomplete: (length: number) =>
+			`Type the ${length} characters of the code`,
+	},
 	promptDialog: {
 		cancel: 'Cancel',
 		confirm: 'OK',
 		required: 'Type a text to continue',
+	},
+	rating: {
+		empty: 'No rating',
+		value: (value: string, max: number) => `${value} of ${max}`,
 	},
 	rutMessages: {
 		invalid: 'Not a valid RUT',
@@ -281,6 +431,13 @@ export const UI_TEXTS_EN = {
 	spinner: {
 		label: 'Loading',
 	},
+	splitter: {
+		separator: 'Resize the panes',
+	},
+	spoiler: {
+		less: 'Show less',
+		more: 'Show more',
+	},
 	stepper: {
 		disabled: 'Not available',
 		done: 'Completed',
@@ -292,6 +449,17 @@ export const UI_TEXTS_EN = {
 	},
 	tabs: {
 		attention: 'needs attention',
+	},
+	tagsInput: {
+		added: ['Added: {list}', 'Added: {list}'] as CountedText,
+		list: 'Added items',
+		remove: (tag: string) => `Remove ${tag}`,
+		removed: (tag: string) => `Removed: ${tag}`,
+	},
+	tagsMessages: {
+		max: ['At most {count} item', 'At most {count} items'] as CountedText,
+		required: 'Add at least one',
+		duplicate: (tag: string) => `“${tag}” is already in the list`,
 	},
 	timeline: {
 		current: 'In progress',
@@ -318,8 +486,50 @@ export const UI_TEXTS_EN = {
 		close: 'Close the notice',
 		label: 'Notices',
 	},
+	tree: {
+		collapse: 'Collapse',
+		expand: 'Expand',
+		failed: 'It could not be loaded.',
+		loading: 'Loading',
+		retry: 'Retry',
+	},
+	treeSelect: {
+		/** The button of the field that takes the choice away. */
+		clear: 'Clear the choice',
+		/** The button of the foot that unchecks all (several). */
+		clearAll: 'Clear',
+		/** Shown when the search leaves no node. */
+		empty: 'No results',
+		/** Shown in the field while nothing is chosen. */
+		placeholder: 'Select…',
+		/** The name and the placeholder of the search box. */
+		search: 'Search',
+		/** How many are chosen, in the foot (several). */
+		selected: ['{count} selected', '{count} selected'] as CountedText,
+		/** The name of the tree, for assistive technology. */
+		tree: 'Options',
+	},
 	userMenu: {
 		menuOf: (name: string) => `Menu of ${name}`,
+	},
+	yearCalendar: {
+		next: 'Next decade',
+		previous: 'Previous decade',
+	},
+	yearMessages: {
+		invalid: 'Not a valid year: use four digits, for example 2026',
+		max: 'The year cannot be after {year}',
+		min: 'The year cannot be before {year}',
+		required: 'Type the year or pick it in the list',
+	},
+	yearPicker: {
+		clear: 'Clear',
+		dialog: 'Choose a year',
+		format: 'Format: a year of four digits, for example 2026',
+		open: 'Open the list of years',
+		/** How the field asks for a year: one letter per digit. */
+		placeholder: 'yyyy',
+		thisYear: 'This year',
 	},
 };
 

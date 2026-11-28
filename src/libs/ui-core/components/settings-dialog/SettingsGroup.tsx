@@ -64,6 +64,7 @@ export const SettingsRow = ({
 				<Name
 					className={styles.rowLabel}
 					htmlFor={group ? undefined : id}
+					id={`${id}-label`}
 				>
 					{label}
 				</Name>
@@ -81,6 +82,7 @@ export const SettingsRow = ({
 						value={{
 							id,
 							invalid: false,
+							labelId: `${id}-label`,
 							describedBy: hintId,
 							required: false,
 						}}

@@ -5,18 +5,28 @@ import {
 	Chip,
 	Combobox,
 	DatePicker,
+	type DateRange,
+	DateRangePicker,
+	DateTimePicker,
+	displayIsoDate,
 	Field,
 	FileUpload,
 	FilterBar,
 	Input,
+	MonthPicker,
 	MultiSelect,
+	nowIsoDateTime,
 	PeoplePicker,
 	SearchSelect,
 	shortName,
 	spokenDate,
+	TimeGrid,
 	TimePicker,
 	todayIso,
+	TreeSelect,
+	useDateRangePresets,
 	useLocale,
+	YearPicker,
 } from '#libs/ui-core';
 import { useState } from 'react';
 import {
@@ -24,6 +34,8 @@ import {
 	DEMO_PEOPLE,
 	type DemoCity,
 	type DemoPerson,
+	ICD10,
+	loadChapter,
 } from '../catalog.fixture.ts';
 import { Example } from '../components/example/Example.tsx';
 import styles from './pickers.section.module.css';
@@ -225,6 +237,73 @@ const CalendarExample = () => {
 	);
 };
 
+const RangeExample = () => {
+	const { locale } = useLocale();
+	const [period, setPeriod] = useState<DateRange>({ end: '', start: '' });
+
+	return (
+		<div className={styles.stack}>
+			<Calendar mode='range' onRangeChange={setPeriod} range={period} />
+			<p className={styles.status} role='status'>
+				{period.start
+					? `Period: ${displayIsoDate(period.start, locale)} – ${period.end ? displayIsoDate(period.end, locale) : '…'}`
+					: 'No period chosen'}
+			</p>
+		</div>
+	);
+};
+
+const RangeFiltersExample = () => {
+	const [applied, setApplied] = useState('No filters applied');
+	const presets = useDateRangePresets();
+
+	return (
+		<div className={styles.wide}>
+			<FilterBar
+				aria-label='Filters by period'
+				autoSubmit
+				onSubmit={(data) =>
+					setApplied(
+						`Applied: ${String(data.get('from')) || 'any date'} → ${String(data.get('to')) || 'today'}`,
+					)
+				}
+			>
+				<Field label='Report date'>
+					<DateRangePicker
+						endName='to'
+						max={todayIso()}
+						presets={presets}
+						startName='from'
+					/>
+				</Field>
+			</FilterBar>
+			<p className={styles.status} role='status'>
+				{applied}
+			</p>
+		</div>
+	);
+};
+
+const PeriodFieldsExample = () => {
+	const presets = useDateRangePresets();
+
+	return (
+		<>
+			<Field label='Care period'>
+				<DateRangePicker
+					endName='to'
+					max={todayIso()}
+					presets={presets}
+					startName='from'
+				/>
+			</Field>
+			<Field label='Without frequent periods'>
+				<DateRangePicker endName='until' startName='since' />
+			</Field>
+		</>
+	);
+};
+
 const FiltersExample = () => {
 	const [applied, setApplied] = useState('No filters applied');
 
@@ -370,6 +449,78 @@ export const PickersSection = () => {
 			</Example>
 
 			<Example
+				note='With mode="range" the first day is the start and the second the end; while the end is missing, the day under the pointer or the focus previews the period.'
+				title='Calendar: period'
+			>
+				<RangeExample />
+			</Example>
+
+			<Example
+				layout='columns'
+				note='Typed as two dates in the shape of the language, or picked in the calendar; the frequent periods pick a whole one. It sends its start and its end with its form.'
+				title='DateRangePicker'
+			>
+				<PeriodFieldsExample />
+			</Example>
+
+			<Example
+				note='In a FilterBar that applies by itself: the period applies once it is whole; a half one waits.'
+				title='DateRangePicker in filters'
+			>
+				<RangeFiltersExample />
+			</Example>
+
+			<Example
+				layout='columns'
+				note='A date and a time together: typed in the shape of the language and hh:mm, or picked in the calendar with the hours beside it. Picking the day keeps the time; the minutes close the panel. «Now» takes this minute.'
+				title='DateTimePicker'
+			>
+				<Field label='Date and time of the accident' required>
+					<DateTimePicker max={nowIsoDateTime()} name='occurredAt' />
+				</Field>
+				<Field label='Next dose'>
+					<DateTimePicker
+						min={nowIsoDateTime()}
+						minuteStep={15}
+						name='nextDose'
+					/>
+				</Field>
+			</Example>
+
+			<Example
+				note='The times of an agenda: one is chosen with a press or the arrows, which skip the taken ones. A taken time is crossed out and said as such.'
+				title='TimeGrid'
+			>
+				<TimeGrid
+					end='13:00'
+					hint='Appointments of 20 minutes'
+					interval={20}
+					legend='Available times'
+					name='appointmentTime'
+					required
+					start='08:00'
+					unavailable={['08:20', '09:00', '09:20', '11:40']}
+				/>
+			</Example>
+
+			<Example
+				layout='columns'
+				note='A month of a year or a year alone, typed or picked in a grid: the arrows move, PageUp and PageDown change the year or the decade. The foot picks the current month or year.'
+				title='MonthPicker and YearPicker'
+			>
+				<Field label='Contribution period'>
+					<MonthPicker max={todayIso().slice(0, 7)} name='period' />
+				</Field>
+				<Field label='Year of the license'>
+					<YearPicker
+						max={todayIso().slice(0, 4)}
+						min='2000'
+						name='licenseYear'
+					/>
+				</Field>
+			</Example>
+
+			<Example
 				layout='columns'
 				note='Searches among many options while it is typed in. The focus never leaves the box: the arrows go through the list, Enter picks, Escape closes only the list.'
 				title='Combobox'
@@ -403,6 +554,29 @@ export const PickersSection = () => {
 			<SelectsExample />
 
 			<Example
+				layout='columns'
+				note='A node of a hierarchy in a field: the tree opens under it, with a search that keeps what matches with what is above it. With checkable several are checked and the field names the topmost.'
+				title='TreeSelect'
+			>
+				<Field label='Diagnosis'>
+					<TreeSelect
+						clearable
+						name='diagnosis'
+						nodes={ICD10}
+						searchable
+					/>
+				</Field>
+				<Field label='Chapters'>
+					<TreeSelect
+						checkable
+						loadChildren={loadChapter}
+						name='chapters'
+						nodes={ICD10}
+					/>
+				</Field>
+			</Example>
+
+			<Example
 				layout='stack'
 				note='A file that was asked for: it says which document and what it must be before the attempt. Dropping the file on it is a shortcut; the button does it all.'
 				title='FileUpload'
@@ -425,6 +599,21 @@ export const PickersSection = () => {
 					label='Proof of payment'
 					name='certificate'
 					requirements='A PDF, up to 5 MB'
+				/>
+			</Example>
+
+			<Example
+				note='Several files: each one chosen or dropped joins the list with its size and can be taken away; those not accepted say why, and the rest are taken.'
+				title='FileUpload: several files'
+			>
+				<FileUpload
+					accept='.pdf,image/*'
+					label='Exams'
+					maxFiles={5}
+					maxSize={5 * 1024 * 1024}
+					multiple
+					name='exams'
+					requirements='PDFs or images, up to 5 files of 5 MB'
 				/>
 			</Example>
 		</>

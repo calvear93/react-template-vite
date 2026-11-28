@@ -1,13 +1,18 @@
 import {
 	AlertDialog,
+	Avatar,
+	Badge,
 	Button,
 	Checkbox,
+	CommandPalette,
 	Dialog,
 	Drawer,
 	Field,
 	formatDate,
 	FormDialog,
+	HoverCard,
 	Input,
+	Kbd,
 	MultiSelect,
 	Select,
 	toast,
@@ -157,6 +162,71 @@ const wait = (ms: number) =>
  *
  * @returns section
  */
+/** The palette of the catalog: its pages, and an action that only says it ran. */
+const PaletteExample = () => {
+	const [isOpen, setIsOpen] = useState(false);
+
+	return (
+		<Example
+			note='A search over the pages and actions of the app; Ctrl + K (⌘ K on Apple) opens it from anywhere. Enter goes to the page or runs the action; Esc closes it. Mounted once, in the layout.'
+			title='CommandPalette'
+		>
+			<Button
+				icon='search'
+				onClick={() => setIsOpen(true)}
+				variant='outlined'
+			>
+				Search
+			</Button>
+			<Kbd keys={['mod', 'K']} />
+			<CommandPalette
+				actions={[
+					{
+						id: 'home',
+						group: 'Pages',
+						href: '/',
+						icon: 'home',
+						keywords: ['start', 'dashboard'],
+						label: 'Home',
+					},
+					{
+						id: 'detail',
+						group: 'Pages',
+						href: '/detail',
+						icon: 'document',
+						label: 'Detail',
+					},
+					{
+						id: 'ui',
+						description: 'Every component of the kit',
+						group: 'Pages',
+						href: '/ui',
+						icon: 'list',
+						label: 'UI catalog',
+					},
+					{
+						id: 'new',
+						group: 'Actions',
+						icon: 'plus',
+						label: 'New report',
+						onSelect: () =>
+							toast('New report', { tone: 'success' }),
+					},
+					{
+						id: 'export',
+						disabled: true,
+						group: 'Actions',
+						icon: 'download',
+						label: 'Export (no permission)',
+					},
+				]}
+				onOpenChange={setIsOpen}
+				open={isOpen}
+			/>
+		</Example>
+	);
+};
+
 export const OverlaysSection = () => {
 	const confirm = useConfirm();
 	const { locale } = useLocale();
@@ -373,6 +443,26 @@ export const OverlaysSection = () => {
 					Error
 				</Button>
 			</Example>
+
+			<Example
+				note='A preview of what a link names: it opens when the pointer rests on it a moment or the keyboard reaches it, and stays while the pointer or the focus is on the link or the card. A touch screen has no hover: what it shows is also on the page of the link.'
+				title='HoverCard'
+			>
+				<HoverCard
+					content={
+						<>
+							<Avatar name='Anna Schmidt' />
+							<strong>Anna Schmidt</strong>
+							<span>Warehouse operator · ID 1042</span>
+							<Badge tone='warning'>On leave</Badge>
+						</>
+					}
+				>
+					<a href='/detail'>Anna Schmidt</a>
+				</HoverCard>
+			</Example>
+
+			<PaletteExample />
 		</>
 	);
 };

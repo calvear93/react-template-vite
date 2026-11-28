@@ -20,8 +20,24 @@ describe(ContentSection, () => {
 		'Timeline',
 		'GroupHeader, FilterChips and Collapsible',
 		'Accordion',
+		'LoadingOverlay',
+		'Splitter',
+		'Spoiler',
+		'Kbd',
 	])('has the example “%s”', (title) => {
 		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
+	});
+
+	test('veils the card while it refreshes', async () => {
+		const example = screen.getByRole('region', { name: 'LoadingOverlay' });
+
+		await userEvent.click(
+			within(example).getByRole('button', { name: 'Refresh' }),
+		);
+
+		expect(within(example).getByRole('status')).toHaveTextContent(
+			'Refreshing reports',
+		);
 	});
 
 	test('closes the warning and brings it back', async () => {

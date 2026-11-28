@@ -24,8 +24,8 @@
 		transition:
 			color var(--ui-duration-fast) var(--ui-easing-default),
 			border-color var(--ui-duration-fast) var(--ui-easing-default);
-		min-inline-size: 34px;
-		block-size: 34px;
+		min-inline-size: var(--ui-size-control-sm);
+		block-size: var(--ui-size-control-sm);
 		padding-inline: var(--ui-space-8);
 		font-variant-numeric: tabular-nums;
 

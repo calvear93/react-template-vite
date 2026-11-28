@@ -1,0 +1,37 @@
+/* The field itself is PickerField's: here, the figures of its input, and its panel: the
+   calendar, and the hours and minutes beside it (under it where the panel is narrow), their
+   lists as tall as the calendar. Through the class the picker gives its wrapper, so each rule
+   wins over the popup's own whatever the order of the sheets. */
+@layer ui.components {
+	.input {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.picker > .popup {
+		padding: var(--ui-space-12);
+	}
+
+	.panel {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-12);
+		align-items: stretch;
+	}
+
+	.time {
+		display: flex;
+		flex-direction: column;
+		padding-inline-start: var(--ui-space-12);
+		border-inline-start: 1px solid var(--ui-color-line-soft);
+		max-block-size: 20rem;
+
+		/* under the calendar on a narrow screen, with a line above it */
+		@media (width < 30rem) {
+			padding: var(--ui-space-8) 0 0;
+			border-block-start: 1px solid var(--ui-color-line-soft);
+			border-inline-start: 0;
+			inline-size: 100%;
+			max-block-size: 12rem;
+		}
+	}
+}

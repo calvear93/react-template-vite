@@ -22,6 +22,7 @@ import styles from './Popup.module.css';
  * it on resize and on the scroll of what is around it (not of its own content,
  * whose scroll it keeps). It measures itself when it opens, on resize and when
  * what it holds changes; a scroll of the page only reads the box of its anchor.
+ * What changes within a frame is measured once, at the end of it.
  *
  * It only draws and places: who opens it, closes it and moves the focus is the
  * component that uses it. Closed, it stays for the moment its way out takes
@@ -110,15 +111,31 @@ export const Popup = ({
 			for (const [element, top] of tops) element.scrollTop = top;
 		};
 
-		const measure = () => {
-			natural = undefined;
-			place();
+		// what is asked within a frame is done once, at its end: a list filtered at each key, a
+		// page scrolled, never one layout per change. A measure covers a placing
+		let pending: 'measure' | 'place' | undefined;
+		let frame = 0;
+
+		const schedule = (kind: 'measure' | 'place') => {
+			if (pending !== 'measure') pending = kind;
+
+			frame ||= requestAnimationFrame(() => {
+				frame = 0;
+
+				if (pending === 'measure') natural = undefined;
+
+				pending = undefined;
+				place();
+			});
 		};
+
+		const measure = () => schedule('measure');
 
 		// what scrolls inside the popup (its own list) does not move it: only what is around,
 		// and then its size is the one it had, so only the box of its anchor is read
 		const follow = ({ target }: Event) => {
-			if (!(target instanceof Node && node.contains(target))) place();
+			if (!(target instanceof Node && node.contains(target)))
+				schedule('place');
 			else if (target instanceof HTMLElement) scrolled.add(target);
 		};
 
@@ -131,6 +148,7 @@ export const Popup = ({
 		window.addEventListener('scroll', follow, true);
 
 		return () => {
+			cancelAnimationFrame(frame);
 			content.disconnect();
 			window.removeEventListener('resize', measure);
 			window.removeEventListener('scroll', follow, true);

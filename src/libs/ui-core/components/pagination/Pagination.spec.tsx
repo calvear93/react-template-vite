@@ -6,10 +6,14 @@ import { Pagination } from './Pagination.tsx';
 
 inChile();
 
+// the name a control is said by: its label, or the text of a round step
 const names = (role: 'button' | 'link') =>
 	screen
 		.getAllByRole(role)
-		.map((control) => control.getAttribute('aria-label'));
+		.map(
+			(control) =>
+				control.getAttribute('aria-label') ?? control.textContent,
+		);
 
 const PREVIOUS = 'Página anterior';
 const NEXT = 'Página siguiente';
@@ -116,6 +120,24 @@ describe(Pagination, () => {
 		]);
 		// the current page is not a link: there is nowhere to go
 		expect(names('button')).toStrictEqual(['Página 2']);
+	});
+
+	test('keeps a step that leads nowhere a disabled button when it has an href', () => {
+		render(
+			<Pagination
+				edges
+				href={(page) => `/reports?page=${page}`}
+				page={1}
+				pages={3}
+			/>,
+		);
+
+		for (const name of ['Primera página', PREVIOUS])
+			expect(screen.getByRole('button', { name })).toBeDisabled();
+		expect(screen.getByRole('link', { name: NEXT })).toHaveAttribute(
+			'href',
+			'/reports?page=2',
+		);
 	});
 
 	test('says the position in words when brief', () => {

@@ -8,10 +8,15 @@ import {
 	InputAmount,
 	InputPhone,
 	InputRut,
+	NumberInput,
+	PinInput,
 	RadioGroup,
+	Rating,
 	type RutStatus,
 	Select,
+	Slider,
 	Switch,
+	TagsInput,
 	Textarea,
 	useLocale,
 } from '#libs/ui-core';
@@ -231,6 +236,114 @@ export const FieldsSection = () => {
 						name='income'
 					/>
 				</Field>
+			</Example>
+
+			<Example
+				layout='columns'
+				note='A measure with decimals, a unit and limits: a comma or a dot is the decimal separator the language writes; ↑ ↓ add the step, PageUp and PageDown ten, Home and End go to the limits. Out of them it says so when the field is left and stops the form; it never changes the number by itself.'
+				title='NumberInput'
+			>
+				<Field label='Temperature'>
+					<NumberInput
+						decimals={1}
+						defaultValue={36.5}
+						max={42}
+						min={34}
+						name='temperature'
+						step={0.1}
+						unit='°C'
+						unitLabel='degrees'
+					/>
+				</Field>
+				<Field hint='Between 1 and 300 kg' label='Weight'>
+					<NumberInput
+						decimals={1}
+						max={300}
+						min={1}
+						name='weight'
+						unit='kg'
+					/>
+				</Field>
+				<Field label='Daily doses'>
+					<NumberInput
+						defaultValue={1}
+						max={6}
+						min={1}
+						name='doses'
+						stepper
+					/>
+				</Field>
+			</Example>
+
+			<Example
+				note='A value on a scale, with the pointer or the arrows: the names of the marks go under the track and the value is said in words. Without a value it starts at the minimum, never at one nobody chose.'
+				title='Slider'
+			>
+				<Field label='Pain (VAS)'>
+					<Slider
+						formatValue={(value) => `${value} of 10`}
+						marks={[
+							{ label: 'No pain', value: 0 },
+							{ label: '5', value: 5 },
+							{ label: 'Worst', value: 10 },
+						]}
+						max={10}
+						name='pain'
+						showValue
+					/>
+				</Field>
+			</Example>
+
+			<Example
+				note='Free texts as tags: Enter or a comma adds one, a pasted list split by commas adds each; a repeated one, or one that validate refuses, stays in the box with why. Backspace on an empty box removes the last.'
+				title='TagsInput'
+			>
+				<Field hint='Split with a comma or Enter' label='Keywords'>
+					<TagsInput
+						defaultValue={['backache', 'sprain']}
+						maxTags={6}
+						name='keywords'
+						validate={(tag) =>
+							tag.length < 3
+								? 'Type at least 3 letters'
+								: undefined
+						}
+					/>
+				</Field>
+			</Example>
+
+			<Example
+				layout='columns'
+				note='A box per character: the focus moves on while it is typed, Backspace goes back, a paste or the code the browser reads fills them all. A half-typed code says so when it is left and stops the form.'
+				title='PinInput'
+			>
+				<Field
+					hint='We sent it to your email'
+					label='Verification code'
+				>
+					<PinInput name='otp' required />
+				</Field>
+				<Field label='PIN (hidden)'>
+					<PinInput length={4} mask name='pin' />
+				</Field>
+			</Example>
+
+			<Example
+				note='Stars that are native radios: a press or the arrows choose, and the name of the value is written beside them. readOnly shows a score, decimals included.'
+				title='Rating'
+			>
+				<Rating
+					legend='How was the service?'
+					name='score'
+					valueLabels={[
+						'Very bad',
+						'Bad',
+						'Fair',
+						'Good',
+						'Very good',
+					]}
+				/>
+				<Rating legend='Average satisfaction' readOnly value={4.3} />
 			</Example>
 
 			<Example

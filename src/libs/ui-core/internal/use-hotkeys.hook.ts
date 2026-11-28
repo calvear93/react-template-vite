@@ -1,0 +1,121 @@
+import { useEffect, useEffectEvent } from 'react';
+
+/** A shortcut of the keyboard and what it does. */
+export interface Hotkey {
+	/**
+	 * The keys, joined by «+»: modifiers (`mod`, `ctrl`, `meta`, `alt`, `shift`) and
+	 * one key, by its `KeyboardEvent.key` in any case (`'mod+k'`, `'shift+mod+p'`,
+	 * `'escape'`, `'/'`). `mod` is ⌘ on an Apple system and Ctrl elsewhere.
+	 */
+	keys: string;
+	/** It also runs while the person types in a field. Default: it waits outside one. */
+	editable?: boolean;
+	/** Off while `false`. */
+	enabled?: boolean;
+	onPress: (event: KeyboardEvent) => void;
+}
+
+const MODIFIERS = ['alt', 'ctrl', 'meta', 'shift'] as const;
+
+/**
+ * Whether the browser runs on an Apple system, where the key of shortcuts is ⌘.
+ *
+ * @returns whether it is an Apple system
+ */
+export const isApplePlatform = () => {
+	const { platform, userAgentData } = navigator as Navigator & {
+		userAgentData?: { platform: string };
+	};
+
+	return /ipad|iphone|ipod|mac/iu.test(userAgentData?.platform ?? platform);
+};
+
+/**
+ * Whether a key pressed is a shortcut: its key, every modifier it names and no
+ * other (Shift + Ctrl + P is not Ctrl + P).
+ *
+ * @example
+ * ```ts
+ * matchesHotkey('mod+k', event, isApplePlatform());
+ * ```
+ *
+ * @param keys - the shortcut (`'mod+k'`)
+ * @param event - the key pressed
+ * @param isApple - whether `mod` stands for ⌘
+ *
+ * @returns whether it is the shortcut
+ */
+export const matchesHotkey = (
+	keys: string,
+	event: KeyboardEvent,
+	isApple: boolean,
+) => {
+	const parts = keys.toLowerCase().split('+');
+	const key = parts.at(-1);
+	const wanted = new Set(
+		parts
+			.slice(0, -1)
+			.map((part) =>
+				part === 'mod' ? (isApple ? 'meta' : 'ctrl') : part,
+			),
+	);
+	const held = {
+		alt: event.altKey,
+		ctrl: event.ctrlKey,
+		meta: event.metaKey,
+		shift: event.shiftKey,
+	};
+
+	return (
+		event.key.toLowerCase() === key &&
+		MODIFIERS.every((modifier) => held[modifier] === wanted.has(modifier))
+	);
+};
+
+/** Whether a key comes from where the person types: a field or an editable text. */
+const isEditable = (target: EventTarget | null) =>
+	target instanceof HTMLElement &&
+	(target.isContentEditable ||
+		target.closest(
+			'input, textarea, select, [contenteditable=""], [contenteditable="true"]',
+		) !== null);
+
+/**
+ * Shortcuts of the keyboard for the whole page while the component is on it.
+ * One that matches runs and keeps the key from the browser (Ctrl + K does not
+ * reach its search bar). Keys typed in a field are left to it unless the shortcut
+ * is `editable`.
+ *
+ * @example
+ * ```ts
+ * useHotkeys([{ keys: 'mod+k', editable: true, onPress: () => setIsOpen(true) }]);
+ * ```
+ *
+ * @param hotkeys - the shortcuts
+ */
+export const useHotkeys = (hotkeys: readonly Hotkey[]) => {
+	// the listener reads the shortcuts of the last render
+	const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+		const isApple = isApplePlatform();
+		const isTyping = isEditable(event.target);
+
+		for (const hotkey of hotkeys) {
+			if (hotkey.enabled === false) continue;
+			if (isTyping && !hotkey.editable) continue;
+			if (!matchesHotkey(hotkey.keys, event, isApple)) continue;
+
+			event.preventDefault();
+			hotkey.onPress(event);
+
+			return;
+		}
+	});
+
+	useEffect(() => {
+		const listener = (event: KeyboardEvent) => handleKeyDown(event);
+
+		document.addEventListener('keydown', listener);
+
+		return () => document.removeEventListener('keydown', listener);
+	}, []);
+};

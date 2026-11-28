@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { fold } from '../fold.ts';
 import { firstEnabled, foldedLabel, type ListOption } from './listbox.model.ts';
+import { revealOption } from './use-list-window.hook.ts';
 
 /** Letters typed with less than this between them are one word to jump to. */
 const TYPING_PAUSE = 600;
@@ -51,10 +52,7 @@ export const useListbox = ({
 	useEffect(() => {
 		if (active < 0) return;
 
-		const node = document.getElementById(optionId(listId, active));
-
-		if (typeof node?.scrollIntoView === 'function')
-			node.scrollIntoView({ block: 'nearest' });
+		revealOption(document.getElementById(optionId(listId, active)));
 	}, [active, listId]);
 
 	/**

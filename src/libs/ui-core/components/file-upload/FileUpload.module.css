@@ -89,6 +89,42 @@
 		font-size: var(--ui-font-size-12);
 	}
 
+	/* the files of a FileUpload with `multiple`: one row each, its name, its size and its cross */
+	.files {
+		display: grid;
+		gap: var(--ui-space-2);
+		margin: var(--ui-space-8) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.item {
+		display: flex;
+		gap: 6px;
+		align-items: center;
+		color: var(--ui-color-success-text);
+		font-size: var(--ui-font-size-13);
+	}
+
+	.name {
+		flex: 1;
+		min-inline-size: 0;
+		color: var(--ui-color-foreground);
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.size {
+		flex: none;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-12);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.problem {
+		margin: 0;
+	}
+
 	.actions {
 		display: flex;
 		flex: none;

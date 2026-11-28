@@ -1,0 +1,160 @@
+/* The native range input, drawn by the kit: a thin track, its part up to the value filled with the
+   colour of a checked control, and a round knob as large as a fingertip's aim allows on a row. The
+   thumb travels inside the track: where a value sits is half a knob plus its share of the rest, and
+   the fill and the marks follow that same line. The share comes from the root
+   (`--ui-slider-share`, from 0 to 1); each mark brings its own (`--ui-slider-at`). With forced
+   colours the kit draws it in system colours itself, so the knob never vanishes into the canvas. */
+@layer ui.components {
+	.root {
+		--ui-slider-thumb: 20px;
+		--ui-slider-track: 6px;
+		--ui-slider-fill: var(--ui-color-control-checked);
+		--ui-slider-rest: var(--ui-color-input-subtle);
+		--ui-slider-knob: var(--ui-color-card);
+
+		display: flex;
+		gap: var(--ui-space-12);
+		align-items: flex-start;
+		inline-size: 100%;
+		font-family: var(--ui-font-body);
+
+		&:has(.input:disabled) {
+			opacity: var(--ui-opacity-disabled);
+		}
+	}
+
+	/* a scale needs room to be read: in a row that sizes it by its content it keeps 12rem */
+	.scale {
+		flex: 1;
+		min-inline-size: min(12rem, 100%);
+	}
+
+	.input {
+		--ui-slider-line: calc(
+			var(--ui-slider-thumb) / 2 + (100% - var(--ui-slider-thumb)) *
+				var(--ui-slider-share)
+		);
+
+		display: block;
+		margin: 0;
+		background: transparent;
+		cursor: pointer;
+		appearance: none;
+		inline-size: 100%;
+		block-size: var(--ui-size-control-xs);
+
+		@media (forced-colors: active) {
+			--ui-slider-fill: Highlight;
+			--ui-slider-rest: GrayText;
+			--ui-slider-knob: Canvas;
+
+			forced-color-adjust: none;
+		}
+
+		&:disabled {
+			cursor: not-allowed;
+		}
+
+		&:focus-visible {
+			outline: none;
+		}
+
+		&::-webkit-slider-runnable-track {
+			background: linear-gradient(
+				to right,
+				var(--ui-slider-fill) var(--ui-slider-line),
+				var(--ui-slider-rest) var(--ui-slider-line)
+			);
+			border-radius: var(--ui-radius-full);
+			block-size: var(--ui-slider-track);
+		}
+
+		&::-moz-range-track {
+			background: linear-gradient(
+				to right,
+				var(--ui-slider-fill) var(--ui-slider-line),
+				var(--ui-slider-rest) var(--ui-slider-line)
+			);
+			border-radius: var(--ui-radius-full);
+			block-size: var(--ui-slider-track);
+		}
+
+		&::-webkit-slider-thumb {
+			margin-block-start: calc(
+				(var(--ui-slider-track) - var(--ui-slider-thumb)) / 2
+			);
+			background-color: var(--ui-slider-knob);
+			border: 2px solid var(--ui-slider-fill);
+			border-radius: var(--ui-radius-full);
+			box-shadow: var(--ui-shadow-xs);
+			transition: scale var(--ui-duration-fast) var(--ui-easing-default);
+			appearance: none;
+			inline-size: var(--ui-slider-thumb);
+			block-size: var(--ui-slider-thumb);
+		}
+
+		&::-moz-range-thumb {
+			box-sizing: border-box;
+			background-color: var(--ui-slider-knob);
+			border: 2px solid var(--ui-slider-fill);
+			border-radius: var(--ui-radius-full);
+			box-shadow: var(--ui-shadow-xs);
+			inline-size: var(--ui-slider-thumb);
+			block-size: var(--ui-slider-thumb);
+		}
+
+		&:focus-visible::-webkit-slider-thumb {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 2px;
+		}
+
+		&:focus-visible::-moz-range-thumb {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 2px;
+		}
+
+		&:enabled:hover::-webkit-slider-thumb {
+			scale: 1.1;
+		}
+	}
+
+	.marks {
+		position: relative;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-12);
+		line-height: 1.4;
+		block-size: 1.4em;
+	}
+
+	.mark {
+		position: absolute;
+		white-space: nowrap;
+		translate: -50% 0;
+		inset-inline-start: calc(
+			var(--ui-slider-thumb) / 2 + (100% - var(--ui-slider-thumb)) *
+				var(--ui-slider-at)
+		);
+
+		&[data-edge='start'] {
+			translate: 0 0;
+			inset-inline-start: 0;
+		}
+
+		&[data-edge='end'] {
+			translate: 0 0;
+			inset-inline: auto 0;
+		}
+	}
+
+	.value {
+		display: flex;
+		align-items: center;
+		color: var(--ui-color-foreground);
+		font-weight: 600;
+		font-size: var(--ui-font-size-14);
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+		block-size: var(--ui-size-control-xs);
+		min-inline-size: 3ch;
+	}
+}

@@ -1,0 +1,90 @@
+/* The root is the container the panes measure: narrower than 640 px they stack and the
+   separator goes. The share of the first pane is a custom property, set on the panes. */
+@layer ui.components {
+	.root {
+		container-type: inline-size;
+		min-inline-size: 0;
+	}
+
+	.panes {
+		--ui-splitter-size: 50;
+
+		display: grid;
+		grid-template-columns:
+			minmax(0, calc(var(--ui-splitter-size) * 1%)) auto
+			minmax(0, 1fr);
+		block-size: 100%;
+
+		/* side by side does not fit: one under the other, without a separator */
+		@container (width < 640px) {
+			&[data-orientation='horizontal'] {
+				grid-template-columns: minmax(0, 1fr);
+				gap: var(--ui-space-16);
+			}
+		}
+
+		&[data-orientation='vertical'] {
+			grid-template-rows:
+				minmax(0, calc(var(--ui-splitter-size) * 1%)) auto
+				minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.pane {
+		min-inline-size: 0;
+		min-block-size: 0;
+		overflow: auto;
+	}
+
+	/* a thin line with a wide grip: the press area is larger than what is drawn */
+	.separator {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: col-resize;
+		touch-action: none;
+		inline-size: var(--ui-space-12);
+
+		@container (width < 640px) {
+			[data-orientation='horizontal'] > & {
+				display: none;
+			}
+		}
+
+		&:before {
+			background-color: var(--ui-color-line);
+			transition: background-color var(--ui-duration-fast)
+				var(--ui-easing-default);
+			content: '';
+			inline-size: 1px;
+			block-size: 100%;
+
+			@media (forced-colors: active) {
+				background-color: CanvasText;
+			}
+		}
+
+		&:hover:before {
+			background-color: var(--ui-color-control-checked);
+		}
+
+		&:focus-visible {
+			border-radius: var(--ui-radius-base);
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: -2px;
+		}
+
+		[data-orientation='vertical'] > & {
+			cursor: row-resize;
+			inline-size: auto;
+			block-size: var(--ui-space-12);
+
+			&:before {
+				inline-size: 100%;
+				block-size: 1px;
+			}
+		}
+	}
+}

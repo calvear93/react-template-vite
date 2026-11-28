@@ -1,0 +1,36 @@
+/* The box clips only while its content overflows: --ui-spoiler-max is the height shown, and
+   --ui-spoiler-full the measured one it grows to (a max-block-size of none would not move).
+   The last lines fade out under the fold, so the cut reads as a cut. */
+@layer ui.components {
+	.root {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-4);
+		align-items: flex-start;
+	}
+
+	.box {
+		align-self: stretch;
+		transition: max-block-size var(--ui-duration-normal)
+			var(--ui-easing-default);
+
+		.root[data-overflowing] > & {
+			overflow: hidden;
+			max-block-size: var(--ui-spoiler-max);
+			mask-image: linear-gradient(
+				to bottom,
+				#000000 calc(100% - 2.5rem),
+				transparent
+			);
+		}
+
+		.root[data-overflowing][data-expanded='true'] > & {
+			max-block-size: var(--ui-spoiler-full);
+			mask-image: none;
+		}
+	}
+
+	.toggle {
+		flex: none;
+	}
+}

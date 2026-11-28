@@ -18,14 +18,33 @@ describe(ShellSection, () => {
 	afterEach(cleanup);
 
 	// tests
-	test.each(['AppShell', 'PageHeader', 'UserMenu', 'SettingsDialog'])(
-		'has the example “%s”',
-		(title) => {
-			expect(
-				screen.getByRole('region', { name: title }),
-			).toBeInTheDocument();
-		},
-	);
+	test.each([
+		'AppShell',
+		'PageHeader',
+		'UserMenu',
+		'SettingsDialog',
+		'NavigationProgress',
+	])('has the example “%s”', (title) => {
+		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
+	});
+
+	test('runs the bar of a navigation until it is ended', async () => {
+		await userEvent.click(
+			screen.getByRole('button', { name: 'Simulate navigation' }),
+		);
+
+		await expect(
+			screen.findByRole('progressbar', { name: 'Loading page' }),
+		).resolves.toBeInTheDocument();
+
+		await userEvent.click(
+			screen.getByRole('button', { name: 'End navigation' }),
+		);
+
+		expect(
+			screen.getByRole('button', { name: 'Simulate navigation' }),
+		).toBeInTheDocument();
+	});
 
 	test('shows the header of a page: its trail, its title and its actions', () => {
 		const header = within(

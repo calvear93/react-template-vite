@@ -5,6 +5,7 @@ import {
 	DropdownMenuSeparator,
 	formatDate,
 	InfoNote,
+	NavigationProgress,
 	Page,
 	PageHeader,
 	Select,
@@ -28,6 +29,7 @@ import { Example } from '../components/example/Example.tsx';
 export const ShellSection = () => {
 	const { locale } = useLocale();
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+	const [isNavigating, setIsNavigating] = useState(false);
 
 	return (
 		<>
@@ -156,6 +158,19 @@ export const ShellSection = () => {
 						},
 					]}
 				/>
+			</Example>
+
+			<Example
+				note='A thin bar along the top of the window while the app changes page. It does not show for a navigation under 150 ms; when it ends it completes and fades. The app layout already mounts it.'
+				title='NavigationProgress'
+			>
+				<Button
+					onClick={() => setIsNavigating((value) => !value)}
+					variant='outlined'
+				>
+					{isNavigating ? 'End navigation' : 'Simulate navigation'}
+				</Button>
+				<NavigationProgress active={isNavigating} />
 			</Example>
 		</>
 	);

@@ -1,0 +1,38 @@
+/* A key is a small raised cap: a border, a thicker one below, the body font in tabular figures.
+   In a combination the outer kbd only lines the keys up with their «+». */
+@layer ui.components {
+	.root {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-inline-size: 1.6em;
+		padding: 0 0.4em;
+		color: var(--ui-color-foreground);
+		font-weight: 600;
+		font-size: var(--ui-font-size-12);
+		font-family: var(--ui-font-body);
+		line-height: 1.6;
+		white-space: nowrap;
+		background-color: var(--ui-color-muted);
+		border: 1px solid var(--ui-color-border);
+		border-block-end-width: 2px;
+		border-radius: var(--ui-radius-base);
+		font-variant-numeric: tabular-nums;
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+	}
+
+	.combo {
+		display: inline-flex;
+		gap: var(--ui-space-2);
+		align-items: center;
+		font-family: var(--ui-font-body);
+	}
+
+	.plus {
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-12);
+	}
+}

@@ -1,0 +1,48 @@
+/* The veil covers the area and nothing around it: the area is its containing block. The content
+   keeps its own layout (its wrapper is not a box), so wrapping a card or a table changes nothing. */
+@layer ui.components {
+	@keyframes enter {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes leave {
+		to {
+			opacity: 0;
+		}
+	}
+
+	.root {
+		position: relative;
+	}
+
+	.content {
+		display: contents;
+	}
+
+	.veil {
+		position: absolute;
+		z-index: var(--ui-z-raised);
+		display: grid;
+		place-items: center;
+		color: var(--ui-color-control-checked);
+		background-color: color-mix(
+			in srgb,
+			var(--ui-color-card) 72%,
+			transparent
+		);
+		border-radius: inherit;
+		animation: enter var(--ui-duration-normal) var(--ui-easing-default);
+		inset: 0;
+
+		@media (forced-colors: active) {
+			background-color: Canvas;
+		}
+
+		&[data-leaving] {
+			animation: leave var(--ui-duration-fast) var(--ui-easing-exit)
+				forwards;
+		}
+	}
+}

@@ -15,25 +15,14 @@ import { defined } from '../../internal/defined.ts';
 import { mergeRefs } from '../../internal/merge-refs.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { Button } from '../button/Button.tsx';
+import { isAccepted } from './file-upload.model.ts';
+import {
+	FileUploadMultiple,
+	type FileUploadMultipleProps,
+} from './FileUploadMultiple.tsx';
 import styles from './FileUpload.module.css';
 
-/** Whether a file is one of those an `accept` list names (extensions and MIME types). */
-const isAccepted = (file: File, accept: string | undefined) => {
-	if (!accept) return true;
-
-	const name = file.name.toLowerCase();
-
-	return accept
-		.split(',')
-		.map((item) => item.trim().toLowerCase())
-		.some((item) => {
-			if (item.startsWith('.')) return name.endsWith(item);
-
-			return item.endsWith('/*')
-				? file.type.startsWith(item.slice(0, -1))
-				: file.type === item;
-		});
-};
+export { type FileUploadMultipleProps } from './FileUploadMultiple.tsx';
 
 /** What is wrong with the file, in words: the files taken stand for `{accept}`. */
 const messageOf = (
@@ -48,34 +37,8 @@ const stateOf = (isWrong: boolean, isChosen: boolean) => {
 	return isChosen ? 'chosen' : 'waiting';
 };
 
-/**
- * One file asked for: the dashed box says which document (`label`) and what it
- * must be (`requirements`, said before the attempt), its button opens the
- * browser's picker and, once chosen, the box shows the file. Dropping a file on
- * the box is a shortcut; the button does it all.
- *
- * The real `<input type='file'>` stays in the form, hidden: `name` sends the
- * file, `required` and `accept` are checked here (a file that is not accepted is
- * shown with what is wrong, and not sent). `onFileChange` gets the file, or null.
- * What only the server can tell (too heavy, unreadable) comes back in `error`.
- * `className` goes to the box; every other prop and the `ref`, to the input: its
- * `onChange`, and the `change` its form hears, tell of a file chosen, dropped or
- * taken away alike.
- *
- * @example
- * ```tsx
- * <FileUpload
- *   name='license'
- *   label='Medical certificate'
- *   requirements='PDF or image, up to 5 MB'
- *   accept='.pdf,image/*'
- *   required
- * />
- * ```
- *
- * @returns file upload
- */
-export const FileUpload = ({
+/** One file asked for: the single FileUpload (see FileUpload). */
+const SingleFileUpload = ({
 	id,
 	accept,
 	className,
@@ -265,6 +228,51 @@ export const FileUpload = ({
 		</div>
 	);
 };
+
+/** Whether the props ask for several files. */
+const isMultiple = (
+	props: FileUploadMultipleProps | FileUploadProps,
+): props is FileUploadMultipleProps =>
+	'multiple' in props && props.multiple === true;
+
+/**
+ * One file asked for: the dashed box says which document (`label`) and what it
+ * must be (`requirements`, said before the attempt), its button opens the
+ * browser's picker and, once chosen, the box shows the file. Dropping a file on
+ * the box is a shortcut; the button does it all.
+ *
+ * The real `<input type='file'>` stays in the form, hidden: `name` sends the
+ * file, `required` and `accept` are checked here (a file that is not accepted is
+ * shown with what is wrong, and not sent). `onFileChange` gets the file, or null.
+ * What only the server can tell (too heavy, unreadable) comes back in `error`.
+ * `className` goes to the box; every other prop and the `ref`, to the input: its
+ * `onChange`, and the `change` its form hears, tell of a file chosen, dropped or
+ * taken away alike.
+ *
+ * With `multiple` it asks for several: each file chosen or dropped joins a list where
+ * it can be taken away, `maxFiles` and `maxSize` (bytes, each file) limit them, a file
+ * refused says why, and `onFilesChange` gets the list; the input sends them all.
+ *
+ * @example
+ * ```tsx
+ * <FileUpload
+ *   name='license'
+ *   label='Medical certificate'
+ *   requirements='PDF or image, up to 5 MB'
+ *   accept='.pdf,image/*'
+ *   required
+ * />
+ * <FileUpload multiple name='exams' label='Exams' maxFiles={5} maxSize={5 * 1024 * 1024} />
+ * ```
+ *
+ * @returns file upload
+ */
+export const FileUpload = (props: FileUploadMultipleProps | FileUploadProps) =>
+	isMultiple(props) ? (
+		<FileUploadMultiple {...props} />
+	) : (
+		<SingleFileUpload {...props} />
+	);
 
 export interface FileUploadProps extends Omit<
 	ComponentProps<'input'>,

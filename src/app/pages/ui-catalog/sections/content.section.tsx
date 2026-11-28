@@ -14,7 +14,11 @@ import {
 	formatNumber,
 	GroupHeader,
 	InfoNote,
+	Kbd,
 	KpiRow,
+	LoadingOverlay,
+	Splitter,
+	Spoiler,
 	Timeline,
 	useLocale,
 } from '#libs/ui-core';
@@ -37,6 +41,7 @@ export const ContentSection = () => {
 	const { locale } = useLocale();
 	const [isWarningOpen, setIsWarningOpen] = useState(true);
 	const [state, setState] = useState('');
+	const [isRefreshing, setIsRefreshing] = useState(false);
 	const reports = REPORTS.filter(
 		(report) => !state || report.state === state,
 	);
@@ -142,6 +147,55 @@ export const ContentSection = () => {
 							value: formatNumber(1204, locale),
 						},
 					]}
+				/>
+			</Example>
+
+			<Example
+				layout='stack'
+				note='An area that refreshes keeps what it shows under a veil with its spinner, out of reach meanwhile. For a first load with nothing to show yet, Spinner or Skeleton.'
+				title='LoadingOverlay'
+			>
+				<Button
+					onClick={() => setIsRefreshing((value) => !value)}
+					variant='outlined'
+				>
+					{isRefreshing ? 'Finish refreshing' : 'Refresh'}
+				</Button>
+				<LoadingOverlay
+					label='Refreshing reports'
+					visible={isRefreshing}
+				>
+					<Card title='Open reports'>
+						12 open reports; 3 are due this week.{' '}
+						<Button size='sm' variant='link'>
+							See the reports
+						</Button>
+					</Card>
+				</LoadingOverlay>
+			</Example>
+
+			<Example
+				layout='stack'
+				note='A list and its detail side by side: the line between them is dragged, or moved with the arrows once it has the focus; Home and End go to the limits and Enter folds the list. The browser remembers the width with storageKey. Below 640 px of its own width they stack.'
+				title='Splitter'
+			>
+				<Splitter
+					defaultSize={40}
+					end={
+						<Card title='Detail'>
+							Choose a report to see its detail.
+						</Card>
+					}
+					start={
+						<Card title='Reports'>
+							{REPORTS.map((report) => (
+								<p key={report.id}>
+									{report.id} · {report.worker}
+								</p>
+							))}
+						</Card>
+					}
+					storageKey='ui-catalog.splitter'
 				/>
 			</Example>
 
@@ -285,6 +339,24 @@ export const ContentSection = () => {
 			</Example>
 
 			<Example
+				note='A long text up to a height, with “Show more” for the rest. When the content fits there is no button; what is clipped stays in the page.'
+				title='Spoiler'
+			>
+				<Spoiler maxHeight={96}>
+					<p>
+						The worker, a 42-year-old warehouse operator, reports
+						sudden low back pain after lifting a box of about 25 kg
+						at 10:30. No fall or blow. Pain 7/10 on the visual
+						analogue scale, worse when bending and not radiating to
+						the limbs. No previous low back pain. On examination:
+						bilateral lumbar paravertebral spasm, negative Lasègue,
+						strength and reflexes preserved. Relative rest,
+						analgesia and a check-up in 7 days.
+					</p>
+				</Spoiler>
+			</Example>
+
+			<Example
 				layout='stack'
 				note='Sections that open in place, one under the other. Opening one closes the others; with type="multiple" each one goes its own way.'
 				title='Accordion'
@@ -313,6 +385,19 @@ export const ContentSection = () => {
 						lasts.
 					</AccordionItem>
 				</Accordion>
+			</Example>
+
+			<Example
+				note='A key or a combination, next to what it does; mod is ⌘ on Apple and Ctrl elsewhere.'
+				title='Kbd'
+			>
+				<span>
+					<Kbd>Esc</Kbd> closes the window
+				</span>
+				<span>
+					<Kbd keys={['mod', 'K']} /> searches a page
+				</span>
+				<Kbd keys={['mod', 'Shift', 'P']} />
 			</Example>
 		</>
 	);

@@ -24,6 +24,7 @@ import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
+import { FieldContext } from '../../internal/field/field.context.ts';
 import { useFieldControl } from '../../internal/field/use-field-control.hook.ts';
 import { HiddenInput } from '../../internal/hidden-input/HiddenInput.tsx';
 import { mergeRefs } from '../../internal/merge-refs.ts';
@@ -363,13 +364,16 @@ export const DatePicker = ({
 				role='dialog'
 				tabIndex={-1}
 			>
-				<Calendar
-					focusOnMount
-					max={max}
-					min={min}
-					onValueChange={pick}
-					value={date.value}
-				/>
+				{/* the Field names the input above: the selects of a calendar are not its control */}
+				<FieldContext value={null}>
+					<Calendar
+						focusOnMount
+						max={max}
+						min={min}
+						onValueChange={pick}
+						value={date.value}
+					/>
+				</FieldContext>
 				<div className={styles.footer}>
 					<Button
 						disabled={clampIsoDate(today, min, max) !== today}

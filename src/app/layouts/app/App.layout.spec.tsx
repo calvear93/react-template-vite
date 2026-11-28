@@ -1,8 +1,36 @@
-import { createRouter } from '#libs/router';
+import { createMemoryRouter, createRouter, RouterProvider } from '#libs/router';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { AppLayout } from './App.layout.tsx';
+
+describe('AppLayout while the next page is on its way', () => {
+	afterAll(cleanup);
+
+	test('shows the bar of the navigation', async () => {
+		const router = createMemoryRouter([
+			{ element: <AppLayout>Home</AppLayout>, path: '/' },
+			{
+				element: <AppLayout>Slow</AppLayout>,
+				path: '/slow',
+				loader: () =>
+					new Promise<never>(() => {
+						// a load that never ends: the navigation stays under way
+					}),
+			},
+		]);
+
+		render(<RouterProvider router={router} />);
+
+		expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+
+		void router.navigate('/slow');
+
+		await expect(
+			screen.findByRole('progressbar', { name: 'Loading page' }),
+		).resolves.toBeInTheDocument();
+	});
+});
 
 describe(AppLayout, () => {
 	// hooks

@@ -19,18 +19,37 @@ import {
 import { useLocale } from '../../format/locale.hook.ts';
 import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
-import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
+import { Button } from '../button/Button.tsx';
 import { Select } from '../select/Select.tsx';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
-import { monthDays, monthLabel, weekdayLabels } from './calendar.model.ts';
+import {
+	type DateRange,
+	EMPTY_RANGE,
+	monthDays,
+	monthLabel,
+	pickInRange,
+	rangePartOf,
+	weekdayLabels,
+} from './calendar.model.ts';
 import styles from './Calendar.module.css';
+
+export type { DateRange } from './calendar.model.ts';
 
 /** The name of a month standing alone, as an option of a list: with its capital. */
 const capitalize = (text: string, locale: string) =>
 	text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+
+/** The state of a day in a period, as `data-*` for its look and for a spec. */
+const rangeAttributes = ({
+	isPreview,
+	part,
+}: ReturnType<typeof rangePartOf>) => ({
+	'data-preview': isPreview || undefined,
+	'data-range': part,
+});
 
 /** What each key does to the focused day. */
 const MOVES: Record<
@@ -59,21 +78,32 @@ const MOVES: Record<
  * value is an ISO date (YYYY-MM-DD), or '' for none; today is the day in the time zone
  * of the app.
  *
+ * With `mode='range'` it picks a period instead (`range`, `defaultRange`,
+ * `onRangeChange`): a first day is its start, a second its end (before the start,
+ * they swap), and a pick once both are there starts a new one. While the end is
+ * chosen, the day under the pointer or the focus previews the period; its two
+ * ends are pressed and said as such («…, start of the period»).
+ *
  * @example
  * ```tsx
  * <Calendar value={date} onValueChange={setDate} min={todayIso()} />
+ * <Calendar mode='range' range={period} onRangeChange={setPeriod} />
  * ```
  *
  * @returns calendar
  */
 export const Calendar = ({
 	className,
+	defaultRange = EMPTY_RANGE,
 	defaultValue = '',
 	focusOnMount = false,
 	labels,
 	max,
 	min,
+	mode = 'single',
+	onRangeChange,
 	onValueChange,
+	range: rangeValue,
 	value,
 	...props
 }: CalendarProps) => {
@@ -83,11 +113,21 @@ export const Calendar = ({
 	const today = todayIso();
 	const grid = useRef<HTMLDivElement>(null);
 	const wantsFocus = useRef(focusOnMount);
-	const [selected, select] = useControllableState({
+	const [single, select] = useControllableState({
 		defaultValue,
 		onChange: onValueChange,
 		value,
 	});
+	const [range, setRange] = useControllableState({
+		defaultValue: defaultRange,
+		onChange: onRangeChange,
+		value: rangeValue,
+	});
+	const isRange = mode === 'range';
+	// the day the calendar opens on, and brings into view when it changes from outside
+	const selected = isRange ? range.start : single;
+	// the day that would end the period, under the pointer or the focus
+	const [preview, setPreview] = useState<string>();
 
 	// the years the calendar can show: around today, or those of its limits
 	const thisYear = Number(today.slice(0, 4));
@@ -134,6 +174,23 @@ export const Calendar = ({
 		setFocused(within(day));
 	};
 
+	const pick = (day: string) => {
+		show(day);
+
+		if (isRange) setRange(pickInRange(range, day));
+		else select(day);
+	};
+
+	/** What a day is for assistive technology: its date, and the end of a period it is. */
+	const nameOf = (date: string, spoken: string) =>
+		[
+			spoken,
+			isRange && date === range.start && texts.rangeStart,
+			isRange && date === range.end && texts.rangeEnd,
+		]
+			.filter(Boolean)
+			.join(', ');
+
 	const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
 		const move = MOVES[event.key];
 
@@ -151,15 +208,16 @@ export const Calendar = ({
 	return (
 		<div className={cx(styles.root, className)} {...props}>
 			<div className={styles.navigation}>
-				<button
-					aria-label={texts.previous}
-					className={styles.step}
+				<Button
 					disabled={first <= lower}
+					icon='chevron-left'
+					iconOnly
 					onClick={() => show(addMonths(focused, -1))}
-					type='button'
+					size='sm'
+					variant='outlined'
 				>
-					<Icon name='chevron-left' size='sm' />
-				</button>
+					{texts.previous}
+				</Button>
 
 				<VisuallyHidden aria-live='polite' id={labelId}>
 					{monthLabel(year, month, locale)}
@@ -205,15 +263,16 @@ export const Calendar = ({
 					/>
 				</div>
 
-				<button
-					aria-label={texts.next}
-					className={styles.step}
+				<Button
 					disabled={addMonths(first, 1) > upper}
+					icon='chevron-right'
+					iconOnly
 					onClick={() => show(addMonths(focused, 1))}
-					type='button'
+					size='sm'
+					variant='outlined'
 				>
-					<Icon name='chevron-right' size='sm' />
-				</button>
+					{texts.next}
+				</Button>
 			</div>
 
 			<div aria-hidden className={styles.weekdays}>
@@ -242,8 +301,13 @@ export const Calendar = ({
 									aria-current={
 										day.date === today ? 'date' : undefined
 									}
-									aria-label={day.spoken}
-									aria-pressed={day.date === selected}
+									aria-label={nameOf(day.date, day.spoken)}
+									aria-pressed={
+										isRange
+											? day.date === range.start ||
+												day.date === range.end
+											: day.date === single
+									}
 									className={styles.day}
 									data-date={day.date}
 									data-outside={
@@ -253,13 +317,33 @@ export const Calendar = ({
 									disabled={
 										day.date < lower || day.date > upper
 									}
-									onClick={() => {
-										show(day.date);
-										select(day.date);
-									}}
+									onClick={() => pick(day.date)}
+									onFocus={
+										isRange
+											? () => setPreview(day.date)
+											: undefined
+									}
 									onKeyDown={handleKeyDown}
+									onMouseEnter={
+										isRange
+											? () => setPreview(day.date)
+											: undefined
+									}
+									onMouseLeave={
+										isRange
+											? () => setPreview(undefined)
+											: undefined
+									}
 									tabIndex={day.date === focused ? 0 : -1}
 									type='button'
+									{...(isRange &&
+										rangeAttributes(
+											rangePartOf(
+												day.date,
+												range,
+												preview,
+											),
+										))}
 								>
 									{day.day}
 								</button>
@@ -276,6 +360,8 @@ export interface CalendarProps extends Omit<
 	ComponentProps<'div'>,
 	'children' | 'defaultValue'
 > {
+	/** The period chosen at first, uncontrolled, in range mode. */
+	defaultRange?: DateRange;
 	/** The day chosen at first, uncontrolled (YYYY-MM-DD). */
 	defaultValue?: string;
 	/** Puts the focus on its day when it appears (a calendar that just opened). */
@@ -285,7 +371,13 @@ export interface CalendarProps extends Omit<
 	max?: string;
 	/** The first day that can be picked (YYYY-MM-DD). */
 	min?: string;
+	/** A day (`single`, the default) or a period of days (`range`). */
+	mode?: 'range' | 'single';
+	/** The period chosen, controlled, in range mode ('' for an end not chosen). */
+	range?: DateRange;
 	/** The day chosen, controlled (YYYY-MM-DD, or '' for none). */
 	value?: string;
+	/** Hears each pick in range mode: a start alone (its end ''), then the whole period. */
+	onRangeChange?: (range: DateRange) => void;
 	onValueChange?: (value: string) => void;
 }

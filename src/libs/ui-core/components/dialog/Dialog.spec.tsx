@@ -489,7 +489,12 @@ describe(FormDialog, () => {
 		expect(screen.getByRole('textbox', { name: 'Nombre' })).toHaveValue(
 			'Ana',
 		);
-		expect(screen.getByRole('button', { name: 'Cancelar' })).toBeEnabled();
+		// the save ends right after its error shows: the form unlocks then
+		await vi.waitFor(() =>
+			expect(
+				screen.getByRole('button', { name: 'Cancelar' }),
+			).toBeEnabled(),
+		);
 	});
 
 	test('cancels from its button', async () => {

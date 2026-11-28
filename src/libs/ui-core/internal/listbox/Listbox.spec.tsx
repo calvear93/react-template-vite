@@ -118,4 +118,71 @@ describe(Listbox, () => {
 			),
 		).toBeInTheDocument();
 	});
+
+	describe('a long list', () => {
+		const LONG = Array.from({ length: 500 }, (_, index) => ({
+			label: `Opción ${index}`,
+			value: `o${index}`,
+		}));
+		const GROUPED = [
+			{ label: 'Norte', options: LONG.slice(0, 250) },
+			{ label: 'Sur', options: LONG.slice(250) },
+		];
+
+		test('draws only its first options, each one saying its place in the list', () => {
+			render(<Listbox active={-1} id='list' items={LONG} values={[]} />);
+
+			const options = screen.getAllByRole('option');
+
+			expect(options.length).toBeLessThan(60);
+			expect(options[0]).toHaveAttribute('aria-posinset', '1');
+			expect(options[0]).toHaveAttribute('aria-setsize', '500');
+		});
+
+		test('always draws the option the keys are on, wherever it is', () => {
+			render(<Listbox active={480} id='list' items={LONG} values={[]} />);
+
+			const active = screen.getByRole('option', { name: 'Opción 480' });
+
+			expect(active).toHaveAttribute('id', 'list-480');
+			expect(active).toHaveAttribute('data-active');
+			expect(active).toHaveAttribute('aria-posinset', '481');
+		});
+
+		test('names the group of each option drawn, its place counted in the group', () => {
+			render(
+				<Listbox active={300} id='list' items={GROUPED} values={[]} />,
+			);
+
+			const south = screen.getByRole('group', { name: 'Sur' });
+			const active = within(south).getByRole('option', {
+				name: 'Opción 300',
+			});
+
+			expect(
+				screen.getByRole('group', { name: 'Norte' }),
+			).toBeInTheDocument();
+			expect(active).toHaveAttribute('aria-posinset', '51');
+			expect(active).toHaveAttribute('aria-setsize', '250');
+		});
+	});
+
+	test('draws a list of up to a hundred options whole, without places', () => {
+		render(
+			<Listbox
+				active={-1}
+				id='list'
+				items={Array.from({ length: 100 }, (_, index) => ({
+					label: `Opción ${index}`,
+					value: `o${index}`,
+				}))}
+				values={[]}
+			/>,
+		);
+
+		expect(screen.getAllByRole('option')).toHaveLength(100);
+		expect(screen.getAllByRole('option')[0]).not.toHaveAttribute(
+			'aria-setsize',
+		);
+	});
 });

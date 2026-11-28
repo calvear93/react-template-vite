@@ -1,0 +1,39 @@
+/* The field takes the width left by its − and + buttons, which keep their own on its sides and its
+   height (a button and a control of one size measure the same). The unit sits inside the field, at
+   its end; the field keeps room for it with the width of the unit's characters, set on the box
+   (none without a unit).
+   The rule that changes the control goes through the box, so it wins whatever the order of the
+   sheets. */
+@layer ui.components {
+	.root {
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: center;
+		inline-size: 100%;
+	}
+
+	.box {
+		position: relative;
+		display: block;
+		flex: 1;
+		min-inline-size: 0;
+
+		& > .input {
+			font-variant-numeric: tabular-nums;
+			padding-inline-end: calc(
+				var(--ui-space-12) + var(--ui-number-input-unit, 0px)
+			);
+		}
+	}
+
+	.unit {
+		position: absolute;
+		display: flex;
+		align-items: center;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-14);
+		pointer-events: none;
+		inset-block: 0;
+		inset-inline-end: var(--ui-space-12);
+	}
+}

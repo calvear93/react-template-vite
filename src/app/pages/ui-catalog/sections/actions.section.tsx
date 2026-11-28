@@ -4,7 +4,10 @@ import {
 	Button,
 	ButtonGroup,
 	Chip,
+	CopyButton,
+	Indicator,
 	Progress,
+	RingProgress,
 	SegmentedControl,
 	Separator,
 	Skeleton,
@@ -95,6 +98,24 @@ export const ActionsSection = () => {
 				<Button icon='trash' iconOnly variant='destructive'>
 					Remove record
 				</Button>
+			</Example>
+
+			<Example
+				note='Copies a value to the clipboard; its name and icon change with the outcome, which is also announced. It reads “Copy” again after 2 s.'
+				title='CopyButton'
+			>
+				<span className={styles.inline}>
+					ORD-2026-004512
+					<CopyButton
+						labels={{ copy: 'Copy order id' }}
+						value='ORD-2026-004512'
+					/>
+				</span>
+				<CopyButton
+					iconOnly={false}
+					value='EP-2026-004512'
+					variant='outlined'
+				/>
 			</Example>
 
 			<Example
@@ -219,6 +240,29 @@ export const ActionsSection = () => {
 				</span>
 			</Example>
 
+			<Example
+				note='A dot or a count over the corner of an icon or an avatar. Over max it shows “99+”; at zero it draws nothing. label says what it means: the figure alone is not read.'
+				title='Indicator'
+			>
+				<Indicator count={3} label='3 pending'>
+					<Button icon='inbox' iconOnly variant='ghost'>
+						Inbox, 3 pending
+					</Button>
+				</Indicator>
+				<Indicator count={120} label='Over 99 notices' tone='danger'>
+					<Button icon='mail' iconOnly variant='ghost'>
+						Notices, over 99
+					</Button>
+				</Indicator>
+				<Indicator
+					label='Something new'
+					position='bottom-end'
+					tone='success'
+				>
+					<Avatar name='Ana Pérez Soto' />
+				</Indicator>
+			</Example>
+
 			<ViewExample />
 
 			<Example
@@ -242,6 +286,33 @@ export const ActionsSection = () => {
 				<Progress label='Documents uploaded' max={5} value={3} />
 				<Progress label='Upload failed' tone='danger' value={40} />
 				<Progress label='Sending' />
+			</Example>
+
+			<Example
+				note='A share as a ring, its figure in the center: the one of a KPI. It is said as a percentage even when the center shows something else.'
+				title='RingProgress'
+			>
+				<RingProgress label='Closed cases' value={72} />
+				<RingProgress
+					label='Documents received'
+					max={8}
+					tone='warning'
+					value={6}
+				>
+					6 of 8
+				</RingProgress>
+				<RingProgress
+					label='Deadline used'
+					size='sm'
+					tone='danger'
+					value={95}
+				/>
+				<RingProgress
+					label='Trainings'
+					size='lg'
+					tone='success'
+					value={100}
+				/>
 			</Example>
 		</>
 	);

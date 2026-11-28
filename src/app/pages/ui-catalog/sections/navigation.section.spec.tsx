@@ -28,7 +28,7 @@ describe(NavigationSection, () => {
 	afterEach(cleanup);
 
 	// tests
-	test.each(['Breadcrumb', 'Stepper', 'Pagination', LIST, 'Table'])(
+	test.each(['Breadcrumb', 'Stepper', 'Pagination', LIST, 'Table', 'Tree'])(
 		'has the example “%s”',
 		(title) => {
 			expect(

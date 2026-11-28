@@ -59,6 +59,10 @@ export const UI_TEXTS_ES: UiTexts = {
 		menuRows: (first: string, last: string) =>
 			`Acciones de las filas ${first} a ${last}`,
 	},
+	timeGrid: {
+		empty: 'No hay horas disponibles',
+		taken: 'ocupada',
+	},
 	alert: {
 		close: 'Cerrar mensaje',
 		errorTitle: 'No se pudo completar la acción',
@@ -91,6 +95,8 @@ export const UI_TEXTS_ES: UiTexts = {
 		month: 'Mes',
 		next: 'Mes siguiente',
 		previous: 'Mes anterior',
+		rangeEnd: 'fin del período',
+		rangeStart: 'inicio del período',
 		year: 'Año',
 	},
 	chip: {
@@ -106,6 +112,21 @@ export const UI_TEXTS_ES: UiTexts = {
 		list: 'Resultados',
 		searching: 'Buscando…',
 		unpicked: 'Elija una opción de la lista',
+	},
+	commandPalette: {
+		close: 'cerrar',
+		move: 'navegar',
+		placeholder: 'Buscar una página o una acción…',
+		results: 'Resultados',
+		run: 'abrir',
+		search: 'Buscar',
+		title: 'Buscar o ir a…',
+		empty: (query: string) => `Sin resultados para «${query}»`,
+	},
+	copyButton: {
+		copied: 'Copiado',
+		copy: 'Copiar',
+		failed: 'No se pudo copiar',
 	},
 	dataTable: {
 		attention: 'Requiere gestión',
@@ -127,6 +148,53 @@ export const UI_TEXTS_ES: UiTexts = {
 		today: 'Hoy',
 		year: 'aaaa',
 	},
+	dateRangeMessages: {
+		invalid: 'Período no válido: use {format}, por ejemplo {example}',
+		incomplete: 'Falta la fecha de término: use {format}',
+		max: 'El período no puede terminar después del {date}',
+		min: 'El período no puede empezar antes del {date}',
+		order: 'La fecha de término no puede ser anterior a la de inicio',
+		required: 'Escriba el período ({format}) o elíjalo en el calendario',
+	},
+	dateRangePicker: {
+		clear: 'Limpiar',
+		day: 'dd',
+		dialog: 'Elegir período',
+		format: 'Formato: fecha de inicio y de término, {format}, por ejemplo {example}',
+		month: 'mm',
+		open: 'Abrir calendario',
+		presets: 'Períodos frecuentes',
+		year: 'aaaa',
+	},
+	dateRangePresets: {
+		last7: 'Últimos 7 días',
+		last30: 'Últimos 30 días',
+		lastMonth: 'Mes pasado',
+		thisMonth: 'Este mes',
+	},
+	dateTimeMessages: {
+		invalid: 'Fecha y hora no válidas: use {format}, por ejemplo {example}',
+		incomplete: 'Falta la hora: escriba {format} o elíjala en el panel',
+		max: 'La fecha y hora no pueden ser posteriores al {date}',
+		min: 'La fecha y hora no pueden ser anteriores al {date}',
+		required:
+			'Escriba la fecha y la hora ({format}) o elíjalas en el panel',
+	},
+	dateTimePicker: {
+		clear: 'Limpiar',
+		clock: 'hh:mm',
+		day: 'dd',
+		dialog: 'Elegir fecha y hora',
+		format: 'Formato: {format} en 24 horas, por ejemplo {example}',
+		hours: 'Horas',
+		minutes: 'Minutos',
+		month: 'mm',
+		now: 'Ahora',
+		open: 'Abrir calendario y hora',
+		time: 'Hora',
+		times: 'Horarios',
+		year: 'aaaa',
+	},
 	dialog: {
 		cancel: 'Cancelar',
 		close: 'Cerrar',
@@ -145,14 +213,52 @@ export const UI_TEXTS_ES: UiTexts = {
 		choose: 'Elegir archivo',
 		remove: 'Quitar archivo',
 	},
+	fileUploadMultiple: {
+		add: 'Agregar archivos',
+		choose: 'Elegir archivos',
+		list: 'Archivos elegidos',
+		remove: (name: string) => `Quitar ${name}`,
+	},
+	fileUploadMultipleMessages: {
+		required: 'Elija al menos un archivo',
+		count: [
+			'Puede adjuntar hasta {count} archivo',
+			'Puede adjuntar hasta {count} archivos',
+		],
+		size: (name: string, size: string) => `«${name}» pesa más de ${size}`,
+		type: (name: string, accept: string) => `«${name}» debe ser ${accept}`,
+	},
 	filterChips: {
 		all: 'Todos',
+	},
+	kbd: {
+		command: 'Comando',
+		control: 'Ctrl',
 	},
 	kpiRow: {
 		link: 'Ver detalle',
 	},
 	label: {
 		optional: '(opcional)',
+	},
+	monthCalendar: {
+		next: 'Año siguiente',
+		previous: 'Año anterior',
+	},
+	monthMessages: {
+		invalid: 'Mes no válido: use {format}, por ejemplo {example}',
+		max: 'El mes no puede ser posterior a {month}',
+		min: 'El mes no puede ser anterior a {month}',
+		required: 'Escriba el mes ({format}) o elíjalo en la lista',
+	},
+	monthPicker: {
+		clear: 'Limpiar',
+		dialog: 'Elegir mes',
+		format: 'Formato: {format}, por ejemplo {example}',
+		month: 'mm',
+		open: 'Abrir lista de meses',
+		thisMonth: 'Este mes',
+		year: 'aaaa',
 	},
 	multiSelect: {
 		clear: 'Limpiar',
@@ -162,6 +268,18 @@ export const UI_TEXTS_ES: UiTexts = {
 		search: 'Buscar',
 		selected: (count: number, formatted: string) =>
 			`${formatted} ${count === 1 ? 'seleccionada' : 'seleccionadas'}`,
+	},
+	navigationProgress: {
+		label: 'Cargando página',
+	},
+	numberInput: {
+		decrement: 'Disminuir',
+		increment: 'Aumentar',
+	},
+	numberMessages: {
+		invalid: 'Escribe un número',
+		max: (limit: string) => `El máximo es ${limit}`,
+		min: (limit: string) => `El mínimo es ${limit}`,
 	},
 	onDemand: {
 		failed: 'No se pudo cargar esta parte de la aplicación',
@@ -187,10 +305,24 @@ export const UI_TEXTS_ES: UiTexts = {
 		page: (page: number) => `Página ${page}`,
 		position: (page: number, pages: number) => `Página ${page} de ${pages}`,
 	},
+	pinInput: {
+		digit: (index: number, total: number) => `Dígito ${index} de ${total}`,
+		character: (index: number, total: number) =>
+			`Carácter ${index} de ${total}`,
+	},
+	pinMessages: {
+		required: 'Escriba el código',
+		incomplete: (length: number) =>
+			`Escriba los ${length} caracteres del código`,
+	},
 	promptDialog: {
 		cancel: 'Cancelar',
 		confirm: 'Aceptar',
 		required: 'Escriba un texto para continuar',
+	},
+	rating: {
+		empty: 'Sin calificación',
+		value: (value: string, max: number) => `${value} de ${max}`,
 	},
 	rutMessages: {
 		invalid: 'RUT no válido',
@@ -259,6 +391,13 @@ export const UI_TEXTS_ES: UiTexts = {
 	spinner: {
 		label: 'Cargando',
 	},
+	splitter: {
+		separator: 'Redimensionar paneles',
+	},
+	spoiler: {
+		less: 'Ver menos',
+		more: 'Ver más',
+	},
 	stepper: {
 		disabled: 'No disponible',
 		done: 'Completado',
@@ -270,6 +409,17 @@ export const UI_TEXTS_ES: UiTexts = {
 	},
 	tabs: {
 		attention: 'requiere atención',
+	},
+	tagsInput: {
+		added: ['Agregado: {list}', 'Agregados: {list}'],
+		list: 'Elementos agregados',
+		remove: (tag: string) => `Quitar ${tag}`,
+		removed: (tag: string) => `Quitado: ${tag}`,
+	},
+	tagsMessages: {
+		max: ['Máximo {count} elemento', 'Máximo {count} elementos'],
+		required: 'Agregue al menos uno',
+		duplicate: (tag: string) => `«${tag}» ya está en la lista`,
 	},
 	timeline: {
 		current: 'En curso',
@@ -296,7 +446,41 @@ export const UI_TEXTS_ES: UiTexts = {
 		close: 'Cerrar aviso',
 		label: 'Avisos',
 	},
+	tree: {
+		collapse: 'Cerrar',
+		expand: 'Abrir',
+		failed: 'No se pudo cargar.',
+		loading: 'Cargando',
+		retry: 'Reintentar',
+	},
+	treeSelect: {
+		clear: 'Quitar selección',
+		clearAll: 'Limpiar',
+		empty: 'Sin resultados',
+		placeholder: 'Seleccione…',
+		search: 'Buscar',
+		selected: ['{count} seleccionado', '{count} seleccionados'],
+		tree: 'Opciones',
+	},
 	userMenu: {
 		menuOf: (name: string) => `Menú de ${name}`,
+	},
+	yearCalendar: {
+		next: 'Década siguiente',
+		previous: 'Década anterior',
+	},
+	yearMessages: {
+		invalid: 'Año no válido: use cuatro cifras, por ejemplo 2026',
+		max: 'El año no puede ser posterior a {year}',
+		min: 'El año no puede ser anterior a {year}',
+		required: 'Escriba el año o elíjalo en la lista',
+	},
+	yearPicker: {
+		clear: 'Limpiar',
+		dialog: 'Elegir año',
+		format: 'Formato: año de cuatro cifras, por ejemplo 2026',
+		open: 'Abrir lista de años',
+		placeholder: 'aaaa',
+		thisYear: 'Este año',
 	},
 };

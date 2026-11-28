@@ -1,0 +1,22 @@
+/* The boxes of a code: each one a field of the kit (border, focus ring, invalid and disabled
+   looks come from control.control), square, its character large and centred. On a narrow row
+   they shrink, still square, rather than leave a box alone on a second line. */
+@layer ui.components {
+	.root {
+		display: flex;
+		gap: var(--ui-space-8);
+
+		& > .box {
+			flex: 0 1 var(--ui-size-control-lg);
+			min-inline-size: var(--ui-size-control-xs);
+			aspect-ratio: 1;
+			block-size: auto;
+			padding: 0;
+			font-weight: 600;
+			font-size: var(--ui-font-size-20);
+			text-align: center;
+			caret-color: var(--ui-color-ring);
+			font-variant-numeric: tabular-nums;
+		}
+	}
+}

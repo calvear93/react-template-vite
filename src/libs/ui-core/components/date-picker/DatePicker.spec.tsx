@@ -548,6 +548,25 @@ describe(DatePicker, () => {
 		);
 	});
 
+	test('keeps the id and the hint of its Field to its own input, not the selects of its calendar', async () => {
+		render(
+			<Field hint='Días hábiles' label='Fecha de la cita'>
+				<DatePicker />
+			</Field>,
+		);
+
+		const { id } = field();
+
+		await userEvent.click(opener());
+
+		for (const name of ['Mes', 'Año']) {
+			const select = screen.getByRole('combobox', { name });
+
+			expect(select).not.toHaveAttribute('id', id);
+			expect(select).not.toHaveAccessibleDescription('Días hábiles');
+		}
+	});
+
 	test('cannot be typed in nor opened while disabled', () => {
 		render(<DatePicker aria-label='Fecha' disabled />);
 

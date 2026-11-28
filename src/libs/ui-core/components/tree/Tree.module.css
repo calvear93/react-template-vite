@@ -1,0 +1,158 @@
+/* A list of rows, each indented by its level; the row of the focused node has the ring, the
+   selected one its weight and a bar of the brand (never a tint alone), a checked one its box. */
+@layer ui.components {
+	.root,
+	.group {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.root {
+		font-family: var(--ui-font-body);
+	}
+
+	.row {
+		--ui-tree-level: 0;
+
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: center;
+		padding-block: var(--ui-space-4);
+		color: var(--ui-color-foreground);
+		font-size: var(--ui-font-size-14);
+		line-height: 1.4;
+		border-radius: var(--ui-radius-base);
+		cursor: pointer;
+		min-block-size: var(--ui-size-control-sm);
+		padding-inline: calc(
+				var(--ui-tree-level) * var(--ui-space-20) + var(--ui-space-4)
+			)
+			var(--ui-space-8);
+
+		&:hover {
+			background-color: var(--ui-color-hover);
+		}
+	}
+
+	.toggle {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		color: var(--ui-color-foreground-soft);
+		transition: rotate var(--ui-duration-fast) var(--ui-easing-default);
+		inline-size: var(--ui-space-20);
+		block-size: var(--ui-space-20);
+
+		&:dir(rtl) {
+			scale: -1 1;
+		}
+	}
+
+	/* the box of a checkable node: drawn, the state is the treeitem's */
+	.check {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		background-color: var(--ui-color-card);
+		border: 1.5px solid var(--ui-color-input);
+		border-radius: var(--ui-space-4);
+		inline-size: var(--ui-space-16);
+		block-size: var(--ui-space-16);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+
+		&[data-state='true'],
+		&[data-state='mixed'] {
+			background-color: var(--ui-color-control-checked);
+			border-color: var(--ui-color-control-checked);
+
+			@media (forced-colors: active) {
+				background-color: Highlight;
+				border-color: Highlight;
+			}
+		}
+
+		&[data-state='true']:after {
+			content: '';
+			inline-size: 4px;
+			block-size: 8px;
+			margin-block-end: 2px;
+			border-block-end: 2px solid
+				var(--ui-color-control-checked-foreground);
+			border-inline-end: 2px solid
+				var(--ui-color-control-checked-foreground);
+			rotate: 45deg;
+		}
+
+		&[data-state='mixed']:after {
+			background-color: var(--ui-color-control-checked-foreground);
+			content: '';
+			inline-size: 8px;
+			block-size: 2px;
+		}
+	}
+
+	.text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-inline-size: 0;
+	}
+
+	.description {
+		color: var(--ui-color-foreground-soft);
+		font-weight: normal;
+		font-size: var(--ui-font-size-12);
+	}
+
+	.spinner {
+		flex: none;
+	}
+
+	.failed {
+		color: var(--ui-color-danger-text);
+	}
+
+	.retry {
+		color: var(--ui-color-link);
+		font-weight: 600;
+		text-decoration: underline;
+	}
+
+	.item {
+		outline: none;
+
+		&:focus-visible > .row {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: -2px;
+		}
+
+		&[aria-selected='true'] > .row {
+			font-weight: 600;
+			background-color: var(--ui-color-hover);
+			box-shadow: inset 3px 0 0 var(--ui-color-control-checked);
+
+			@media (forced-colors: active) {
+				outline: 2px solid Highlight;
+			}
+
+			&:dir(rtl) {
+				box-shadow: inset -3px 0 0 var(--ui-color-control-checked);
+			}
+		}
+
+		&[aria-disabled='true'] > .row {
+			cursor: not-allowed;
+			opacity: var(--ui-opacity-disabled);
+		}
+
+		&[aria-expanded='true'] > .row > .toggle {
+			rotate: 90deg;
+		}
+	}
+}

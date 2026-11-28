@@ -95,8 +95,13 @@ describe(UiCatalogPage, () => {
 				'aria-current',
 				'page',
 			);
+			// a section is a lazy module: its first load, in a busy run, can take over a second
 			await expect(
-				screen.findByRole('region', { name: example }),
+				screen.findByRole(
+					'region',
+					{ name: example },
+					{ timeout: 5000 },
+				),
 			).resolves.toBeInTheDocument();
 		},
 	);

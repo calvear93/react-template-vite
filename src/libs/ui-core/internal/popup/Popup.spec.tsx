@@ -13,6 +13,15 @@ import { mockPopover } from '../../__mocks__/popover.mock.ts';
 import { mockRect } from '../../__mocks__/rect.mock.ts';
 import { Popup, type PopupAnchor, type PopupProps } from './Popup.tsx';
 
+/** The end of the frame, where the popup does what was asked of it within that frame. */
+const nextFrame = () =>
+	act(
+		() =>
+			new Promise<void>((resolve) => {
+				requestAnimationFrame(() => resolve());
+			}),
+	);
+
 const Harness = (props: Omit<PopupProps, 'anchor'>) => {
 	const anchor = useRef<HTMLButtonElement>(null);
 
@@ -105,7 +114,7 @@ describe(Popup, () => {
 		});
 	});
 
-	test('follows its anchor when the page scrolls or the window changes, while open', () => {
+	test('follows its anchor when the page scrolls or the window changes, while open', async () => {
 		const { rerender } = render(<Harness open />);
 		const popup = screen.getByRole('listbox');
 
@@ -116,6 +125,7 @@ describe(Popup, () => {
 			width: 320,
 		});
 		fireEvent.scroll(window);
+		await nextFrame();
 
 		expect(popup).toHaveStyle({ left: '60px', top: '344px' });
 
@@ -126,6 +136,7 @@ describe(Popup, () => {
 			width: 320,
 		});
 		fireEvent(window, new Event('resize'));
+		await nextFrame();
 
 		expect(popup).toHaveStyle({ left: '20px', top: '244px' });
 
@@ -135,7 +146,7 @@ describe(Popup, () => {
 		expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
 	});
 
-	test('is not moved by what scrolls inside of it, only by what scrolls outside', () => {
+	test('is not moved by what scrolls inside of it, only by what scrolls outside', async () => {
 		render(
 			<Harness open>
 				<div data-testid='list'>Opciones</div>
@@ -155,15 +166,17 @@ describe(Popup, () => {
 		});
 		fireEvent.scroll(screen.getByTestId('list'));
 		fireEvent.scroll(popup);
+		await nextFrame();
 
 		expect(popup).toHaveStyle({ top: '144px' });
 
 		fireEvent.scroll(document.body);
+		await nextFrame();
 
 		expect(popup).toHaveStyle({ top: '344px' });
 	});
 
-	test('keeps the scroll of its list when it is measured again', () => {
+	test('keeps the scroll of its list when it is measured again', async () => {
 		render(
 			<Harness open>
 				<div data-testid='list'>Opciones</div>
@@ -193,12 +206,13 @@ describe(Popup, () => {
 		top = 80;
 		fireEvent.scroll(list);
 		fireEvent(window, new Event('resize'));
+		await nextFrame();
 
 		expect(putBack).toHaveBeenCalledExactlyOnceWith(80);
 		expect(list.scrollTop).toBe(80);
 	});
 
-	test('forgets the scroll of a list that is no longer in it', () => {
+	test('forgets the scroll of a list that is no longer in it', async () => {
 		const { rerender } = render(
 			<Harness open>
 				<div data-testid='list'>Opciones</div>
@@ -223,12 +237,13 @@ describe(Popup, () => {
 			</Harness>,
 		);
 		fireEvent(window, new Event('resize'));
+		await nextFrame();
 
 		expect(putBack).not.toHaveBeenCalled();
 		expect(screen.getByRole('listbox')).toHaveTextContent('Sin lista');
 	});
 
-	test('measures itself once, and not again when the page scrolls', () => {
+	test('measures itself once, and not again when the page scrolls', async () => {
 		render(<Harness maxHeight={200} open />);
 
 		const popup = screen.getByRole('listbox');
@@ -252,12 +267,14 @@ describe(Popup, () => {
 		});
 		fireEvent.scroll(window);
 		fireEvent.scroll(document.body);
+		await nextFrame();
 
 		// it followed its anchor with the size it already knew, its limit in place
 		expect(popup).toHaveStyle({ maxHeight: '200px', top: '344px' });
 		expect(measured).not.toHaveBeenCalled();
 
 		fireEvent(window, new Event('resize'));
+		await nextFrame();
 
 		// a resize measures again, without the limit
 		expect(measured).toHaveBeenCalledOnce();
@@ -280,6 +297,7 @@ describe(Popup, () => {
 			get: () => height,
 		});
 		fireEvent(window, new Event('resize'));
+		await nextFrame();
 
 		// above its anchor (top 100): 100 - 4 - 60
 		expect(popup).toHaveStyle({ top: '36px' });

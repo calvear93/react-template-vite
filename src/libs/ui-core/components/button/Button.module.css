@@ -208,7 +208,9 @@
 	.iconOnly {
 		inline-size: var(--ui-button-height);
 		min-inline-size: var(--ui-button-height);
-		padding-inline: 0;
+
+		/* the height is the size's alone: a padding around the icon made a small one taller than wide */
+		padding: 0;
 		border-radius: var(--ui-radius-full);
 	}
 

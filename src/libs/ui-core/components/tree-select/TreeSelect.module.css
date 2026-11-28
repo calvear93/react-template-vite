@@ -1,0 +1,14 @@
+/* The field and its popup are the kit's picker (its sheet); here, the part of the popup that
+   holds the tree: the one that scrolls, between the search box and the foot. */
+@layer ui.components {
+	.tree {
+		flex: 1;
+		padding: 6px;
+		overflow-y: auto;
+		min-block-size: 0;
+
+		&:has(> [role='tree']:empty) {
+			display: none;
+		}
+	}
+}

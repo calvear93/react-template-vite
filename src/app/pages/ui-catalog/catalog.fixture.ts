@@ -1,5 +1,7 @@
 /** Demo data of the UI catalog: nothing here comes from an API. */
 
+import { type TreeNode } from '#libs/ui-core';
+
 export interface DemoReport {
 	id: number;
 	date: string;
@@ -132,3 +134,67 @@ export const DEMO_ITEMS: readonly DemoItem[] = Array.from(
 
 /** The stores an item is sent from. */
 export const DEMO_STORES = ['NORTH', 'SOUTH', 'EAST'] as const;
+
+/** Chapters of ICD-10, some with their blocks: the trees of the catalog. */
+export const ICD10: TreeNode[] = [
+	{
+		id: 'S00-T98',
+		description: 'S00-T98',
+		label: 'Injury, poisoning and certain other consequences of external causes',
+		children: [
+			{
+				id: 'S30-S39',
+				description: 'S30-S39',
+				label: 'Injuries to the abdomen, lower back, lumbar spine and pelvis',
+				children: [
+					{
+						id: 'S33',
+						description: 'S33',
+						label: 'Dislocation, sprain and strain of joints and ligaments of lumbar spine and pelvis',
+					},
+					{
+						id: 'S32',
+						description: 'S32',
+						label: 'Fracture of lumbar spine and pelvis',
+					},
+				],
+			},
+			{
+				id: 'S60-S69',
+				description: 'S60-S69',
+				label: 'Injuries to the wrist and hand',
+			},
+		],
+	},
+	{
+		id: 'M00-M99',
+		description: 'M00-M99',
+		hasChildren: true,
+		label: 'Diseases of the musculoskeletal system and connective tissue',
+	},
+	{
+		id: 'Z00-Z99',
+		description: 'Z00-Z99',
+		label: 'Factors influencing health status',
+	},
+];
+
+const DORSOPATHIES: TreeNode[] = [
+	{ id: 'M54', description: 'M54', label: 'Dorsalgia' },
+	{
+		id: 'M51',
+		description: 'M51',
+		label: 'Other intervertebral disc disorders',
+	},
+];
+
+/** A level that arrives from an API: here, after a moment. */
+export const loadChapter = (_node: TreeNode, signal: AbortSignal) =>
+	new Promise<TreeNode[]>((resolve, reject) => {
+		const timer = setTimeout(() => resolve(DORSOPATHIES), 600);
+
+		signal.addEventListener('abort', () => {
+			clearTimeout(timer);
+			reject(new DOMException('Load aborted', 'AbortError'));
+		});
+	});

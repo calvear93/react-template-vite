@@ -1,0 +1,104 @@
+/* The mark is centered on the corner of the child: --ui-indicator-x/y place its center there.
+   A tone fills it with the text color of its family over the card's color, which turn over
+   together in the dark theme; the ring of the card's color parts it from what it sits on. */
+@layer ui.components {
+	.root {
+		position: relative;
+		display: inline-flex;
+		flex: none;
+		vertical-align: middle;
+	}
+
+	.badge {
+		--ui-indicator-fill: var(--ui-color-primary-fill);
+		--ui-indicator-text: var(--ui-color-primary-foreground);
+		--ui-indicator-x: 50%;
+		--ui-indicator-y: -50%;
+
+		position: absolute;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-inline-size: 1.25rem;
+		block-size: 1.25rem;
+		padding-inline: 5px;
+		color: var(--ui-indicator-text);
+		font-weight: bold;
+		font-size: var(--ui-font-size-11);
+		font-family: var(--ui-font-body);
+		line-height: 1;
+		white-space: nowrap;
+		background-color: var(--ui-indicator-fill);
+		border-radius: var(--ui-radius-full);
+		box-shadow: 0 0 0 2px var(--ui-color-card);
+		translate: var(--ui-indicator-x) var(--ui-indicator-y);
+		pointer-events: none;
+		font-variant-numeric: tabular-nums;
+
+		@media (forced-colors: active) {
+			color: Canvas;
+			background-color: CanvasText;
+			forced-color-adjust: none;
+		}
+	}
+
+	.dot {
+		min-inline-size: 0.625rem;
+		inline-size: 0.625rem;
+		block-size: 0.625rem;
+		padding: 0;
+	}
+
+	.topEnd {
+		inset-block-start: 0;
+		inset-inline-end: 0;
+	}
+
+	.topStart {
+		--ui-indicator-x: -50%;
+
+		inset-block-start: 0;
+		inset-inline-start: 0;
+	}
+
+	.bottomEnd {
+		--ui-indicator-y: 50%;
+
+		inset-block-end: 0;
+		inset-inline-end: 0;
+	}
+
+	.bottomStart {
+		--ui-indicator-x: -50%;
+		--ui-indicator-y: 50%;
+
+		inset-block-end: 0;
+		inset-inline-start: 0;
+	}
+
+	.neutral {
+		--ui-indicator-fill: var(--ui-color-foreground-soft);
+		--ui-indicator-text: var(--ui-color-card);
+	}
+
+	.info {
+		--ui-indicator-fill: var(--ui-color-info-text);
+		--ui-indicator-text: var(--ui-color-card);
+	}
+
+	.success {
+		--ui-indicator-fill: var(--ui-color-success-text);
+		--ui-indicator-text: var(--ui-color-card);
+	}
+
+	.warning {
+		--ui-indicator-fill: var(--ui-color-warning-text);
+		--ui-indicator-text: var(--ui-color-card);
+	}
+
+	.danger {
+		--ui-indicator-fill: var(--ui-color-danger-text);
+		--ui-indicator-text: var(--ui-color-card);
+	}
+}

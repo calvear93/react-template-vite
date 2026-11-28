@@ -31,6 +31,8 @@ describe(OverlaysSection, () => {
 		DIALOGS,
 		'Drawer',
 		'toast',
+		'HoverCard',
+		'CommandPalette',
 	])('has the example “%s”', (title) => {
 		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
 	});

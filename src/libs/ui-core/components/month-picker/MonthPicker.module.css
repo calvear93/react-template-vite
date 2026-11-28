@@ -1,0 +1,8 @@
+/* The field itself is PickerField's: here, only the room the months get in its panel.
+   Through the class the picker gives its wrapper, so the rule wins over the popup's own
+   whatever the order of the sheets. */
+@layer ui.components {
+	.picker > .popup {
+		padding: var(--ui-space-12);
+	}
+}

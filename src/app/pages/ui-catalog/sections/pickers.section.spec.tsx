@@ -19,12 +19,20 @@ describe(PickersSection, () => {
 		'Calendar',
 		'DatePicker',
 		'DatePicker in filters',
+		'Calendar: period',
+		'DateRangePicker',
+		'DateRangePicker in filters',
+		'DateTimePicker',
+		'TimeGrid',
+		'MonthPicker and YearPicker',
 		'Combobox',
 		'PeoplePicker',
 		'TimePicker',
 		'SearchSelect',
 		'MultiSelect',
+		'TreeSelect',
 		'FileUpload',
+		'FileUpload: several files',
 	])('has the example “%s”', (title) => {
 		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
 	});

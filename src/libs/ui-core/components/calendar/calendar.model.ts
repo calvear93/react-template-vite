@@ -107,3 +107,69 @@ export const monthDays = (
 		};
 	});
 };
+
+/** A period of days: its first and its last (YYYY-MM-DD, '' while not chosen). */
+export interface DateRange {
+	end: string;
+	start: string;
+}
+
+/** A period with no day chosen. */
+export const EMPTY_RANGE: DateRange = { end: '', start: '' };
+
+/**
+ * The period a day picked makes: the start of a new one, unless a start waits for
+ * its end. A day before that start becomes the start, and the start the end: two
+ * days picked in any order make the same period.
+ *
+ * @example
+ * ```ts
+ * pickInRange({ start: '2026-11-05', end: '' }, '2026-11-03'); // { start: '2026-11-03', end: '2026-11-05' }
+ * ```
+ *
+ * @param range - the period so far
+ * @param day - the day picked (YYYY-MM-DD)
+ *
+ * @returns the new period
+ */
+export const pickInRange = (range: DateRange, day: string): DateRange => {
+	if (!range.start || range.end) return { end: '', start: day };
+
+	return day < range.start
+		? { end: range.start, start: day }
+		: { end: day, start: range.start };
+};
+
+/** Where a day is in a period: one of its ends, between them, or none. */
+export type RangePart = 'end' | 'middle' | 'start' | undefined;
+
+/**
+ * Where a day stands in a period, and whether only a preview puts it there: while
+ * a start waits for its end, `preview` (the day under the pointer or the focus)
+ * stands for that end.
+ *
+ * @param day - the day (YYYY-MM-DD)
+ * @param range - the period chosen
+ * @param preview - the day that would be its end, if any
+ *
+ * @returns its part of the period, and whether it is previewed
+ */
+export const rangePartOf = (
+	day: string,
+	range: DateRange,
+	preview?: string,
+): { isPreview: boolean; part: RangePart } => {
+	const isPreview = Boolean(range.start && !range.end && preview);
+	const shown = isPreview && preview ? pickInRange(range, preview) : range;
+	const { end, start } = shown;
+	// the days of the committed period are never a preview: only those the preview adds
+	const isAdded = isPreview && day !== range.start;
+
+	if (!start || day < start || day > (end || start))
+		return { isPreview: false, part: undefined };
+
+	const part =
+		day === start ? 'start' : day === (end || start) ? 'end' : 'middle';
+
+	return { isPreview: isAdded, part };
+};

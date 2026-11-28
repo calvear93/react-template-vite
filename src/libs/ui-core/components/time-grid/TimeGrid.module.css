@@ -1,0 +1,112 @@
+/* The times of an agenda as a grid that fits its width: each time a chip over a native radio
+   that covers it, unseen, so the press, the focus and the arrows are the browser's. The chosen
+   time is filled and heavier; a taken one is crossed out and dimmed: never a tint alone. */
+@layer ui.components {
+	/* the whole width of its row: a fieldset sizes itself by its content, and one time per row
+	   is what a grid of «auto-fill» columns makes out of that */
+	.root {
+		inline-size: 100%;
+		min-inline-size: 0;
+		margin: 0;
+		padding: 0;
+		font-family: var(--ui-font-body);
+		border: 0;
+	}
+
+	.legend {
+		padding: 0;
+		color: var(--ui-color-foreground-soft);
+		font-weight: 600;
+		font-size: var(--ui-font-size-14);
+		line-height: 1.4;
+		margin-block-end: 6px;
+	}
+
+	.mark {
+		margin-inline-start: var(--ui-space-2);
+		color: var(--ui-color-danger-text);
+	}
+
+	.slots {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+		gap: var(--ui-space-8);
+	}
+
+	.empty {
+		margin: 0;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-14);
+	}
+
+	.slot {
+		position: relative;
+		display: flex;
+	}
+
+	.input {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		cursor: pointer;
+		opacity: 0;
+		appearance: none;
+		inline-size: 100%;
+		block-size: 100%;
+
+		&:disabled {
+			cursor: not-allowed;
+		}
+	}
+
+	.face {
+		display: inline-flex;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		color: var(--ui-color-foreground);
+		font-weight: 500;
+		font-size: var(--ui-font-size-14);
+		background-color: var(--ui-color-card);
+		border: 1px solid var(--ui-color-input);
+		border-radius: var(--ui-radius-control);
+		transition:
+			background-color var(--ui-duration-fast) var(--ui-easing-default),
+			border-color var(--ui-duration-fast) var(--ui-easing-default);
+		block-size: var(--ui-size-control-sm);
+		font-variant-numeric: tabular-nums;
+
+		.input:checked + & {
+			color: var(--ui-color-control-checked-foreground);
+			font-weight: bold;
+			background-color: var(--ui-color-control-checked);
+			border-color: var(--ui-color-control-checked);
+
+			@media (forced-colors: active) {
+				outline: 2px solid Highlight;
+				outline-offset: -2px;
+			}
+		}
+
+		.input:focus-visible + & {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 2px;
+		}
+
+		&[data-taken] {
+			color: var(--ui-color-disabled);
+			text-decoration: line-through;
+			background-color: var(--ui-color-muted);
+			border-style: dashed;
+		}
+
+		.root:disabled & {
+			opacity: var(--ui-opacity-disabled);
+		}
+
+		/* last: the most specific of the states */
+		.input:enabled:hover + & {
+			border-color: var(--ui-color-control-checked);
+		}
+	}
+}

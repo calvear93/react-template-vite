@@ -18,12 +18,15 @@ import {
 	Stepper,
 	Table,
 	toast,
+	Tree,
 	useLocale,
 } from '#libs/ui-core';
 import { useState } from 'react';
 import {
 	DEMO_REPORTS,
 	type DemoReport,
+	ICD10,
+	loadChapter,
 	REPORT_STATES,
 } from '../catalog.fixture.ts';
 import { Example } from '../components/example/Example.tsx';
@@ -211,6 +214,34 @@ const ReportList = () => {
 	);
 };
 
+/** Tree: one node chosen, and boxes checked with a level that loads when it opens. */
+const TreeExample = () => {
+	const [code, setCode] = useState<string | null>('S33');
+
+	return (
+		<Example
+			layout='columns'
+			note='A hierarchy that opens in place, one Tab stop: ↑ ↓ move, → opens or goes in, ← closes or goes up, * opens the siblings and a letter goes to the next one starting with it. selectable picks one; checkable checks several, a parent partly. A level with hasChildren loads when it opens.'
+			title='Tree'
+		>
+			<Tree
+				defaultExpanded={['S00-T98', 'S30-S39']}
+				label='ICD-10 chapters'
+				nodes={ICD10}
+				onValueChange={setCode}
+				selectable
+				value={code}
+			/>
+			<Tree
+				checkable
+				label='Filter by chapter'
+				loadChildren={loadChapter}
+				nodes={ICD10}
+			/>
+		</Example>
+	);
+};
+
 /**
  * Navigation and tables of the kit: Breadcrumb, Stepper, Pagination, and a whole
  * list (FilterBar, DataTable and Pager) over demo data.
@@ -293,6 +324,8 @@ export const NavigationSection = () => {
 					]}
 				/>
 			</Example>
+
+			<TreeExample />
 		</>
 	);
 };

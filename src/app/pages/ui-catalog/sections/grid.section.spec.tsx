@@ -101,9 +101,12 @@ describe(GridSection, () => {
 		code.focus();
 		fireEvent.input(code, { target: { value: 'bubble' } });
 
-		const list = await screen.findByRole('listbox', {
-			name: 'Suggestions',
-		});
+		// the demo store answers after its latency, past the debounce of the cell
+		const list = await screen.findByRole(
+			'listbox',
+			{ name: 'Suggestions' },
+			{ timeout: 3000 },
+		);
 
 		fireEvent.mouseDown(within(list).getAllByRole('option')[0]);
 

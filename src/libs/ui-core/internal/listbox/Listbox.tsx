@@ -1,13 +1,29 @@
-import { type ComponentProps, memo, useId } from 'react';
+import {
+	type ComponentProps,
+	memo,
+	type ReactNode,
+	useId,
+	useRef,
+} from 'react';
 import { Highlight } from '../../components/highlight/Highlight.tsx';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../cx.ts';
+import { mergeRefs } from '../merge-refs.ts';
+import {
+	LIST_WINDOW_THRESHOLD,
+	type ListBlock,
+	listLayoutOf,
+	type ListPiece,
+	listRows,
+} from './list-window.model.ts';
 import {
 	flattenOptions,
 	isGroup,
+	type ListGroup,
 	type ListItem,
 	type ListOption,
 } from './listbox.model.ts';
+import { useListWindow } from './use-list-window.hook.ts';
 import { optionId } from './use-listbox.hook.ts';
 import styles from './Listbox.module.css';
 
@@ -18,7 +34,9 @@ const Option = ({
 	isSelected,
 	multiple,
 	option,
+	position,
 	query,
+	size,
 }: {
 	id: string;
 	index: number;
@@ -27,10 +45,15 @@ const Option = ({
 	multiple: boolean;
 	option: ListOption;
 	query: string;
+	/** Its place in its set, said once not every option is in the page. */
+	position?: number;
+	size?: number;
 }) => (
 	<div
 		aria-disabled={option.disabled || undefined}
+		aria-posinset={position}
 		aria-selected={isSelected}
+		aria-setsize={size}
 		className={styles.option}
 		data-active={isActive || undefined}
 		data-index={index}
@@ -73,15 +96,32 @@ export const Listbox = ({
 	items,
 	multiple = false,
 	query = '',
+	ref,
 	values,
 	...props
 }: ListboxProps) => {
 	const groupId = useId();
+	const list = useRef<HTMLDivElement>(null);
 	const options = flattenOptions(items);
 	const places = new Map(options.map((option, index) => [option, index]));
 	const picked = new Set(values);
+	const isLong = options.length > LIST_WINDOW_THRESHOLD;
+	const rows = isLong
+		? listRows(
+				items.map((item, at) =>
+					isGroup(item)
+						? {
+								count: item.options.length,
+								group: at,
+								heading: true,
+							}
+						: { count: 1 },
+				),
+			)
+		: [];
+	const { rowHeight, window } = useListWindow(list, rows.length, isLong);
 
-	const draw = (option: ListOption) => {
+	const draw = (option: ListOption, position?: number, size?: number) => {
 		const index = places.get(option) ?? -1;
 
 		return (
@@ -93,9 +133,64 @@ export const Listbox = ({
 				key={option.value}
 				multiple={multiple}
 				option={option}
+				position={position}
 				query={query}
+				size={size}
 			/>
 		);
+	};
+
+	const group = (at: number, item: ListGroup, children: ReactNode) => (
+		<div
+			aria-labelledby={`${groupId}-${at}`}
+			className={styles.group}
+			key={`group-${item.label}`}
+			role='group'
+		>
+			{children}
+		</div>
+	);
+
+	const heading = (at: number, item: ListGroup) => (
+		<div
+			className={styles.heading}
+			id={`${groupId}-${at}`}
+			key={`heading-${item.label}`}
+			role='presentation'
+		>
+			{item.label}
+		</div>
+	);
+
+	/** A row of a long list, or the room of those that are not in the page. */
+	const piece = (part: ListPiece, order: number) => {
+		if (part.gap !== undefined)
+			return (
+				<div
+					aria-hidden
+					className={styles.gap}
+					key={`gap-${order}`}
+					style={{ blockSize: part.gap * rowHeight }}
+				/>
+			);
+
+		const row = rows[part.row]!;
+		const item = items[row.group ?? -1];
+
+		if (row.heading && item && isGroup(item))
+			return heading(row.group!, item);
+
+		return draw(options[row.index!]!, row.position, row.size);
+	};
+
+	const block = (part: ListBlock, order: number) => {
+		if (!('group' in part)) return piece(part, order);
+
+		const item = items[part.group];
+
+		return item && isGroup(item)
+			? group(part.group, item, part.pieces.map(piece))
+			: undefined;
 	};
 
 	return (
@@ -104,29 +199,23 @@ export const Listbox = ({
 			aria-multiselectable={multiple || undefined}
 			className={cx(styles.root, className)}
 			id={id}
+			ref={mergeRefs(list, ref)}
 			role='listbox'
 		>
-			{items.map((item, index) =>
-				isGroup(item) ? (
-					<div
-						aria-labelledby={`${groupId}-${index}`}
-						className={styles.group}
-						key={`group-${item.label}`}
-						role='group'
-					>
-						<div
-							className={styles.heading}
-							id={`${groupId}-${index}`}
-							role='presentation'
-						>
-							{item.label}
-						</div>
-						{item.options.map(draw)}
-					</div>
-				) : (
-					draw(item)
-				),
-			)}
+			{isLong
+				? listLayoutOf(rows, window, [
+						rows.findIndex((row) => row.index === active),
+					]).map(block)
+				: items.map((item, index) =>
+						isGroup(item)
+							? group(index, item, [
+									heading(index, item),
+									...item.options.map((option) =>
+										draw(option),
+									),
+								])
+							: draw(item),
+					)}
 		</div>
 	);
 };

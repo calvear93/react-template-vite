@@ -52,13 +52,19 @@ export const Field = ({
 	const controlId = id ?? generatedId;
 	const hintId = `${controlId}-hint`;
 	const errorId = `${controlId}-error`;
+	const labelId = `${controlId}-label`;
 	const describedBy =
 		[hint && hintId, error && errorId].filter(Boolean).join(' ') ||
 		undefined;
 
 	return (
 		<div className={cx(styles.root, className)}>
-			<Label htmlFor={controlId} optional={optional} required={required}>
+			<Label
+				htmlFor={controlId}
+				id={labelId}
+				optional={optional}
+				required={required}
+			>
 				{label}
 			</Label>
 
@@ -66,6 +72,7 @@ export const Field = ({
 				value={{
 					id: controlId,
 					invalid: Boolean(error),
+					labelId,
 					describedBy,
 					required,
 				}}

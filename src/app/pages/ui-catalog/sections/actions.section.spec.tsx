@@ -18,13 +18,16 @@ describe(ActionsSection, () => {
 	test.each([
 		'Button: variants',
 		'Button: sizes and icons',
+		'CopyButton',
 		'Button: states and links',
 		'ButtonGroup and block',
 		'Badge',
 		'Chip',
 		'Avatar and StatusDot',
+		'Indicator',
 		'SegmentedControl',
 		'Waiting: Spinner, Skeleton and Progress',
+		'RingProgress',
 	])('has the example “%s”', (title) => {
 		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
 	});

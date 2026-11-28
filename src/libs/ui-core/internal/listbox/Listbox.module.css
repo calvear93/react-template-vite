@@ -15,6 +15,11 @@
 		}
 	}
 
+	/* the room of the options of a long list that are not in the page: its height is theirs */
+	.gap {
+		pointer-events: none;
+	}
+
 	.heading {
 		padding: 6px 10px var(--ui-space-4);
 		color: var(--ui-color-foreground-soft);
