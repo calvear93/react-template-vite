@@ -1,10 +1,10 @@
 import { createRouter } from '#libs/router';
-import { Spinner } from '#libs/ui-core';
+import { Loading } from '#libs/ui-core';
 import { routes } from './app.routes.tsx';
 
 // creates a router
 const Router = createRouter({
-	loading: <Spinner block showLabel />,
+	loading: <Loading size='lg' />,
 	options: { basename: import.meta.env.BASE_URL },
 	routes: routes.app,
 });

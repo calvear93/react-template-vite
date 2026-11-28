@@ -282,6 +282,14 @@ export const UI_TEXTS_EN = {
 	label: {
 		optional: '(optional)',
 	},
+	loading: {
+		label: 'Loading',
+		messages: [
+			'One more moment, still loading',
+			'This is taking longer than usual, but it is still going',
+			'Thank you for your patience. The connection may be slow',
+		] as readonly string[],
+	},
 	monthCalendar: {
 		next: 'Next year',
 		previous: 'Previous year',

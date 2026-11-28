@@ -241,6 +241,14 @@ export const UI_TEXTS_ES: UiTexts = {
 	label: {
 		optional: '(opcional)',
 	},
+	loading: {
+		label: 'Cargando',
+		messages: [
+			'Un momento más, seguimos cargando',
+			'Está tardando más de lo normal, pero sigue en marcha',
+			'Gracias por su paciencia. Puede que la conexión esté lenta',
+		],
+	},
 	monthCalendar: {
 		next: 'Año siguiente',
 		previous: 'Año anterior',

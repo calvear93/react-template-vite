@@ -3,10 +3,10 @@ import {
 	AppShell,
 	type AppShellSection,
 	Button,
+	Loading,
 	Page,
 	PageHeader,
 	SettingsDialog,
-	Spinner,
 } from '#libs/ui-core';
 import { Suspense, useState } from 'react';
 import logoUrl from '../../assets/logo.svg';
@@ -78,7 +78,7 @@ export const UiCatalogPage = () => {
 					/>
 
 					{/* the spinner says “Loading” in the language of the page */}
-					<Suspense fallback={<Spinner block showLabel />}>
+					<Suspense fallback={<Loading />}>
 						<current.Component />
 					</Suspense>
 				</Page>

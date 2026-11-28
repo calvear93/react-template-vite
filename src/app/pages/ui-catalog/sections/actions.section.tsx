@@ -6,6 +6,8 @@ import {
 	Chip,
 	CopyButton,
 	Indicator,
+	Loading,
+	LOADING_WAITS,
 	Progress,
 	RingProgress,
 	SegmentedControl,
@@ -13,6 +15,7 @@ import {
 	Skeleton,
 	Spinner,
 	StatusDot,
+	useTexts,
 } from '#libs/ui-core';
 import { useState } from 'react';
 import { DEMO_WORKERS } from '../catalog.fixture.ts';
@@ -20,6 +23,36 @@ import { Example } from '../components/example/Example.tsx';
 import styles from './actions.section.module.css';
 
 const PEOPLE = DEMO_WORKERS.slice(0, 3);
+
+const LongWaitExample = () => {
+	const [run, setRun] = useState(0);
+	const { messages } = useTexts().loading;
+	// the messages of a long wait, four times sooner: nobody waits 20 s for an example
+	const quick = LOADING_WAITS.map((after, index) => ({
+		after: after / 4,
+		text: messages[index] ?? '',
+	}));
+
+	return (
+		<>
+			<Loading
+				key={run}
+				label='Loading orders'
+				messages={quick}
+				size='lg'
+			/>
+			<div className={styles.inline}>
+				<Button
+					icon='refresh'
+					onClick={() => setRun((count) => count + 1)}
+					variant='outlined'
+				>
+					Repeat the wait
+				</Button>
+			</div>
+		</>
+	);
+};
 
 const ViewExample = () => {
 	const [view, setView] = useState<'cards' | 'table'>('table');
@@ -286,6 +319,16 @@ export const ActionsSection = () => {
 				<Progress label='Documents uploaded' max={5} value={3} />
 				<Progress label='Upload failed' tone='danger' value={40} />
 				<Progress label='Sending' />
+			</Example>
+
+			<Example
+				layout='stack'
+				note='Loading for an area or a page that loads: a mark with an arc going around it. When the wait grows long the text changes to say it is still loading; here the changes come at 1, 2.5 and 5 s instead of 4, 10 and 20.'
+				title='Loading'
+			>
+				<Loading label='Loading orders' messages={false} />
+				<Separator />
+				<LongWaitExample />
 			</Example>
 
 			<Example

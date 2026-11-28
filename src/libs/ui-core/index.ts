@@ -65,6 +65,12 @@ export * from './components/kbd/Kbd.tsx';
 export * from './components/kpi-row/KpiRow.tsx';
 export * from './components/label/Label.tsx';
 export * from './components/loading-overlay/LoadingOverlay.tsx';
+export {
+	LOADING_WAITS,
+	type LoadingMessage,
+	loadingMessages,
+} from './components/loading/loading.model.ts';
+export * from './components/loading/Loading.tsx';
 export * from './components/month-picker/MonthPicker.tsx';
 export * from './components/multi-select/MultiSelect.tsx';
 export * from './components/navigation-progress/NavigationProgress.tsx';

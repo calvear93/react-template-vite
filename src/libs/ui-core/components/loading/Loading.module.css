@@ -1,0 +1,113 @@
+@layer ui.components {
+	@keyframes orbit {
+		to {
+			stroke-dashoffset: -100;
+		}
+	}
+
+	@keyframes enter {
+		from {
+			translate: 0 0.6em;
+			opacity: 0;
+		}
+	}
+
+	@keyframes leave {
+		to {
+			translate: 0 -0.6em;
+			opacity: 0;
+		}
+	}
+
+	.root {
+		--ui-loading-mark: 36px;
+
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-16);
+		align-items: center;
+		justify-content: center;
+		padding: var(--ui-space-32) var(--ui-space-16);
+		color: var(--ui-color-foreground);
+		font-size: var(--ui-font-size-14);
+		text-align: center;
+
+		&[data-size='lg'] {
+			--ui-loading-mark: 64px;
+
+			gap: var(--ui-space-24);
+			padding-block: var(--ui-space-48);
+			font-size: var(--ui-font-size-16);
+		}
+	}
+
+	/* the mark in the middle of its orbit, which is half as wide again */
+	.mark {
+		position: relative;
+		display: grid;
+		flex: none;
+		place-items: center;
+		inline-size: calc(var(--ui-loading-mark) * 1.5);
+		block-size: calc(var(--ui-loading-mark) * 1.5);
+	}
+
+	.orbit {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		overflow: visible;
+		fill: none;
+		stroke-width: 2.5;
+	}
+
+	.track {
+		stroke: var(--ui-color-secondary);
+	}
+
+	/* a quarter of the track, going around it: the lengths are of the 100 of pathLength */
+	.arc {
+		animation: orbit 1.4s linear infinite;
+		stroke: var(--ui-color-primary);
+		stroke-dasharray: 24 76;
+		stroke-linecap: round;
+
+		:root[data-motion='reduce'] & {
+			animation-duration: 4.2s;
+		}
+	}
+
+	/* what stands in the orbit when the app gives no mark of its own */
+	.tile {
+		inline-size: var(--ui-loading-mark);
+		block-size: var(--ui-loading-mark);
+		background-color: var(--ui-color-primary);
+		border-radius: 20%;
+	}
+
+	/* the text that leaves and the one that comes share the place; two lines are kept
+	   for it, so a longer message moves nothing around */
+	.message {
+		display: grid;
+		justify-items: center;
+		max-inline-size: 36ch;
+		min-block-size: 2lh;
+		line-height: var(--ui-line-height-snug, 1.35);
+	}
+
+	.text,
+	.leaving {
+		grid-area: 1 / 1;
+		text-wrap: balance;
+	}
+
+	/* one after the other, never across each other: the new text waits for the old one */
+	.entering {
+		animation: enter var(--ui-duration-slow) var(--ui-easing-default)
+			var(--ui-duration-normal) both;
+	}
+
+	.leaving {
+		animation: leave var(--ui-duration-normal) var(--ui-easing-exit) both;
+	}
+}

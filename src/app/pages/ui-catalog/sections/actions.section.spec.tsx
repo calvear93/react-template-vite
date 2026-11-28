@@ -27,6 +27,7 @@ describe(ActionsSection, () => {
 		'Indicator',
 		'SegmentedControl',
 		'Waiting: Spinner, Skeleton and Progress',
+		'Loading',
 		'RingProgress',
 	])('has the example “%s”', (title) => {
 		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
@@ -46,6 +47,25 @@ describe(ActionsSection, () => {
 		await act(() => vi.advanceTimersByTimeAsync(1500));
 
 		expect(button).not.toHaveAttribute('aria-busy');
+	});
+
+	test('shows a loader, and one that tells a long wait', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+
+		const loaders = within(screen.getByRole('region', { name: 'Loading' }));
+
+		// the wait starts again, now on the clock of the test
+		await userEvent.click(
+			loaders.getByRole('button', { name: 'Repeat the wait' }),
+		);
+
+		expect(loaders.getAllByText('Loading orders')).toHaveLength(2);
+
+		await act(() => vi.advanceTimersByTimeAsync(1000));
+
+		expect(
+			loaders.getByText('One more moment, still loading'),
+		).toBeInTheDocument();
 	});
 
 	test('removes a chip with its button and restores them all', async () => {
