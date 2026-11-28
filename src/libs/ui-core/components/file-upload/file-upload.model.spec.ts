@@ -6,6 +6,8 @@ inChile();
 
 const PDF = new File(['%PDF'], 'licencia.pdf', { type: 'application/pdf' });
 const PHOTO = new File(['…'], 'Foto.JPG', { type: 'image/jpeg' });
+/** A file of a type the browser does not know: it says none. */
+const UNTYPED = new File(['MZ'], 'setup.exe');
 
 /** A size as the kit writes it in a unit (its spaces are the locale's). */
 const written = (value: number, unit: string) =>
@@ -25,6 +27,12 @@ describe(isAccepted, () => {
 		{ accept: 'image/*', file: PDF, taken: false },
 		{ accept: 'application/pdf, .png', file: PDF, taken: true },
 		{ accept: '.png', file: PHOTO, taken: false },
+		{ accept: '.pdf,', file: PDF, taken: true },
+		{ accept: '.pdf,', file: UNTYPED, taken: false },
+		{ accept: '.pdf,,image/*', file: UNTYPED, taken: false },
+		{ accept: ' , .pdf', file: UNTYPED, taken: false },
+		{ accept: ',', file: UNTYPED, taken: true },
+		{ accept: ' ', file: PDF, taken: true },
 	])('takes $file.name with «$accept»: $taken', ({ accept, file, taken }) => {
 		expect(isAccepted(file, accept)).toBe(taken);
 	});

@@ -9,25 +9,28 @@ import { byLocale } from '../../format/locale.ts';
  * ```
  *
  * @param file - the file chosen or dropped
- * @param accept - the `accept` of a file input; none takes every file
+ * @param accept - the `accept` of a file input; none, or one that names nothing (its empty
+ *   items, as the one after a last comma, name no file), takes every file
  *
  * @returns whether the file is taken
  */
-export const isAccepted = (file: File, accept: string | undefined) => {
-	if (!accept) return true;
+export const isAccepted = (file: File, accept = '') => {
+	const items = accept
+		.split(',')
+		.map((item) => item.trim().toLowerCase())
+		.filter(Boolean);
+
+	if (items.length === 0) return true;
 
 	const name = file.name.toLowerCase();
 
-	return accept
-		.split(',')
-		.map((item) => item.trim().toLowerCase())
-		.some((item) => {
-			if (item.startsWith('.')) return name.endsWith(item);
+	return items.some((item) => {
+		if (item.startsWith('.')) return name.endsWith(item);
 
-			return item.endsWith('/*')
-				? file.type.startsWith(item.slice(0, -1))
-				: file.type === item;
-		});
+		return item.endsWith('/*')
+			? file.type.startsWith(item.slice(0, -1))
+			: file.type === item;
+	});
 };
 
 /** The units a size is written in, from the largest: how many bytes each one is. */
