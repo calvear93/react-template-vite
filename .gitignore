@@ -113,3 +113,6 @@ GEMINI.local.md
 
 # plans handed between AI sessions, written at the repo root (PLAN-<date>-<slug>.md)
 /PLAN-*
+
+# Lighthouse reports (pnpm perf:lighthouse)
+.lighthouse

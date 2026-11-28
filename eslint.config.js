@@ -31,6 +31,7 @@ export default [
 			'dist/**/*',
 			'**/node_modules/**/*',
 			'.reports/**/*',
+			'.lighthouse/**/*',
 			'.vscode/**/*',
 			'vite.config.ts.*',
 			'vitest.config.ts.*',

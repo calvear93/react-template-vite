@@ -26,6 +26,7 @@ pnpm lint --fix                 # ESLint + Prettier (style is enforced here)
 pnpm stylelint                  # CSS lint
 pnpm env:schema                 # after adding or renaming an env var
 pnpm build:dev                  # production build (dist/)
+pnpm perf:lighthouse            # Lighthouse of the build, mobile + desktop (never the dev server)
 pnpm gen:icons                  # regenerate PWA icons from the source SVG
 ```
 
@@ -36,7 +37,8 @@ pnpm gen:icons                  # regenerate PWA icons from the source SVG
 
 ```
 src/main.tsx, src/app/App.tsx   bootstrap + providers (IoC, features, router)
-src/app/app.{ioc,features,routes}.ts(x)   DI bindings · feature flags · route table
+src/app/app.{ioc,features,routes}.ts(x)   DI bindings · feature flags · route table (the landing page imported, the rest lazy)
+src/app/llms.md                 the site's llms.txt for AI agents (%APP_NAME%, %BASE_URL%; agentFiles() in vite.config.ts)
 src/app/components/{atoms,molecules,organisms}/   shared UI (Atomic Design)
 src/app/layouts/<name>/         <Name>.layout.tsx (templates)
 src/app/pages/<name>/           <Name>.page.tsx (+ .module.css, .spec.tsx, components/, store/)

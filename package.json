@@ -18,6 +18,7 @@
 		"format": "prettier --cache --write \"**/*.{ts,cts,mts,tsx,css,json,html,md,yml,yaml,webmanifest}\"",
 		"clean": "pnpx del-cli dist reports **/*.tsbuildinfo .node_modules",
 		"preview": "pnpm build:dev && env -e dev -m build : vite preview",
+		"perf:lighthouse": "pnpm build:dev && env -e dev -m build : node scripts/lighthouse.mjs",
 		"gen:icons": "node scripts/generate-icons.mjs"
 	},
 	"imports": {
@@ -60,6 +61,7 @@
 		"eslint-plugin-unicorn": "80.0.0",
 		"globals": "17.14.0",
 		"happy-dom": "21.0.4",
+		"lighthouse": "13.6.0",
 		"oxc-transform-react": "0.156.0",
 		"prettier": "3.10.1",
 		"sharp": "0.35.5",
