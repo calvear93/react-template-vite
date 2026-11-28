@@ -1,7 +1,6 @@
 import {
 	type ChangeEvent,
 	type ComponentProps,
-	type DragEvent,
 	type ReactNode,
 	useId,
 	useRef,
@@ -10,12 +9,16 @@ import {
 import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
-import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
 import { mergeRefs } from '../../internal/merge-refs.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { Button } from '../button/Button.tsx';
 import { isAccepted } from './file-upload.model.ts';
+import {
+	FileUploadBox,
+	fileUploadIds,
+	fileUploadState,
+} from './FileUploadBox.tsx';
 import {
 	FileUploadMultiple,
 	type FileUploadMultipleProps,
@@ -30,12 +33,6 @@ const messageOf = (
 	texts: UiTexts['fileMessages'],
 	accept = '',
 ) => problem && texts[problem].replace('{accept}', accept);
-
-const stateOf = (isWrong: boolean, isChosen: boolean) => {
-	if (isWrong) return 'error';
-
-	return isChosen ? 'chosen' : 'waiting';
-};
 
 /** One file asked for: the single FileUpload (see FileUpload). */
 const SingleFileUpload = ({
@@ -56,15 +53,12 @@ const SingleFileUpload = ({
 }: FileUploadProps) => {
 	const generatedId = useId();
 	const inputId = id ?? generatedId;
-	const labelId = `${inputId}-label`;
-	const requirementsId = `${inputId}-requirements`;
-	const errorId = `${inputId}-error`;
+	const { errorId } = fileUploadIds(inputId);
 	const texts = { ...useTexts().fileUpload, ...defined(labels) };
 	const input = useRef<HTMLInputElement>(null);
 	const action = useRef<HTMLButtonElement>(null);
 	const [file, setFile] = useState<File | null>(null);
 	const [problem, setProblem] = useState<keyof UiTexts['fileMessages']>();
-	const [isDragging, setIsDragging] = useState(false);
 	const problems = { ...useTexts().fileMessages, ...defined(messages) };
 	const message = error ?? messageOf(problem, problems, accept);
 
@@ -109,14 +103,7 @@ const SingleFileUpload = ({
 		field.dispatchEvent(new Event('change', { bubbles: true }));
 	};
 
-	const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-		const dropped = event.dataTransfer.files;
-
-		event.preventDefault();
-		setIsDragging(false);
-
-		if (disabled || dropped.length === 0) return;
-
+	const handleDrop = (dropped: FileList) => {
 		if (dropped.length > 1) {
 			setProblem('single');
 
@@ -127,69 +114,13 @@ const SingleFileUpload = ({
 	};
 
 	return (
-		<div
-			aria-labelledby={labelId}
-			className={cx(styles.root, className)}
-			data-disabled={disabled || undefined}
-			data-dragging={isDragging || undefined}
-			data-state={stateOf(Boolean(message), Boolean(file))}
-			onDragLeave={() => setIsDragging(false)}
-			onDragOver={(event) => {
-				event.preventDefault();
-				setIsDragging(!disabled);
-			}}
-			onDrop={handleDrop}
-			role='group'
-		>
-			<div className={styles.body}>
-				<label className={styles.label} htmlFor={inputId} id={labelId}>
-					{label}
-					{required && (
-						<span aria-hidden className={styles.required}>
-							*
-						</span>
-					)}
-				</label>
-				{requirements && (
-					<p className={styles.requirements} id={requirementsId}>
-						{requirements}
-					</p>
-				)}
-				{file && (
-					<p className={styles.file}>
-						<Icon
-							name={message ? 'alert-circle' : 'check-circle'}
-							size='sm'
-						/>
-						<span>{file.name}</span>
-					</p>
-				)}
-				{message && (
-					<p className={styles.error} id={errorId} role='alert'>
-						{message}
-					</p>
-				)}
-			</div>
-
-			<div className={styles.actions}>
-				<Button
-					aria-describedby={[
-						labelId,
-						requirements && requirementsId,
-						message && errorId,
-					]
-						.filter(Boolean)
-						.join(' ')}
-					disabled={disabled}
-					icon='upload'
-					onClick={() => input.current?.click()}
-					ref={action}
-					size='sm'
-					variant='outlined'
-				>
-					{file ? texts.change : texts.choose}
-				</Button>
-				{file && (
+		<FileUploadBox
+			action={action}
+			actionLabel={file ? texts.change : texts.choose}
+			className={className}
+			disabled={disabled}
+			extraAction={
+				file && (
 					<Button
 						disabled={disabled}
 						icon='trash'
@@ -203,29 +134,53 @@ const SingleFileUpload = ({
 					>
 						{texts.remove}
 					</Button>
-				)}
-			</div>
-
-			<input
-				{...props}
-				accept={accept}
-				className={styles.input}
-				disabled={disabled}
-				id={inputId}
-				onChange={handleChange}
-				onInvalid={(event) => {
-					// said in the box, next to its button: the browser's own message
-					// would hang from an input nobody sees
-					event.preventDefault();
-					setProblem('required');
-					action.current?.focus();
-				}}
-				ref={mergeRefs(input, ref)}
-				required={required}
-				tabIndex={-1}
-				type='file'
-			/>
-		</div>
+				)
+			}
+			hasError={Boolean(message)}
+			input={
+				<input
+					{...props}
+					accept={accept}
+					className={styles.input}
+					disabled={disabled}
+					id={inputId}
+					onChange={handleChange}
+					onInvalid={(event) => {
+						// said in the box, next to its button: the browser's own message
+						// would hang from an input nobody sees
+						event.preventDefault();
+						setProblem('required');
+						action.current?.focus();
+					}}
+					ref={mergeRefs(input, ref)}
+					required={required}
+					tabIndex={-1}
+					type='file'
+				/>
+			}
+			inputId={inputId}
+			label={label}
+			onChoose={() => input.current?.click()}
+			onDropFiles={handleDrop}
+			required={required}
+			requirements={requirements}
+			state={fileUploadState(Boolean(message), Boolean(file))}
+		>
+			{file && (
+				<p className={styles.file}>
+					<Icon
+						name={message ? 'alert-circle' : 'check-circle'}
+						size='sm'
+					/>
+					<span>{file.name}</span>
+				</p>
+			)}
+			{message && (
+				<p className={styles.error} id={errorId} role='alert'>
+					{message}
+				</p>
+			)}
+		</FileUploadBox>
 	);
 };
 

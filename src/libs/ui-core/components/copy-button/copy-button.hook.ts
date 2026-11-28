@@ -32,12 +32,16 @@ export const useCopyButton = ({
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText(value);
-			settle('copied');
-			onCopied?.(value);
 		} catch (error) {
 			settle('failed');
 			onError?.(error);
+
+			return;
 		}
+
+		// outside of the try: what onCopied throws is no failure of the clipboard
+		settle('copied');
+		onCopied?.(value);
 	};
 
 	return { copy, state };

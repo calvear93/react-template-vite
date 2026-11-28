@@ -32,7 +32,7 @@ export const isApplePlatform = () => {
 
 /**
  * Whether a key pressed is a shortcut: its key, every modifier it names and no
- * other (Shift + Ctrl + P is not Ctrl + P).
+ * other (Shift + Ctrl + P is not Ctrl + P). The key + is written last (`'ctrl++'`).
  *
  * @example
  * ```ts
@@ -50,8 +50,11 @@ export const matchesHotkey = (
 	event: KeyboardEvent,
 	isApple: boolean,
 ) => {
-	const parts = keys.toLowerCase().split('+');
-	const key = parts.at(-1);
+	const combination = keys.toLowerCase();
+	// the key + closes its hotkey ('ctrl++', or '+' alone): the last + is the key, not a separator
+	const isPlus = combination.endsWith('+');
+	const parts = (isPlus ? combination.slice(0, -1) : combination).split('+');
+	const key = isPlus ? '+' : parts.at(-1);
 	const wanted = new Set(
 		parts
 			.slice(0, -1)
@@ -66,8 +69,11 @@ export const matchesHotkey = (
 		shift: event.shiftKey,
 	};
 
+	// a keydown may carry no key (the autofill of a browser sends one): it is no hotkey
+	const pressed = (event.key as string | undefined)?.toLowerCase();
+
 	return (
-		event.key.toLowerCase() === key &&
+		pressed === key &&
 		MODIFIERS.every((modifier) => held[modifier] === wanted.has(modifier))
 	);
 };

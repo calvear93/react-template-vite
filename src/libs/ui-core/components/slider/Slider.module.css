@@ -35,6 +35,9 @@
 				var(--ui-slider-share)
 		);
 
+		/* where the fill grows to: the side its thumb moves to (a native range turns with the text) */
+		--ui-slider-toward: to right;
+
 		display: block;
 		margin: 0;
 		background: transparent;
@@ -59,9 +62,13 @@
 			outline: none;
 		}
 
+		&:dir(rtl) {
+			--ui-slider-toward: to left;
+		}
+
 		&::-webkit-slider-runnable-track {
 			background: linear-gradient(
-				to right,
+				var(--ui-slider-toward),
 				var(--ui-slider-fill) var(--ui-slider-line),
 				var(--ui-slider-rest) var(--ui-slider-line)
 			);
@@ -71,7 +78,7 @@
 
 		&::-moz-range-track {
 			background: linear-gradient(
-				to right,
+				var(--ui-slider-toward),
 				var(--ui-slider-fill) var(--ui-slider-line),
 				var(--ui-slider-rest) var(--ui-slider-line)
 			);

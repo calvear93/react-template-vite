@@ -3,10 +3,12 @@ import {
 	cleanup,
 	fireEvent,
 	render,
+	renderHook,
 	screen,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
+import { useCopyButton } from './copy-button.hook.ts';
 import { CopyButton } from './CopyButton.tsx';
 
 inChile();
@@ -116,6 +118,27 @@ describe(CopyButton, () => {
 		expect(screen.getByRole('status')).toHaveTextContent(
 			'No se pudo copiar',
 		);
+	});
+
+	test('still says it copied when the onCopied given throws: no failure of the clipboard', async () => {
+		const onError = vi.fn();
+		const { result } = renderHook(() =>
+			useCopyButton({
+				onError,
+				timeout: 2000,
+				value: 'abc',
+				onCopied: () => {
+					throw new Error('boom');
+				},
+			}),
+		);
+
+		await act(async () => {
+			await expect(result.current.copy()).rejects.toThrow('boom');
+		});
+
+		expect(result.current.state).toBe('copied');
+		expect(onError).not.toHaveBeenCalled();
 	});
 
 	test('fails in words where the browser has no clipboard', async () => {

@@ -140,12 +140,25 @@ describe(useHotkeys, () => {
 		Reflect.deleteProperty(navigator, 'userAgentData');
 	});
 
+	test('matches no hotkey for a key event that carries no key', () => {
+		// the autofill of a browser sends a keydown without one
+		const pressed = new KeyboardEvent('keydown', { ctrlKey: true });
+
+		Object.defineProperty(pressed, 'key', { value: undefined });
+
+		expect(matchesHotkey('mod+k', pressed, false)).toBe(false);
+	});
+
 	test.each([
 		{ event: { key: 'k', metaKey: true }, keys: 'mod+k', matches: true },
 		{ event: { key: 'Escape' }, keys: 'escape', matches: true },
 		{ event: { altKey: true, key: 'a' }, keys: 'alt+a', matches: true },
 		{ event: { key: 'a' }, keys: 'alt+a', matches: false },
 		{ event: { key: 'b', metaKey: true }, keys: 'mod+k', matches: false },
+		// the key + closes its hotkey
+		{ event: { ctrlKey: true, key: '+' }, keys: 'ctrl++', matches: true },
+		{ event: { key: '+' }, keys: '+', matches: true },
+		{ event: { key: '+' }, keys: 'ctrl++', matches: false },
 	])(
 		'says whether $keys matches a key on an Apple system',
 		({ event, keys, matches }) => {

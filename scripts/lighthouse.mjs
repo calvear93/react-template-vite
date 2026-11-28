@@ -124,7 +124,16 @@ const serve = () =>
 
 			if (inBase === null) return response.writeHead(404).end();
 
-			const file = join(DIST, normalize(decodeURIComponent(inBase)));
+			let asked;
+
+			try {
+				asked = decodeURIComponent(inBase);
+			} catch {
+				// an escape that is not one (%E0%A4%A): a wrong request, answered, not thrown
+				return response.writeHead(400).end();
+			}
+
+			const file = join(DIST, normalize(asked));
 
 			if (relative(DIST, file).startsWith('..'))
 				return response.writeHead(404).end();
