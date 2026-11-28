@@ -256,13 +256,17 @@ export const createEdits = (core: GridCore) => {
 		 * @param start - its column
 		 */
 		pasteBlock: (text: string, index: number, start: number) => {
-			core.remember();
-
-			const columns = core.columns();
 			const block = parseBlock(
 				text,
 				Math.max(0, core.config().maxRows - index),
 			);
+
+			// from the last row the grid may have on, nothing of the block fits: no change
+			if (block.rows.length === 0) return;
+
+			core.remember();
+
+			const columns = core.columns();
 			const next = [...rows()];
 			const ids: number[] = [];
 
@@ -294,16 +298,13 @@ export const createEdits = (core: GridCore) => {
 				errors: core.withoutErrors(ids),
 				refocus: true,
 				tell: true,
-				selection:
-					block.rows.length > 0
-						? {
-								anchor: { col: start, row: index },
-								focus: {
-									col: start + block.width - 1,
-									row: index + block.rows.length - 1,
-								},
-							}
-						: undefined,
+				selection: {
+					anchor: { col: start, row: index },
+					focus: {
+						col: start + block.width - 1,
+						row: index + block.rows.length - 1,
+					},
+				},
 			});
 		},
 		/**

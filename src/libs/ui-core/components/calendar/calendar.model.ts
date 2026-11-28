@@ -2,6 +2,7 @@ import {
 	firstWeekday,
 	spokenDateFormat,
 	toIsoDate,
+	utcDate,
 } from '../../format/iso-date.ts';
 import { byLocale } from '../../format/locale.ts';
 
@@ -42,7 +43,7 @@ export const weekdayLabels = byLocale((locale): readonly string[] =>
 	Array.from({ length: 7 }, (_, index) =>
 		// the first of January of 2024 is a Monday
 		shortWeekdayFormat(locale).format(
-			new Date(Date.UTC(2024, 0, 1 + firstWeekday(locale) + index)),
+			utcDate(2024, 1, 1 + firstWeekday(locale) + index),
 		),
 	),
 );
@@ -64,7 +65,7 @@ export const weekdayLabels = byLocale((locale): readonly string[] =>
  * @returns the month and the year
  */
 export const monthLabel = (year: number, month: number, locale?: string) =>
-	monthOfYearFormat(locale).format(new Date(Date.UTC(year, month - 1, 1)));
+	monthOfYearFormat(locale).format(utcDate(year, month, 1));
 
 /**
  * The six weeks a calendar shows for a month, from the first day of the week of its
@@ -88,12 +89,12 @@ export const monthDays = (
 	month: number,
 	locale?: string,
 ): CalendarDay[] => {
-	const first = new Date(Date.UTC(year, month - 1, 1));
+	const first = utcDate(year, month, 1);
 	// days back to the first day of that week (0 for a month that starts on one)
 	const lead = (first.getUTCDay() + 6 - firstWeekday(locale) + 7) % 7;
 
 	return Array.from({ length: 42 }, (_, index) => {
-		const moment = new Date(Date.UTC(year, month - 1, 1 - lead + index));
+		const moment = utcDate(year, month, 1 - lead + index);
 		const day = moment.getUTCDate();
 
 		return {

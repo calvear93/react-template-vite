@@ -1,7 +1,10 @@
 @layer ui.components {
+	/* a phone number reads from its prefix on whatever the text around it, and the browser
+	   writes a tel input to the right: the prefix and the room left for it stay with it */
 	.root {
 		position: relative;
 		display: block;
+		direction: ltr;
 		inline-size: 100%;
 	}
 

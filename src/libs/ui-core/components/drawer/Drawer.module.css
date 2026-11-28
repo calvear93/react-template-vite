@@ -75,8 +75,8 @@
 		flex: none;
 		gap: var(--ui-space-16);
 		align-items: center;
-		padding: var(--ui-space-12) var(--ui-space-12) var(--ui-space-12)
-			var(--ui-space-20);
+		padding-block: var(--ui-space-12);
+		padding-inline: var(--ui-space-20) var(--ui-space-12);
 		border-block-end: 1px solid var(--ui-color-line);
 	}
 

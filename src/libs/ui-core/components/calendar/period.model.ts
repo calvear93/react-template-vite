@@ -12,6 +12,9 @@ export interface PeriodCell {
 	value: string;
 }
 
+/** The last year four digits write; the first one is 0. */
+const LAST_YEAR = 9999;
+
 /** As many years as a page of years shows: a decade. */
 export const DECADE = 10;
 
@@ -61,14 +64,34 @@ export const isoMonthParts = (
  * @param value - a YYYY-MM month
  * @param months - how many months to add (negative to go back)
  *
- * @returns the new ISO month
+ * @returns the new ISO month; the first or the last one a text writes (0000-01,
+ *   9999-12) when it would go past it
  */
 export const addToIsoMonth = (value: string, months: number) => {
 	const [year, month] = isoMonthParts(value) ?? [1970, 1];
-	const index = year * 12 + month - 1 + months;
+	// the months counted from January of the year 0, kept within those a text writes
+	const index = Math.min(
+		Math.max(year * 12 + month - 1 + months, 0),
+		LAST_YEAR * 12 + 11,
+	);
 
 	return toIsoMonth(Math.floor(index / 12), (index % 12) + 1);
 };
+
+/**
+ * Years added to a year.
+ *
+ * @param value - a YYYY year
+ * @param years - how many years to add (negative to go back)
+ *
+ * @returns the new year; the first or the last one a text writes (0000, 9999) when it
+ *   would go past it
+ */
+export const addToIsoYear = (value: string, years: number) =>
+	String(Math.min(Math.max(Number(value) + years, 0), LAST_YEAR)).padStart(
+		4,
+		'0',
+	);
 
 /**
  * Whether a text is a year of four digits.

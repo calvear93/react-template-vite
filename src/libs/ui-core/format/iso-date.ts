@@ -30,8 +30,23 @@ const NOT_DIGITS = /\D/gu;
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-const utc = (year: number, month: number, day: number) =>
-	new Date(Date.UTC(year, month - 1, day));
+/**
+ * A day at midnight UTC. The year is set apart from the rest: `Date.UTC` reads the
+ * years 0 to 99 as 1900 to 1999.
+ *
+ * @param year - the year
+ * @param month - the month, from 1; past 12 or under 1 it goes on into another year
+ * @param day - the day; past its month or under 1 it goes on into another month
+ *
+ * @returns the moment
+ */
+export const utcDate = (year: number, month: number, day: number) => {
+	const date = new Date(0);
+
+	date.setUTCFullYear(year, month - 1, day);
+
+	return date;
+};
 
 const isDatePart = (type: string): type is DatePart => type in SIZES;
 
@@ -140,7 +155,7 @@ export const firstWeekday = byLocale((locale) => {
  */
 export const monthNames = byLocale((locale): readonly string[] =>
 	Array.from({ length: 12 }, (_, index) =>
-		monthFormat(locale).format(utc(2024, index + 1, 1)),
+		monthFormat(locale).format(utcDate(2024, index + 1, 1)),
 	),
 );
 
@@ -155,7 +170,7 @@ export const weekdayNames = byLocale((locale): readonly string[] =>
 	Array.from({ length: 7 }, (_, index) =>
 		// the first of January of 2024 is a Monday
 		weekdayFormat(locale).format(
-			utc(2024, 1, 1 + firstWeekday(locale) + index),
+			utcDate(2024, 1, 1 + firstWeekday(locale) + index),
 		),
 	),
 );
@@ -191,7 +206,7 @@ export const isoDateParts = (
 	const year = Number(match.groups.year);
 	const month = Number(match.groups.month);
 	const day = Number(match.groups.day);
-	const date = utc(year, month, day);
+	const date = utcDate(year, month, day);
 
 	// the 31st of a month of 30 days rolls over: not a real date
 	return date.getUTCMonth() === month - 1 && date.getUTCDate() === day
@@ -366,20 +381,40 @@ export const parseTypedDate = (text: string, locale?: string) => {
 	return isoDateParts(value) ? value : undefined;
 };
 
+/** The first and the last day a YYYY-MM-DD text writes. */
+const FIRST_DAY = '0000-01-01';
+const LAST_DAY = '9999-12-31';
+
+/**
+ * A moment as an ISO date, kept within the days four digits of a year write.
+ *
+ * @param date - the moment
+ * @param isBack - whether it was reached going back: the end a moment too far to be one falls on
+ *
+ * @returns its date, or the first or the last one when it is past it
+ */
+const dayWithin = (date: Date, isBack: boolean) => {
+	const year = date.getUTCFullYear();
+
+	if (year >= 0 && year <= 9999)
+		return toIsoDate(year, date.getUTCMonth() + 1, date.getUTCDate());
+
+	return (Number.isNaN(year) ? isBack : year < 0) ? FIRST_DAY : LAST_DAY;
+};
+
 /**
  * Days added to an ISO date.
  *
  * @param value - a YYYY-MM-DD date
  * @param days - how many days to add (negative to go back)
  *
- * @returns the new ISO date
+ * @returns the new ISO date; the first or the last one a text writes (0000-01-01,
+ *   9999-12-31) when it would go past it
  */
 export const addDays = (value: string, days: number) => {
 	const [year, month, day] = partsOf(value);
 
-	return utc(year, month, day + days)
-		.toISOString()
-		.slice(0, 10);
+	return dayWithin(utcDate(year, month, day + days), days < 0);
 };
 
 /**
@@ -389,22 +424,19 @@ export const addDays = (value: string, days: number) => {
  * @param value - a YYYY-MM-DD date
  * @param months - how many months to add (negative to go back)
  *
- * @returns the new ISO date
+ * @returns the new ISO date; the first or the last one a text writes (0000-01-01,
+ *   9999-12-31) when it would go past it
  */
 export const addMonths = (value: string, months: number) => {
 	const [year, month, day] = partsOf(value);
-	const first = utc(year, month + months, 1);
-	const lastDay = utc(
-		first.getUTCFullYear(),
-		first.getUTCMonth() + 2,
-		0,
-	).getUTCDate();
+	const first = utcDate(year, month + months, 1);
+	const target = first.getUTCFullYear();
 
-	return toIsoDate(
-		first.getUTCFullYear(),
-		first.getUTCMonth() + 1,
-		Math.min(day, lastDay),
-	);
+	if (!(target >= 0 && target <= 9999)) return dayWithin(first, months < 0);
+
+	const lastDay = utcDate(target, first.getUTCMonth() + 2, 0).getUTCDate();
+
+	return toIsoDate(target, first.getUTCMonth() + 1, Math.min(day, lastDay));
 };
 
 /**
@@ -425,7 +457,7 @@ export const addMonths = (value: string, months: number) => {
 export const weekdayOf = (value: string, locale?: string) => {
 	const [year, month, day] = partsOf(value);
 	// 0 for Monday … 6 for Sunday
-	const fromMonday = (utc(year, month, day).getUTCDay() + 6) % 7;
+	const fromMonday = (utcDate(year, month, day).getUTCDay() + 6) % 7;
 
 	return (fromMonday - firstWeekday(locale) + 7) % 7;
 };
@@ -447,7 +479,7 @@ export const weekdayOf = (value: string, locale?: string) => {
 export const spokenDate = (value: string, locale?: string) => {
 	const [year, month, day] = partsOf(value);
 
-	return spokenDateFormat(locale).format(utc(year, month, day));
+	return spokenDateFormat(locale).format(utcDate(year, month, day));
 };
 
 /**

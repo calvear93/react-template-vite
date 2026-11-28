@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
 import {
 	addToIsoMonth,
+	addToIsoYear,
 	clampPeriod,
 	decadeLabel,
 	decadeOf,
@@ -47,6 +48,33 @@ describe(addToIsoMonth, () => {
 
 	test('starts from 1970 for a text that is no month', () => {
 		expect(addToIsoMonth('nada', 1)).toBe('1970-02');
+	});
+
+	test.each([
+		{ expected: '0000-01', months: -1, value: '0000-01' },
+		{ expected: '0000-01', months: -30, value: '0001-03' },
+		{ expected: '0000-12', months: 11, value: '0000-01' },
+		{ expected: '9999-12', months: 1, value: '9999-12' },
+		{ expected: '9999-12', months: 24, value: '9998-06' },
+	])(
+		'stops at the first and the last month four digits write: $value plus $months',
+		({ expected, months, value }) => {
+			expect(addToIsoMonth(value, months)).toBe(expected);
+			expect(isoMonthParts(addToIsoMonth(value, months))).toBeDefined();
+		},
+	);
+});
+
+describe(addToIsoYear, () => {
+	test.each([
+		{ expected: '2036', value: '2026', years: 10 },
+		{ expected: '2016', value: '2026', years: -10 },
+		{ expected: '0005', value: '0015', years: -10 },
+		{ expected: '0000', value: '0005', years: -10 },
+		{ expected: '9999', value: '9995', years: 10 },
+	])('adds $years to $value', ({ expected, value, years }) => {
+		expect(addToIsoYear(value, years)).toBe(expected);
+		expect(isIsoYear(addToIsoYear(value, years))).toBe(true);
 	});
 });
 

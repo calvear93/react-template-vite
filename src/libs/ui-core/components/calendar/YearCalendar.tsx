@@ -6,6 +6,7 @@ import { useTexts } from '../../i18n/texts.hook.ts';
 import { defined } from '../../internal/defined.ts';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
 import {
+	addToIsoYear,
 	clampPeriod,
 	DECADE,
 	decadeLabel,
@@ -74,7 +75,8 @@ export const YearCalendar = ({
 	}
 
 	const year = Number(focused);
-	const move = (years: number) => setFocused(within(yearText(year + years)));
+	const move = (years: number) =>
+		setFocused(within(addToIsoYear(focused, years)));
 
 	return (
 		<PeriodGrid

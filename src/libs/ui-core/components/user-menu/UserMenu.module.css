@@ -8,7 +8,8 @@
 		display: flex;
 		gap: var(--ui-space-12);
 		align-items: center;
-		padding: 6px 10px 6px var(--ui-space-16);
+		padding-block: 6px;
+		padding-inline: var(--ui-space-16) 10px;
 		color: var(--ui-color-foreground);
 		font-family: var(--ui-font-body);
 		text-align: end;

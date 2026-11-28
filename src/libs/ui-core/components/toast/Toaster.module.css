@@ -119,7 +119,8 @@
 		flex: none;
 		align-items: center;
 		justify-content: center;
-		margin: -7px -6px -7px 0;
+		margin-block: -7px;
+		margin-inline: 0 -6px;
 		padding: 0;
 		color: inherit;
 		background: none;

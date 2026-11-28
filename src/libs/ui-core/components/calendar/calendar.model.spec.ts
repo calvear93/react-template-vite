@@ -61,6 +61,18 @@ describe(monthDays, () => {
 		expect(december[41]?.spoken).toBe('domingo, 10 de enero de 2027');
 	});
 
+	test('shows a month of a year under 100 as that year, not as one of the 1900s', () => {
+		const days = monthDays(50, 1);
+
+		// the first of January of the year 50 is a Saturday
+		expect(days[5]?.date).toBe('0050-01-01');
+		expect(days[0]?.date).toBe('0049-12-27');
+		expect(days[41]?.date).toBe('0050-02-06');
+		expect(monthLabel(50, 1)).toBe(
+			monthLabel(1950, 1).replace('1950', '50'),
+		);
+	});
+
 	test('counts the 29th of February of a leap year', () => {
 		const dates = monthDays(2028, 2).map(({ date }) => date);
 

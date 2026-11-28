@@ -54,7 +54,8 @@
 	.input {
 		flex: 1 0 8ch;
 		min-inline-size: 8ch;
-		padding: 0 0 0 var(--ui-space-8);
+		padding: 0;
+		padding-inline-start: var(--ui-space-8);
 		color: inherit;
 		font: inherit;
 		background: transparent;

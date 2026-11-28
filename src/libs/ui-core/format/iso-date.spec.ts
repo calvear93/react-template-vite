@@ -22,10 +22,16 @@ inChile();
 const DAY = '2026-11-05';
 const TYPED = '05-11-2026';
 const LEAP_DAY = '2024-02-29';
+// the first and the last day four digits of a year write
+const FIRST_DAY = '0000-01-01';
+const LAST_DAY = '9999-12-31';
 describe(isoDateParts, () => {
 	test.each([
 		[DAY, [2026, 11, 5]],
 		[LEAP_DAY, [2024, 2, 29]],
+		// the year 0000 is a leap one, 1900 (what Date.UTC reads in it) is not
+		['0000-02-29', [0, 2, 29]],
+		['0099-02-29', undefined],
 		['2026-02-29', undefined],
 		['2026-04-31', undefined],
 		['2026-13-01', undefined],
@@ -150,6 +156,15 @@ describe(addDays, () => {
 		['2026-01-01', -1, '2025-12-31'],
 		['2024-02-28', 2, '2024-03-01'],
 		[DAY, 0, DAY],
+		// a year under 100 is that year, not one of the 1900s
+		['0050-01-01', 1, '0050-01-02'],
+		['0099-12-31', 1, '0100-01-01'],
+		['0000-02-28', 1, '0000-02-29'],
+		// the first and the last day four digits write
+		[FIRST_DAY, -1, FIRST_DAY],
+		['0000-01-03', -7, FIRST_DAY],
+		[LAST_DAY, 1, LAST_DAY],
+		['9999-12-28', 7, LAST_DAY],
 	])('%s plus %i days is %s', (value, days, expected) => {
 		expect(addDays(value, days)).toBe(expected);
 	});
@@ -168,6 +183,13 @@ describe(addMonths, () => {
 		['2026-03-31', -1, '2026-02-28'],
 		[DAY, -12, '2025-11-05'],
 		[LEAP_DAY, 12, '2025-02-28'],
+		// a year under 100 is that year, not one of the 1900s
+		['0050-01-31', 1, '0050-02-28'],
+		['0000-01-31', 1, '0000-02-29'],
+		// the first and the last day four digits write
+		['0000-01-15', -1, FIRST_DAY],
+		['9999-12-15', 1, LAST_DAY],
+		['9999-06-15', 12, LAST_DAY],
 	])('%s plus %i months is %s', (value, months, expected) => {
 		expect(addMonths(value, months)).toBe(expected);
 	});
@@ -178,6 +200,8 @@ describe(weekdayOf, () => {
 		['2026-11-02', 0],
 		[DAY, 3],
 		['2026-11-08', 6],
+		// a Saturday; the first of January of 1950 was a Sunday
+		['0050-01-01', 5],
 	])('%s is weekday %i, from Monday', (value, expected) => {
 		expect(weekdayOf(value)).toBe(expected);
 	});

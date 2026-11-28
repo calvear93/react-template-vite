@@ -209,6 +209,18 @@ describe(createGridStore, () => {
 		expect(store.room()).toBe(0);
 	});
 
+	test('takes a block pasted where no row fits as no change: nothing to undo, nobody told', () => {
+		const { codes, onChange, store } = build();
+		const before = codes();
+
+		store.pasteBlock('9\n8', 6, 1);
+		store.pasteBlock('9', 7, 1);
+
+		expect(codes()).toStrictEqual(before);
+		expect(store.canUndo()).toBe(false);
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
 	test('writes a value in the cells of a range that are there, and tells what a range has', () => {
 		const { places, store } = build();
 

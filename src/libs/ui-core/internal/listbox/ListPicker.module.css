@@ -169,7 +169,8 @@
 		gap: var(--ui-space-8);
 		align-items: center;
 		justify-content: space-between;
-		padding: 6px 6px 6px var(--ui-space-16);
+		padding-block: 6px;
+		padding-inline: var(--ui-space-16) 6px;
 		color: var(--ui-color-foreground-soft);
 		font-size: var(--ui-font-size-13);
 		border-block-start: 1px solid var(--ui-color-line-soft);
