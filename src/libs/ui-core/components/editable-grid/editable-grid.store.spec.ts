@@ -196,6 +196,47 @@ describe(createGridStore, () => {
 		});
 	});
 
+	test('pastes a block as wide as the grid from its first column, whatever the cell', () => {
+		const { codes, places, store } = build();
+		const orders = () => store.rows().map((row) => row.cells.order);
+
+		// a whole row copied, pasted with the last cell of another row active
+		store.pasteBlock('H9\t7\tb', 1, 2);
+
+		expect(orders()[1]).toBe('H9');
+		expect(codes()[1]).toBe('7');
+		expect(places()[1]).toBe('B');
+		expect(store.selection()).toStrictEqual({
+			anchor: { col: 0, row: 1 },
+			focus: { col: 2, row: 1 },
+		});
+	});
+
+	test('pastes several whole rows each in its columns, one with its last cells empty', () => {
+		const { codes, places, store } = build();
+		const orders = () => store.rows().map((row) => row.cells.order);
+
+		store.pasteBlock('H7\t5\tc\nH6\t\t', 2, 1);
+
+		expect(orders().slice(2, 4)).toStrictEqual(['H7', 'H6']);
+		expect(codes().slice(2, 4)).toStrictEqual(['5', '']);
+		expect(places().slice(2, 4)).toStrictEqual(['C', '']);
+	});
+
+	test('pastes a block narrower than the grid from the cell, as a spreadsheet does', () => {
+		const { codes, places, store } = build();
+
+		store.pasteBlock('7\tb', 0, 1);
+
+		expect(store.rows()[0]?.cells.order).toBe('H1');
+		expect(codes()[0]).toBe('7');
+		expect(places()[0]).toBe('B');
+		expect(store.selection()).toStrictEqual({
+			anchor: { col: 1, row: 0 },
+			focus: { col: 2, row: 0 },
+		});
+	});
+
 	test('pastes a block up to the limit of rows, and nothing past it', () => {
 		const { codes, store } = build();
 

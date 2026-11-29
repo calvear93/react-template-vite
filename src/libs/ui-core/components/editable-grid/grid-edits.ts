@@ -248,14 +248,16 @@ export const createEdits = (core: GridCore) => {
 		},
 		/**
 		 * Fills the grid with a block copied from a spreadsheet, from a cell: column by
-		 * column in their order, adding the rows it needs up to the limit. What was pasted
-		 * is the selection.
+		 * column in their order, adding the rows it needs up to the limit. A block as wide
+		 * as the grid is whole rows (one copied here, or the same columns of a
+		 * spreadsheet): it goes from the first column of the row, whatever the cell. What
+		 * was pasted is the selection.
 		 *
 		 * @param text - what the clipboard holds
 		 * @param index - the row of the cell
-		 * @param start - its column
+		 * @param column - its column
 		 */
-		pasteBlock: (text: string, index: number, start: number) => {
+		pasteBlock: (text: string, index: number, column: number) => {
 			const block = parseBlock(
 				text,
 				Math.max(0, core.config().maxRows - index),
@@ -267,6 +269,8 @@ export const createEdits = (core: GridCore) => {
 			core.remember();
 
 			const columns = core.columns();
+			// whole rows fit one way only: from the cell they would lose their last columns
+			const start = block.width === columns.length ? 0 : column;
 			const next = [...rows()];
 			const ids: number[] = [];
 
@@ -280,9 +284,9 @@ export const createEdits = (core: GridCore) => {
 					write(
 						next,
 						index + offset,
-						(_, column) => {
-							const value = cells[column - start];
-							const transform = columns[column].transform;
+						(_, at) => {
+							const value = cells[at - start];
+							const transform = columns[at].transform;
 
 							if (value === undefined) return;
 

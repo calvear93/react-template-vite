@@ -242,8 +242,9 @@ const Foot = ({
  *   active cell; the square at its corner dragged down or up repeats it, and a double
  *   click on it fills down.
  * - A block copied from a spreadsheet and pasted in a cell fills the grid from there,
- *   adding the rows it needs up to `maxRows`; a single value pasted over several cells
- *   fills them all.
+ *   adding the rows it needs up to `maxRows`; a block as wide as the grid (a whole row
+ *   copied) goes from the first column of that row instead. A single value pasted over
+ *   several cells fills them all.
  * - Ctrl+Z and Ctrl+Y undo and redo its changes (100 steps); while a text is typed in
  *   a cell, they are the input's own.
  * - A right click (or the Menu key, Shift+F10) opens its menu on the selection.

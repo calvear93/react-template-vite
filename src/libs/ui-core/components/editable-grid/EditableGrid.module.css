@@ -308,6 +308,9 @@
 		padding: var(--ui-space-4) var(--ui-space-12);
 		color: var(--ui-color-foreground-soft);
 		font-size: var(--ui-font-size-13);
+
+		/* read only: nothing is typed here, and the pointer says so */
+		cursor: not-allowed;
 		block-size: 2.5rem;
 
 		& > :not(.text) {
