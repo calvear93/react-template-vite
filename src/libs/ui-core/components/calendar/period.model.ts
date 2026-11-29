@@ -79,21 +79,6 @@ export const addToIsoMonth = (value: string, months: number) => {
 };
 
 /**
- * Years added to a year.
- *
- * @param value - a YYYY year
- * @param years - how many years to add (negative to go back)
- *
- * @returns the new year; the first or the last one a text writes (0000, 9999) when it
- *   would go past it
- */
-export const addToIsoYear = (value: string, years: number) =>
-	String(Math.min(Math.max(Number(value) + years, 0), LAST_YEAR)).padStart(
-		4,
-		'0',
-	);
-
-/**
  * Whether a text is a year of four digits.
  *
  * @param value - the text
@@ -102,6 +87,24 @@ export const addToIsoYear = (value: string, years: number) =>
  */
 export const isIsoYear = (value: string | null | undefined) =>
 	/^\d{4}$/u.test(value ?? '');
+
+/**
+ * Years added to a year.
+ *
+ * @param value - a YYYY year; a text that is none counts from 1970, as a month does
+ * @param years - how many years to add (negative to go back)
+ *
+ * @returns the new year; the first or the last one a text writes (0000, 9999) when it
+ *   would go past it
+ */
+export const addToIsoYear = (value: string, years: number) => {
+	const year = isIsoYear(value) ? Number(value) : 1970;
+
+	return String(Math.min(Math.max(year + years, 0), LAST_YEAR)).padStart(
+		4,
+		'0',
+	);
+};
 
 /**
  * A text kept within two others of the same shape (months, years): their order is

@@ -76,6 +76,14 @@ describe(addToIsoYear, () => {
 		expect(addToIsoYear(value, years)).toBe(expected);
 		expect(isIsoYear(addToIsoYear(value, years))).toBe(true);
 	});
+
+	test.each(['nada', '', '26', '2026-11'])(
+		'starts from 1970 for a text that is no year: «%s»',
+		(value) => {
+			expect(addToIsoYear(value, 1)).toBe('1971');
+			expect(addToIsoYear(value, -10)).toBe('1960');
+		},
+	);
 });
 
 describe(isIsoYear, () => {
