@@ -2,6 +2,7 @@ import { type ComponentProps } from 'react';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { cx } from '../../internal/cx.ts';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
+import { type SpinnerSize, type SpinnerVariant } from './spinner.variants.ts';
 import styles from './Spinner.module.css';
 
 /**
@@ -9,10 +10,16 @@ import styles from './Spinner.module.css';
  * assistive technology, and shown next to the spinner with `showLabel`. `block`
  * centers it in the area that is loading.
  *
+ * Its drawing is one of `SPINNER_VARIANTS` (`pulse` by default), in two tones: the
+ * one that keeps contrast, and the accent. On a surface of a color, where they would
+ * not show, `tone='current'` draws both in the color of the text. An area or a page
+ * that loads has `Loading`.
+ *
  * @example
  * ```tsx
  * <Spinner />
  * <Spinner block label='Loading orders' showLabel />
+ * <Spinner size='md' variant='dots' />
  * ```
  *
  * @returns spinner
@@ -22,6 +29,9 @@ export const Spinner = ({
 	className,
 	label: given,
 	showLabel = false,
+	size = 'sm',
+	tone = 'brand',
+	variant = 'pulse',
 	...props
 }: SpinnerProps) => {
 	const texts = useTexts().spinner;
@@ -30,9 +40,13 @@ export const Spinner = ({
 	return (
 		<span
 			className={cx(styles.root, block && styles.block, className)}
+			data-size={size}
+			data-tone={tone}
+			data-variant={variant}
 			role='status'
 			{...props}
 		>
+			<span aria-hidden='true' className={styles.mark} />
 			{showLabel ? (
 				<span className={styles.label}>{label}</span>
 			) : (
@@ -49,4 +63,13 @@ export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
 	label?: string;
 	/** Shows the label next to the spinner. */
 	showLabel?: boolean;
+	/** `sm` (16 px, inside a control), `md` (24 px) or `lg` (40 px). */
+	size?: SpinnerSize;
+	/**
+	 * `brand`: the two tones of the app. `current`: both in the color of the text, for a
+	 * surface of a color (a filled button).
+	 */
+	tone?: 'brand' | 'current';
+	/** Its drawing: one of `SPINNER_VARIANTS`. */
+	variant?: SpinnerVariant;
 }

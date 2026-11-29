@@ -24,3 +24,24 @@
 	flex-direction: column;
 	gap: var(--ui-space-8);
 }
+
+.variants {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: var(--ui-space-24) var(--ui-space-16);
+}
+
+.variant {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ui-space-8);
+	align-items: center;
+	font-size: var(--ui-font-size-14);
+}
+
+.sizes {
+	display: flex;
+	gap: var(--ui-space-16);
+	align-items: center;
+	min-block-size: var(--ui-space-48);
+}

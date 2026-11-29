@@ -1,30 +1,197 @@
+/*
+ * The drawings of a spinner follow loaders of the CSS Loaders catalog
+ * (https://cssloaders.github.io — MIT, Copyright (c) 2021 CSS Loaders), written again
+ * on the tokens of the kit: one size by a variable, two tones, less motion when asked.
+ */
 @layer ui.components {
-	@keyframes spin {
+	@keyframes turn {
 		to {
 			rotate: 360deg;
 		}
 	}
 
+	@keyframes beat {
+		0%,
+		60%,
+		100% {
+			scale: 1;
+		}
+
+		80% {
+			scale: 1.2;
+		}
+	}
+
+	@keyframes grow {
+		0% {
+			scale: 0;
+		}
+
+		60%,
+		100% {
+			scale: 1;
+		}
+	}
+
+	@keyframes throb {
+		0%,
+		100% {
+			scale: 0.55;
+		}
+
+		50% {
+			scale: 1;
+		}
+	}
+
+	@keyframes ripple {
+		from {
+			scale: 0;
+			opacity: 1;
+		}
+
+		to {
+			scale: 1;
+			opacity: 0;
+		}
+	}
+
+	@keyframes swap {
+		0% {
+			rotate: 0deg;
+		}
+
+		50% {
+			rotate: 180deg;
+		}
+
+		100% {
+			rotate: 360deg;
+		}
+	}
+
+	/* three dots: each one larger in its turn (--ui-spinner-dot, --ui-spinner-dot-up) */
+	@keyframes dots {
+		0%,
+		100% {
+			background-size:
+				var(--ui-spinner-dot) var(--ui-spinner-dot),
+				var(--ui-spinner-dot) var(--ui-spinner-dot),
+				var(--ui-spinner-dot) var(--ui-spinner-dot);
+		}
+
+		25% {
+			background-size:
+				var(--ui-spinner-dot-up) var(--ui-spinner-dot-up),
+				var(--ui-spinner-dot) var(--ui-spinner-dot),
+				var(--ui-spinner-dot) var(--ui-spinner-dot);
+		}
+
+		50% {
+			background-size:
+				var(--ui-spinner-dot) var(--ui-spinner-dot),
+				var(--ui-spinner-dot-up) var(--ui-spinner-dot-up),
+				var(--ui-spinner-dot) var(--ui-spinner-dot);
+		}
+
+		75% {
+			background-size:
+				var(--ui-spinner-dot) var(--ui-spinner-dot),
+				var(--ui-spinner-dot) var(--ui-spinner-dot),
+				var(--ui-spinner-dot-up) var(--ui-spinner-dot-up);
+		}
+	}
+
+	/* three bars: each one whole in its turn (--ui-spinner-bar is their width) */
+	@keyframes bars {
+		0%,
+		100% {
+			background-size:
+				var(--ui-spinner-bar) 40%,
+				var(--ui-spinner-bar) 40%,
+				var(--ui-spinner-bar) 40%;
+		}
+
+		25% {
+			background-size:
+				var(--ui-spinner-bar) 100%,
+				var(--ui-spinner-bar) 40%,
+				var(--ui-spinner-bar) 40%;
+		}
+
+		50% {
+			background-size:
+				var(--ui-spinner-bar) 40%,
+				var(--ui-spinner-bar) 100%,
+				var(--ui-spinner-bar) 40%;
+		}
+
+		75% {
+			background-size:
+				var(--ui-spinner-bar) 40%,
+				var(--ui-spinner-bar) 40%,
+				var(--ui-spinner-bar) 100%;
+		}
+	}
+
+	@keyframes flip {
+		0% {
+			transform: perspective(calc(var(--ui-spinner-size) * 4))
+				rotateX(0deg) rotateY(0deg);
+		}
+
+		50% {
+			transform: perspective(calc(var(--ui-spinner-size) * 4))
+				rotateX(-180deg) rotateY(0deg);
+		}
+
+		100% {
+			transform: perspective(calc(var(--ui-spinner-size) * 4))
+				rotateX(-180deg) rotateY(-180deg);
+		}
+	}
+
 	.root {
+		--ui-spinner-size: var(--ui-size-icon-sm);
+		--ui-spinner-color: var(--ui-color-control-checked);
+		--ui-spinner-accent: var(--ui-color-accent);
+		--ui-spinner-stroke: max(2px, calc(var(--ui-spinner-size) / 9));
+		--ui-spinner-slow: 1;
+
 		display: inline-flex;
 		gap: var(--ui-space-8);
 		align-items: center;
 		font-size: var(--ui-font-size-14);
 
-		&:before {
+		&[data-size='md'] {
+			--ui-spinner-size: var(--ui-size-icon-lg);
+		}
+
+		&[data-size='lg'] {
+			--ui-spinner-size: var(--ui-space-40);
+		}
+
+		/* on a surface of a color the brand would not show: the color of the text */
+		&[data-tone='current'] {
+			--ui-spinner-color: currentcolor;
+			--ui-spinner-accent: currentcolor;
+		}
+
+		:root[data-motion='reduce'] & {
+			--ui-spinner-slow: 3;
+		}
+
+		/* a spinner written by hand before it had a drawing of its own (the first paint
+		   of a page): the ring the kit had, as it was */
+		&:not([data-variant]):before {
 			flex: none;
 			border: 2px solid var(--ui-color-neutral-200);
 			border-radius: var(--ui-radius-full);
-			animation: spin 0.8s linear infinite;
+			animation: turn calc(0.8s * var(--ui-spinner-slow)) linear infinite;
 			content: '';
 			inline-size: var(--ui-size-icon-sm);
 			block-size: var(--ui-size-icon-sm);
 			border-block-start-color: currentcolor;
-		}
-
-		/* outside the block of :before: a nested & never stands for a pseudo-element */
-		:root[data-motion='reduce'] &:before {
-			animation-duration: 2.4s;
 		}
 	}
 
@@ -38,5 +205,243 @@
 	.label {
 		color: var(--ui-color-foreground);
 		line-height: 1;
+	}
+
+	/* the drawing: this element and its two pseudo-elements, three pieces at most */
+	.mark {
+		position: relative;
+		display: block;
+		flex: none;
+		box-sizing: border-box;
+		inline-size: var(--ui-spinner-size);
+		block-size: var(--ui-spinner-size);
+
+		&:before,
+		&:after {
+			position: absolute;
+			box-sizing: border-box;
+			content: '';
+		}
+	}
+
+	/* pulse: a ring that beats while another, of the accent, grows inside it */
+	.root[data-variant='pulse'] .mark {
+		border: var(--ui-spinner-stroke) solid var(--ui-spinner-color);
+		border-radius: var(--ui-radius-full);
+		animation: beat calc(1s * var(--ui-spinner-slow)) linear infinite;
+
+		&:after {
+			inset: calc(var(--ui-spinner-stroke) * -1);
+			border: var(--ui-spinner-stroke) solid var(--ui-spinner-accent);
+			border-radius: var(--ui-radius-full);
+			animation: grow calc(1s * var(--ui-spinner-slow)) linear infinite;
+		}
+	}
+
+	/* ring: an arc turning on its soft track */
+	.root[data-variant='ring'] .mark {
+		border: var(--ui-spinner-stroke) solid
+			color-mix(in srgb, var(--ui-spinner-color) 22%, transparent);
+		border-radius: var(--ui-radius-full);
+		animation: turn calc(0.8s * var(--ui-spinner-slow)) linear infinite;
+		border-block-start-color: var(--ui-spinner-color);
+	}
+
+	/* dual: two arcs, one inside the other, turning opposite ways */
+	.root[data-variant='dual'] .mark {
+		border: var(--ui-spinner-stroke) solid transparent;
+		border-radius: var(--ui-radius-full);
+		animation: turn calc(1.2s * var(--ui-spinner-slow)) linear infinite;
+		border-block-start-color: var(--ui-spinner-color);
+		border-inline-end-color: var(--ui-spinner-color);
+
+		&:before {
+			inset: calc(var(--ui-spinner-size) * 0.1);
+			border: var(--ui-spinner-stroke) solid transparent;
+			border-radius: var(--ui-radius-full);
+			animation: turn calc(0.6s * var(--ui-spinner-slow)) linear infinite
+				reverse;
+			border-block-end-color: var(--ui-spinner-accent);
+			border-inline-start-color: var(--ui-spinner-accent);
+		}
+	}
+
+	/* orbit: a ring, and a dot of the accent going around it */
+	.root[data-variant='orbit'] .mark {
+		border: var(--ui-spinner-stroke) solid var(--ui-spinner-color);
+		border-radius: var(--ui-radius-full);
+		animation: turn calc(1.1s * var(--ui-spinner-slow)) linear infinite;
+
+		&:before {
+			inset-block-start: calc(var(--ui-spinner-stroke) * -1.8);
+			inset-inline-start: 50%;
+			background-color: var(--ui-spinner-accent);
+			border-radius: var(--ui-radius-full);
+			inline-size: calc(var(--ui-spinner-stroke) * 2.6);
+			block-size: calc(var(--ui-spinner-stroke) * 2.6);
+			translate: -50% 0;
+		}
+	}
+
+	/* comet: eight dots in a circle, lit one after the other with a tail behind */
+	.root[data-variant='comet'] .mark {
+		--ui-spinner-dot: calc(var(--ui-spinner-size) * 0.2);
+		--ui-spinner-reach: calc(
+			(var(--ui-spinner-size) - var(--ui-spinner-dot)) / 2
+		);
+		--ui-spinner-slant: calc(var(--ui-spinner-reach) * 0.7071);
+
+		animation: turn calc(0.9s * var(--ui-spinner-slow)) steps(8) infinite;
+
+		&:before {
+			inset-block-start: calc(50% - var(--ui-spinner-dot) / 2);
+			inset-inline-start: calc(50% - var(--ui-spinner-dot) / 2);
+			border-radius: var(--ui-radius-full);
+			box-shadow:
+				0 calc(var(--ui-spinner-reach) * -1) 0 0
+					var(--ui-spinner-accent),
+				var(--ui-spinner-slant) calc(var(--ui-spinner-slant) * -1) 0 0
+					color-mix(in srgb, var(--ui-spinner-color) 12%, transparent),
+				var(--ui-spinner-reach) 0 0 0
+					color-mix(in srgb, var(--ui-spinner-color) 12%, transparent),
+				var(--ui-spinner-slant) var(--ui-spinner-slant) 0 0
+					color-mix(in srgb, var(--ui-spinner-color) 12%, transparent),
+				0 var(--ui-spinner-reach) 0 0
+					color-mix(in srgb, var(--ui-spinner-color) 22%, transparent),
+				calc(var(--ui-spinner-slant) * -1) var(--ui-spinner-slant) 0 0
+					color-mix(in srgb, var(--ui-spinner-color) 40%, transparent),
+				calc(var(--ui-spinner-reach) * -1) 0 0 0
+					color-mix(in srgb, var(--ui-spinner-color) 65%, transparent),
+				calc(var(--ui-spinner-slant) * -1)
+					calc(var(--ui-spinner-slant) * -1) 0 0
+					var(--ui-spinner-color);
+			inline-size: var(--ui-spinner-dot);
+			block-size: var(--ui-spinner-dot);
+		}
+	}
+
+	/* dotted: a dotted ring turning around a dot of the accent */
+	.root[data-variant='dotted'] .mark {
+		border: var(--ui-spinner-stroke) dotted var(--ui-spinner-color);
+		border-radius: var(--ui-radius-full);
+		animation: turn calc(2.4s * var(--ui-spinner-slow)) linear infinite;
+
+		&:before {
+			inset: 24%;
+			background-color: var(--ui-spinner-accent);
+			border-radius: var(--ui-radius-full);
+			animation: throb calc(1.2s * var(--ui-spinner-slow)) ease-in-out
+				infinite;
+		}
+	}
+
+	/* ripple: two waves that spread and fade, one after the other */
+	.root[data-variant='ripple'] .mark {
+		&:before,
+		&:after {
+			inset: 0;
+			border: var(--ui-spinner-stroke) solid var(--ui-spinner-color);
+			border-radius: var(--ui-radius-full);
+			animation: ripple calc(1.4s * var(--ui-spinner-slow))
+				cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+		}
+
+		&:after {
+			border-color: var(--ui-spinner-accent);
+			animation-delay: calc(-0.7s * var(--ui-spinner-slow));
+		}
+	}
+
+	/* dots: three dots, the middle one of the accent, each larger in its turn */
+	.root[data-variant='dots'] .mark {
+		--ui-spinner-dot: calc(var(--ui-spinner-size) * 0.2);
+		--ui-spinner-dot-up: calc(var(--ui-spinner-size) * 0.34);
+
+		background:
+			radial-gradient(
+					circle closest-side,
+					var(--ui-spinner-color) 92%,
+					transparent
+				)
+				0 50% / var(--ui-spinner-dot) var(--ui-spinner-dot) no-repeat,
+			radial-gradient(
+					circle closest-side,
+					var(--ui-spinner-accent) 92%,
+					transparent
+				)
+				50% 50% / var(--ui-spinner-dot) var(--ui-spinner-dot) no-repeat,
+			radial-gradient(
+					circle closest-side,
+					var(--ui-spinner-color) 92%,
+					transparent
+				)
+				100% 50% / var(--ui-spinner-dot) var(--ui-spinner-dot) no-repeat;
+		animation: dots calc(1s * var(--ui-spinner-slow)) linear infinite;
+	}
+
+	/* swap: two dots, one of each tone, changing places */
+	.root[data-variant='swap'] .mark {
+		--ui-spinner-dot: calc(var(--ui-spinner-size) * 0.42);
+
+		animation: swap calc(1.4s * var(--ui-spinner-slow))
+			cubic-bezier(0.65, 0, 0.35, 1) infinite;
+
+		&:before,
+		&:after {
+			inset-block-start: calc(50% - var(--ui-spinner-dot) / 2);
+			border-radius: var(--ui-radius-full);
+			inline-size: var(--ui-spinner-dot);
+			block-size: var(--ui-spinner-dot);
+		}
+
+		&:before {
+			inset-inline-start: 0;
+			background-color: var(--ui-spinner-color);
+		}
+
+		&:after {
+			inset-inline-end: 0;
+			background-color: var(--ui-spinner-accent);
+		}
+	}
+
+	/* bars: three bars, the middle one of the accent, each whole in its turn */
+	.root[data-variant='bars'] .mark {
+		--ui-spinner-bar: calc(var(--ui-spinner-size) * 0.22);
+
+		background:
+			linear-gradient(var(--ui-spinner-color) 0 0) 0 50% /
+				var(--ui-spinner-bar) 40% no-repeat,
+			linear-gradient(var(--ui-spinner-accent) 0 0) 50% 50% /
+				var(--ui-spinner-bar) 40% no-repeat,
+			linear-gradient(var(--ui-spinner-color) 0 0) 100% 50% /
+				var(--ui-spinner-bar) 40% no-repeat;
+		animation: bars calc(1s * var(--ui-spinner-slow)) linear infinite;
+	}
+
+	/* square: a square turning, and one of the accent inside it turning the other way */
+	.root[data-variant='square'] .mark {
+		border: var(--ui-spinner-stroke) solid var(--ui-spinner-color);
+		border-radius: 12%;
+		animation: turn calc(2.2s * var(--ui-spinner-slow)) linear infinite;
+
+		&:before {
+			inset: 14%;
+			border: var(--ui-spinner-stroke) solid var(--ui-spinner-accent);
+			border-radius: 12%;
+			animation: turn calc(1.1s * var(--ui-spinner-slow)) linear infinite
+				reverse;
+		}
+	}
+
+	/* flip: a square of the two tones turning over, on one axis and then the other */
+	.root[data-variant='flip'] .mark {
+		background: linear-gradient(
+			135deg,
+			var(--ui-spinner-color) 50%,
+			var(--ui-spinner-accent) 50%
+		);
+		border-radius: 12%;
+		animation: flip calc(1.3s * var(--ui-spinner-slow)) ease-in-out infinite;
 	}
 }

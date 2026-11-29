@@ -114,6 +114,16 @@ describe(Button, () => {
 	});
 
 	describe('while loading', () => {
+		test('draws the spinner of the kit in the color of its text, keeping its name', () => {
+			render(<Button loading>Save</Button>);
+
+			const button = screen.getByRole('button', { name: 'Save' });
+
+			expect(button.innerHTML).toContain('data-variant="pulse"');
+			expect(button.innerHTML).toContain('data-tone="current"');
+			expect(screen.queryByRole('status')).not.toBeInTheDocument();
+		});
+
 		test('says it is busy and ignores clicks, still focusable', async () => {
 			const onClick = vi.fn();
 

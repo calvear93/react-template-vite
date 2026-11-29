@@ -14,6 +14,7 @@ import {
 	Separator,
 	Skeleton,
 	Spinner,
+	SPINNER_VARIANTS,
 	StatusDot,
 	useTexts,
 } from '#libs/ui-core';
@@ -319,6 +320,42 @@ export const ActionsSection = () => {
 				<Progress label='Documents uploaded' max={5} value={3} />
 				<Progress label='Upload failed' tone='danger' value={40} />
 				<Progress label='Sending' />
+			</Example>
+
+			<Example
+				layout='stack'
+				note='The drawing of a Spinner is one of twelve, in two tones: the one that keeps contrast and the accent. pulse is the one of the kit; ring, the arc it had. Inside a button both are the color of its text.'
+				title='Spinner: variants'
+			>
+				<div className={styles.variants}>
+					{SPINNER_VARIANTS.map((variant) => (
+						<div className={styles.variant} key={variant}>
+							{/* a catalog of drawings: one voice saying «Loading» thirty-six times is none */}
+							<div aria-hidden className={styles.sizes}>
+								<Spinner role={undefined} variant={variant} />
+								<Spinner
+									role={undefined}
+									size='md'
+									variant={variant}
+								/>
+								<Spinner
+									role={undefined}
+									size='lg'
+									variant={variant}
+								/>
+							</div>
+							<code>{variant}</code>
+						</div>
+					))}
+				</div>
+				<Separator />
+				<div className={styles.inline}>
+					<Button loading>Save changes</Button>
+					<Button loading variant='outlined'>
+						Export to Excel
+					</Button>
+					<Spinner label='Searching the catalog' showLabel />
+				</div>
 			</Example>
 
 			<Example

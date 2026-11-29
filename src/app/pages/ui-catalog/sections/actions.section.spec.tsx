@@ -27,6 +27,7 @@ describe(ActionsSection, () => {
 		'Indicator',
 		'SegmentedControl',
 		'Waiting: Spinner, Skeleton and Progress',
+		'Spinner: variants',
 		'Loading',
 		'RingProgress',
 	])('has the example “%s”', (title) => {
@@ -47,6 +48,22 @@ describe(ActionsSection, () => {
 		await act(() => vi.advanceTimersByTimeAsync(1500));
 
 		expect(button).not.toHaveAttribute('aria-busy');
+	});
+
+	test('names the twelve drawings of a spinner, and shows it in a busy button', () => {
+		const variants = within(
+			screen.getByRole('region', { name: 'Spinner: variants' }),
+		);
+
+		expect(variants.getByText('pulse')).toBeInTheDocument();
+		expect(variants.getByText('ring')).toBeInTheDocument();
+		expect(variants.getByText('flip')).toBeInTheDocument();
+		expect(
+			variants.getByRole('button', { name: 'Save changes' }),
+		).toHaveAttribute('aria-busy', 'true');
+		expect(variants.getByRole('status')).toHaveTextContent(
+			'Searching the catalog',
+		);
 	});
 
 	test('shows a loader, and one that tells a long wait', async () => {

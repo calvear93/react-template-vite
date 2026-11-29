@@ -1,10 +1,4 @@
 @layer ui.components {
-	@keyframes spin {
-		to {
-			rotate: 360deg;
-		}
-	}
-
 	.label {
 		display: contents;
 	}
@@ -84,16 +78,6 @@
 
 	.spinner {
 		position: absolute;
-		inline-size: var(--ui-size-icon-sm);
-		block-size: var(--ui-size-icon-sm);
-		border: 2px solid currentcolor;
-		border-block-start-color: transparent;
-		border-radius: var(--ui-radius-full);
-		animation: spin 0.7s linear infinite;
-
-		:root[data-motion='reduce'] & {
-			animation-duration: 2s;
-		}
 	}
 
 	/* the one that acts: the color of the app, lit a little from above */

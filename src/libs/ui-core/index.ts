@@ -99,6 +99,7 @@ export * from './components/settings-dialog/SettingsGroup.tsx';
 export * from './components/skeleton/Skeleton.tsx';
 export * from './components/slider/Slider.tsx';
 export * from './components/spinner/Spinner.tsx';
+export * from './components/spinner/spinner.variants.ts';
 export * from './components/splitter/Splitter.tsx';
 export * from './components/spoiler/Spoiler.tsx';
 export * from './components/status-dot/StatusDot.tsx';

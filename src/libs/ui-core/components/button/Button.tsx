@@ -3,6 +3,7 @@ import { type IconName } from '../../icon/icon.registry.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { Anchor } from '../../internal/anchor/Anchor.tsx';
 import { cx } from '../../internal/cx.ts';
+import { Spinner } from '../spinner/Spinner.tsx';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
 import styles from './Button.module.css';
 
@@ -31,7 +32,16 @@ const Content = ({
 			{iconEnd && (
 				<Icon className={styles.icon} name={iconEnd} size={iconSize} />
 			)}
-			{loading && <span aria-hidden className={styles.spinner} />}
+			{/* only for the eyes, in the color of the button's text: the button says it is busy */}
+			{loading && (
+				<Spinner
+					aria-hidden
+					className={styles.spinner}
+					label=''
+					role={undefined}
+					tone='current'
+				/>
+			)}
 		</>
 	);
 };

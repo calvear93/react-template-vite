@@ -67,13 +67,13 @@
 
 	/* a quarter of the track, going around it: the lengths are of the 100 of pathLength */
 	.arc {
-		animation: orbit 1.4s linear infinite;
+		animation: orbit 1.7s linear infinite;
 		stroke: var(--ui-color-primary);
 		stroke-dasharray: 24 76;
 		stroke-linecap: round;
 
 		:root[data-motion='reduce'] & {
-			animation-duration: 4.2s;
+			animation-duration: 5.1s;
 		}
 	}
 
@@ -92,6 +92,8 @@
 		justify-items: center;
 		max-inline-size: 36ch;
 		min-block-size: 2lh;
+		color: var(--ui-color-heading);
+		font-weight: 600;
 		line-height: var(--ui-line-height-snug, 1.35);
 	}
 
