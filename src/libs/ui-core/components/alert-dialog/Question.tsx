@@ -22,9 +22,9 @@ const alertProps = (
 	if (request.kind === 'alert')
 		return { confirmLabel: request.options.closeLabel, notice: true };
 
-	const { cancelLabel, confirmLabel, requireText } = request.options;
+	const { cancelLabel, confirmLabel, focus, requireText } = request.options;
 
-	return { cancelLabel, confirmLabel, requireText };
+	return { cancelLabel, confirmLabel, focus, requireText };
 };
 
 /**

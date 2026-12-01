@@ -22,6 +22,8 @@ export interface ConfirmOptions extends QuestionOptions {
 	cancelLabel?: string;
 	/** The effect of confirming («Remove access», not «OK»). */
 	confirmLabel?: string;
+	/** The focus starts on the button that confirms, so Enter confirms. */
+	focus?: 'confirm';
 	/**
 	 * What cannot be undone asks for this text (a folio, a name) to be typed before it
 	 * can be confirmed.

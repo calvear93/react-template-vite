@@ -52,6 +52,14 @@ describe(AlertDialog, () => {
 		expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
 	});
 
+	test('starts the focus on the button that confirms when asked to', () => {
+		renderDialog({ focus: 'confirm' });
+
+		expect(
+			screen.getByRole('button', { name: 'Quitar acceso' }),
+		).toHaveFocus();
+	});
+
 	test.each(['default', 'danger'] as const)(
 		'confirms from its button and asks to close (%s)',
 		async (tone) => {

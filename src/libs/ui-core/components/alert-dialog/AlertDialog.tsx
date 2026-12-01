@@ -16,6 +16,10 @@ import styles from './AlertDialog.module.css';
 const matches = (typed: string, expected: string) =>
 	typed.trim().toLowerCase() === expected.trim().toLowerCase();
 
+/** Whether the focus starts on the button that confirms: the only one, or when asked to. */
+const startsOnConfirm = (notice: boolean, focus?: 'confirm') =>
+	notice || focus === 'confirm';
+
 /**
  * The icon of what a dialog is about, in a tinted circle: the state is not told
  * by a colour alone. Nothing for the default tone.
@@ -38,6 +42,8 @@ export const DialogToneIcon = ({ tone }: { tone: DialogTone }) =>
  * - `requireText`: what is irreversible asks for a text (a folio, a name) to be
  *   typed before it can be confirmed.
  * - `notice`: one button, nothing to decide.
+ * - `focus='confirm'`: the focus starts on the button that confirms, so Enter
+ *   confirms: for a step people repeat all day, never for one that removes.
  *
  * `onConfirm` and `onCancel` tell the answer, then `onOpenChange(false)` asks to
  * close. To ask from a handler without keeping state, use `useDialogs()`.
@@ -64,6 +70,7 @@ export const AlertDialog = ({
 	children,
 	className,
 	confirmLabel,
+	focus,
 	labels,
 	notice = false,
 	onCancel,
@@ -83,7 +90,7 @@ export const AlertDialog = ({
 	const [wasOpen, setWasOpen] = useState(props.open);
 	const canConfirm = requireText === undefined || matches(typed, requireText);
 	// the text to type is what the person came to do; otherwise the safe answer
-	const safe = notice ? confirm : cancel;
+	const safe = startsOnConfirm(notice, focus) ? confirm : cancel;
 
 	// each time it opens, the text is to be typed again
 	if (props.open !== wasOpen) {
@@ -179,6 +186,8 @@ export interface AlertDialogProps extends Omit<
 	cancelLabel?: string;
 	/** The effect of confirming; «Got it» for a notice. */
 	confirmLabel?: string;
+	/** Where the focus starts: on the button that confirms instead of the safe answer. */
+	focus?: 'confirm';
 	labels?: Partial<UiTexts['alertDialog']>;
 	/** Something to read, nothing to decide: one button, and Escape is that button. */
 	notice?: boolean;
