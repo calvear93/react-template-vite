@@ -65,6 +65,11 @@ store and specs).
 - **Build the UI from the kit:** every element, token and formatted value comes from
   `#libs/ui-core`; which one, and the kit's rules, in [`ui-core`](.ai/skills/ui-core.md).
 - **UI states:** every async UI handles loading, empty and error.
+- **Filters stay, the content reloads:** a page with filters keeps them mounted; a change of
+  filter, search or page writes the URL (`useSearchParams`, `{ replace: true }`) and reloads only
+  the results, under `LoadingOverlay` with the last rows kept, never an early return, a `key` or
+  a Suspense boundary that unmounts the filters (they flicker and lose the focus):
+  [`app-libs`](.ai/skills/app-libs.md) → A page with filters.
 - **Structure and state:** follow [`structure-state`](.ai/skills/structure-state.md) for
   Atomic Design levels, page and layout files, and jotai stores.
 - **App libs:** IoC, feature flags and routing work as described in

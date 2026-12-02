@@ -34,3 +34,67 @@ The full API for each library is in its README:
   ([`structure-state`](structure-state.md) → page files). `loader` works with `useLoaderData`,
   and `ErrorBoundary` takes an error page.
 - A router in a test: [`testing`](testing.md) → Shape.
+
+### A page with filters
+
+The filters are mounted once and stay: their values, the focus and what is being typed survive a
+change of filter, search or page. The URL holds them (a link shares them, a reload restores them)
+and **only the results reload**:
+
+- read them from `useSearchParams` and write them with `setParams(next, { replace: true })` — no
+  history entry per filter, so going back leaves the page;
+- the hook that loads the results keeps the last rows while it reloads; the page shows that with
+  `LoadingOverlay` around the results only (it makes its content inert: never put the filters in
+  it), and drops an answer overtaken by a later change;
+- never unmount the filters to show the loading: no early `return <Loading />` for the page, no
+  `key` derived from the filters, no Suspense boundary or `loading` fallback around them (they
+  flicker, lose the focus and what was typed).
+
+```tsx
+export function OrdersPage() {
+	const [params, setParams] = useSearchParams();
+	const filters = {
+		q: params.get('q') ?? '',
+		page: Number(params.get('page') ?? 1),
+	};
+	const { rows, total, loading, error } = useOrders(filters); // keeps the last rows meanwhile
+	const apply = (next: Partial<typeof filters>) =>
+		setParams(toSearch({ ...filters, page: 1, ...next }), {
+			replace: true,
+		});
+
+	return (
+		<Page>
+			<PageHeader title='Pedidos' />
+			<Card aria-label='Filtros'>
+				<FilterBar
+					autoSubmit
+					onSubmit={(data) =>
+						apply({ q: String(data.get('q') ?? '') })
+					}
+				>
+					{/* fields */}
+				</FilterBar>
+			</Card>
+			<LoadingOverlay
+				visible={loading && rows.length > 0}
+				label='Consultando pedidos'
+			>
+				{error ? (
+					<Alert kind='danger' title='No se pudo consultar' />
+				) : (
+					<DataTable
+						/* columns, rows, empty */ footer={
+							<Pager
+								page={filters.page}
+								total={total}
+								onPageChange={(page) => apply({ page })}
+							/>
+						}
+					/>
+				)}
+			</LoadingOverlay>
+		</Page>
+	);
+}
+```
