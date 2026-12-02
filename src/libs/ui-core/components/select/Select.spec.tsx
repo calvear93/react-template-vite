@@ -11,6 +11,11 @@ const REGIONS = [
 	{ disabled: true, label: 'Biobío', value: 'VIII' },
 ];
 
+const PRIORITIES = [
+	{ label: 'A long option that does not fit in the row', value: 'NORM' },
+	{ label: 'Discharge', value: 'DIS' },
+];
+
 describe(Select, () => {
 	// hooks
 	afterEach(cleanup);
@@ -106,6 +111,82 @@ describe(Select, () => {
 
 		expect(select).toHaveValue('RM');
 		expect(onChange).toHaveBeenCalledOnce();
+	});
+
+	test('holds the option chosen in an element of its own when it stays on one line', () => {
+		const onError = vi.spyOn(console, 'error');
+
+		const { rerender } = render(
+			<Select aria-label='Priority' options={PRIORITIES} truncate />,
+		);
+
+		const select = screen.getByRole('combobox', { name: 'Priority' });
+		// the button is not a choice: the browser shows the option chosen in it
+		const holder = within(select).getByRole('button');
+
+		expect(select).toContainHTML('<selectedcontent></selectedcontent>');
+		expect(within(select).getAllByRole('option')).toHaveLength(2);
+
+		// other options: the same element stays, and React has nothing to say about it
+		rerender(
+			<Select
+				aria-label='Priority'
+				options={[{ label: 'X', value: 'X' }]}
+				truncate
+			/>,
+		);
+
+		expect(within(select).getByRole('button')).toBe(holder);
+		expect(within(select).getAllByRole('option')).toHaveLength(1);
+		expect(onError).not.toHaveBeenCalled();
+
+		onError.mockRestore();
+	});
+
+	test('tells the option chosen in its tooltip when it stays on one line', async () => {
+		render(
+			<Select
+				aria-label='Priority'
+				defaultValue='NORM'
+				options={PRIORITIES}
+				truncate
+			/>,
+		);
+
+		const select = screen.getByRole('combobox', { name: 'Priority' });
+
+		await userEvent.hover(select);
+
+		expect(select).toHaveAttribute(
+			'title',
+			'A long option that does not fit in the row',
+		);
+
+		await userEvent.selectOptions(select, 'DIS');
+		await userEvent.unhover(select);
+		await userEvent.hover(select);
+
+		expect(select).toHaveValue('DIS');
+		expect(select).toHaveAttribute('title', 'Discharge');
+	});
+
+	test('wraps as before without truncate, and keeps a title of its own with it', async () => {
+		render(
+			<>
+				<Select aria-label='A' options={REGIONS} />
+				<Select aria-label='B' options={REGIONS} title='Own' truncate />
+			</>,
+		);
+
+		const plain = screen.getByRole('combobox', { name: 'A' });
+		const titled = screen.getByRole('combobox', { name: 'B' });
+
+		await userEvent.hover(plain);
+		await userEvent.hover(titled);
+
+		expect(within(plain).queryByRole('button')).not.toBeInTheDocument();
+		expect(plain).not.toHaveAttribute('title');
+		expect(titled).toHaveAttribute('title', 'Own');
 	});
 
 	test.each(['sm', 'md', 'lg'] as const)(

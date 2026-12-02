@@ -154,4 +154,15 @@
 			cursor: not-allowed;
 		}
 	}
+
+	/* one line (truncate): where the kit draws the select, the option chosen is an element
+	   of its own, cut with an ellipsis; the open list shows each option whole */
+	.truncate > .select selectedcontent {
+		display: block;
+		flex: 1;
+		min-inline-size: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
 }

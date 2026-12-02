@@ -44,6 +44,15 @@ const CITIES = [
 	},
 ];
 
+const PRIORITIES = [
+	{
+		label: 'Standard · delivered and installed with every item of the order',
+		value: 'NORM',
+	},
+	{ label: 'Express', value: 'EXP' },
+	{ label: 'Pickup', value: 'PICK' },
+];
+
 const REGIONS = [
 	{ label: 'North America', value: 'NA' },
 	{ label: 'Latin America', value: 'LA' },
@@ -234,6 +243,31 @@ export const FieldsSection = () => {
 						max={INCOME.max}
 						min={INCOME.min}
 						name='income'
+					/>
+				</Field>
+			</Example>
+
+			<Example
+				layout='columns'
+				note='A select that shares a row with other controls takes truncate: closed it stays on one line, cut with an ellipsis; the open list shows each option whole.'
+				title='One-line Select'
+			>
+				<Field label='Order'>
+					<Input name='order' placeholder='Order number' />
+				</Field>
+				<Field label='Priority'>
+					<Select
+						defaultValue='NORM'
+						name='priority'
+						options={PRIORITIES}
+						truncate
+					/>
+				</Field>
+				<Field label='Priority (without truncate)'>
+					<Select
+						defaultValue='NORM'
+						name='priority-wrap'
+						options={PRIORITIES}
 					/>
 				</Field>
 			</Example>
