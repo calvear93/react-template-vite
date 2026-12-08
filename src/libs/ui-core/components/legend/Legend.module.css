@@ -1,0 +1,54 @@
+/* A row of swatches and names that wraps, or a column. The colour of each swatch comes through
+   --ui-legend-color; in forced colours a swatch keeps a border, since its fill is gone. */
+@layer ui.components {
+	.root {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-4) var(--ui-space-16);
+		margin: 0;
+		padding: 0;
+		color: var(--ui-color-foreground);
+		font-size: var(--ui-font-size-13);
+		font-family: var(--ui-font-body);
+		list-style: none;
+
+		&[data-orientation='vertical'] {
+			flex-direction: column;
+		}
+	}
+
+	.item {
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: center;
+		min-inline-size: 0;
+	}
+
+	.swatch {
+		flex: none;
+		inline-size: var(--ui-size-icon-xs);
+		block-size: var(--ui-size-icon-xs);
+		background-color: var(--ui-legend-color);
+		border-radius: var(--ui-space-2);
+
+		@media (forced-colors: active) {
+			border: 1px solid CanvasText;
+		}
+
+		[data-shape='line'] > & {
+			block-size: var(--ui-space-4);
+			inline-size: var(--ui-size-icon-sm);
+			border-radius: var(--ui-radius-full);
+		}
+	}
+
+	.label {
+		min-inline-size: 0;
+	}
+
+	.value {
+		color: var(--ui-color-foreground-soft);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+}

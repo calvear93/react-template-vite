@@ -57,6 +57,15 @@
 		/* white text needs a deep fill here: the light text color would fail as one */
 		--ui-color-destructive-fill: #b3283a;
 
+		/* the chart palette as light tints, in the same order: 6.7:1 or more on the card and
+		   the page (higher still on the high-contrast surfaces) */
+		--ui-chart-1: #6ea2ff;
+		--ui-chart-2: #f39a45;
+		--ui-chart-3: #36c3cc;
+		--ui-chart-4: #f27db8;
+		--ui-chart-5: #ad95ff;
+		--ui-chart-6: #57c072;
+
 		/* the color of the app on the dark, whatever it is: itself for a fill (it keeps its
 		   white text), a lighter one for what is chosen, the focus and a link */
 		--ui-color-control-checked: color-mix(

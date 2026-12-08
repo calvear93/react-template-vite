@@ -1,0 +1,81 @@
+/* The pad is a card with a line to sign on; the canvas takes its width and the height given
+   (--ui-signature-height). It draws in the colour of its text and writes a typed name in the
+   family of the headings, both read from its style. touch-action: none keeps a finger that
+   signs from scrolling the page. */
+@layer ui.components {
+	.root {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-8);
+		min-inline-size: 0;
+		font-family: var(--ui-font-body);
+	}
+
+	.modes {
+		align-self: flex-start;
+	}
+
+	.pad {
+		position: relative;
+		overflow: hidden;
+		background-color: var(--ui-color-card);
+		border: 1px dashed var(--ui-color-input);
+		border-radius: var(--ui-radius-control);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+
+		.root[data-invalid] > & {
+			border-color: var(--ui-color-danger-line);
+			border-style: solid;
+		}
+
+		/* the line to sign on */
+		&:after {
+			position: absolute;
+			border-block-end: 1px solid var(--ui-color-line);
+			content: '';
+			pointer-events: none;
+			inset-inline: var(--ui-space-24);
+			inset-block-end: 28%;
+		}
+	}
+
+	.canvas {
+		display: block;
+		inline-size: 100%;
+		block-size: var(--ui-signature-height);
+		color: var(--ui-color-foreground);
+		font-family: var(--ui-font-heading);
+		cursor: crosshair;
+		touch-action: none;
+
+		@media (forced-colors: active) {
+			color: CanvasText;
+		}
+
+		.root[data-mode='type'] & {
+			cursor: default;
+		}
+	}
+
+	.footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8);
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.hint {
+		color: var(--ui-color-muted-foreground);
+		font-size: var(--ui-font-size-13);
+	}
+
+	.actions {
+		display: flex;
+		gap: var(--ui-space-4);
+		margin-inline-start: auto;
+	}
+}

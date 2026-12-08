@@ -1,0 +1,12 @@
+@layer ui.components {
+	.root {
+		min-inline-size: 0;
+	}
+
+	.skeleton {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+		padding-block: var(--ui-space-8);
+	}
+}

@@ -102,7 +102,7 @@
 				border: 0;
 			}
 
-			&:not(.sortable) {
+			&:not(.sortable, .filterable) {
 				@container (width < 640px) {
 					position: absolute;
 					inline-size: 1px;
@@ -183,6 +183,37 @@
 
 		[aria-sort='descending'] > & svg {
 			rotate: 180deg;
+		}
+	}
+
+	/* a title with its filter (a ColumnFilter): the title takes the room, the filter's button
+	   sits at its end; in the card view the pair is a chip of the bar */
+	.titled {
+		display: flex;
+		gap: var(--ui-space-4);
+		align-items: center;
+		justify-content: space-between;
+
+		@container (width < 640px) {
+			padding-inline-start: var(--ui-space-12);
+			border: 1px solid var(--ui-color-input);
+			border-radius: var(--ui-radius-full);
+		}
+
+		& > .sort {
+			flex: 1;
+
+			@container (width < 640px) {
+				border: 0;
+			}
+		}
+
+		.sortable > & {
+			padding-inline-end: var(--ui-space-4);
+
+			@container (width < 640px) {
+				padding-inline-start: 0;
+			}
 		}
 	}
 

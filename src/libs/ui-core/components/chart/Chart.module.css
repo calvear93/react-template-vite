@@ -1,0 +1,153 @@
+/* A chart: the drawing at the width of its box (its viewBox is that width in px, so its text
+   keeps its size), a quiet grid, the marks in the chart palette, the active one outlined and the
+   rest dimmed, its tooltip a dark bubble in the top layer and the legend below. Motion only
+   through the duration tokens: with reduced motion nothing fades. */
+@layer ui.components {
+	.root {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+		min-inline-size: 0;
+		color: var(--ui-color-foreground);
+		font-family: var(--ui-font-body);
+
+		&[data-kind='donut'] {
+			flex-flow: row wrap;
+			gap: var(--ui-space-24);
+			align-items: center;
+		}
+	}
+
+	.box {
+		position: relative;
+		min-inline-size: 0;
+
+		.root[data-kind='donut'] > & {
+			flex: none;
+			inline-size: var(--ui-chart-donut-size, 12rem);
+		}
+	}
+
+	.drawing {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		overflow: visible;
+		border-radius: var(--ui-radius-base);
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: var(--ui-space-2);
+		}
+	}
+
+	.grid {
+		stroke: var(--ui-color-line-soft);
+		stroke-width: 1;
+
+		@media (forced-colors: active) {
+			stroke: GrayText;
+		}
+	}
+
+	.tick,
+	.category,
+	.value {
+		font-size: var(--ui-font-size-12);
+		font-family: var(--ui-font-body);
+		font-variant-numeric: tabular-nums;
+		fill: var(--ui-color-foreground-soft);
+
+		@media (forced-colors: active) {
+			fill: CanvasText;
+		}
+	}
+
+	.category {
+		fill: var(--ui-color-foreground);
+	}
+
+	.value {
+		font-weight: 600;
+		fill: var(--ui-color-foreground);
+	}
+
+	/* a mark: a gap of the card around it (stacks and slices read apart), outlined when active */
+	.mark {
+		transition: opacity var(--ui-duration-fast) var(--ui-easing-default);
+		stroke: var(--ui-color-card);
+		stroke-width: 1;
+
+		@media (forced-colors: active) {
+			stroke: CanvasText;
+		}
+
+		.drawing[data-active] &:not([data-active]) {
+			opacity: 0.45;
+		}
+
+		&[data-active] {
+			stroke: var(--ui-color-foreground);
+			stroke-width: 2;
+		}
+	}
+
+	.slice {
+		stroke-width: 2;
+	}
+
+	.center {
+		position: absolute;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		pointer-events: none;
+		inset: 0;
+		padding-inline: 22%;
+	}
+
+	.figure {
+		color: var(--ui-color-heading);
+		font-weight: bold;
+		font-size: var(--ui-font-size-22);
+		line-height: 1.1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.caption {
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-12);
+	}
+
+	/* the tooltip: a dark bubble, the popup's surface taken away */
+	.root > .tip {
+		padding: 0;
+		overflow: visible;
+		background: none;
+		border: 0;
+		box-shadow: none;
+		pointer-events: none;
+	}
+
+	.bubble {
+		display: block;
+		padding: 6px 10px;
+		color: var(--ui-color-background);
+		font-size: var(--ui-font-size-12);
+		line-height: 1.4;
+		font-variant-numeric: tabular-nums;
+		background-color: var(--ui-color-foreground);
+		border-radius: var(--ui-radius-base);
+		box-shadow: var(--ui-shadow-md);
+
+		@media (forced-colors: active) {
+			border: 1px solid CanvasText;
+		}
+	}
+
+	.legend {
+		min-inline-size: 0;
+	}
+}

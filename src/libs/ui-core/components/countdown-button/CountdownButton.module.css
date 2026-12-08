@@ -1,0 +1,6 @@
+@layer ui.components {
+	/* figures of one width: the text does not shake as the seconds go by */
+	.waiting {
+		font-variant-numeric: tabular-nums;
+	}
+}

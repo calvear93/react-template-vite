@@ -1,0 +1,23 @@
+/* A box that scrolls on its own, so the banner inside it has room to stick and fold. */
+.screen {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ui-space-16);
+	max-block-size: 22rem;
+	padding: 0 var(--ui-space-16) var(--ui-space-16);
+	overflow: auto;
+	background-color: var(--ui-color-page);
+	border: 1px solid var(--ui-color-line);
+	border-radius: var(--ui-radius-surface);
+}
+
+.note {
+	margin: 0;
+	line-height: 1.6;
+	max-inline-size: 70ch;
+}
+
+.title {
+	margin: 0;
+	font-size: var(--ui-font-size-18);
+}

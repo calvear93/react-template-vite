@@ -1,0 +1,59 @@
+/* The parts of a preview stacked: the figures, the columns as rows of badges, the sample and
+   what is wrong (or ready). */
+@layer ui.components {
+	.root {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-16);
+		min-inline-size: 0;
+		font-family: var(--ui-font-body);
+	}
+
+	.summary {
+		margin: 0;
+		color: var(--ui-color-foreground);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.groups {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+	}
+
+	.group {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-4);
+	}
+
+	.heading {
+		margin: 0;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-13);
+	}
+
+	.columns {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.none {
+		margin: 0;
+		color: var(--ui-color-foreground-soft);
+	}
+
+	.errors {
+		margin: 0;
+		padding-inline-start: var(--ui-space-20);
+	}
+
+	.more {
+		margin: var(--ui-space-4) 0 0;
+	}
+}

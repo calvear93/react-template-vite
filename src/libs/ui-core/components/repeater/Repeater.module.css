@@ -1,0 +1,68 @@
+@layer ui.components {
+	.root {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+		font-family: var(--ui-font-body);
+	}
+
+	.list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.row {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+		padding: var(--ui-space-12) var(--ui-space-16) var(--ui-space-16);
+		background-color: var(--ui-color-card);
+		border: 1px solid var(--ui-color-line);
+		border-radius: var(--ui-radius-surface);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+
+		/* it takes the focus by program (a row that took the place of one removed) */
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 2px;
+		}
+	}
+
+	.head {
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.title {
+		color: var(--ui-color-heading);
+		font-weight: 600;
+		font-size: var(--ui-font-size-14);
+	}
+
+	.body {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		gap: var(--ui-space-12) var(--ui-space-16);
+	}
+
+	.footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8) var(--ui-space-12);
+		align-items: center;
+	}
+
+	.hint {
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-13);
+	}
+}

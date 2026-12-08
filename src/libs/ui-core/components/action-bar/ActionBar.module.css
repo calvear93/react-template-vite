@@ -1,0 +1,95 @@
+/* A bar at the end of a form. Sticky, it holds two pixels beyond the bottom of what scrolls it,
+   so the hook can tell when content goes under it (`data-stuck`): only then it casts its shadow,
+   upwards. The root is the container its actions measure: narrower than 480 px they stack. */
+@layer ui.components {
+	.root {
+		--ui-action-bar-shadow:
+			0 -2px 6px
+				color-mix(in srgb, var(--ui-color-shadow) 8%, transparent),
+			0 -12px 28px -12px
+				color-mix(in srgb, var(--ui-color-shadow) 22%, transparent);
+
+		container-type: inline-size;
+		padding: var(--ui-space-12) var(--ui-space-16);
+		font-family: var(--ui-font-body);
+		background-color: var(--ui-color-card);
+		border: 1px solid var(--ui-color-line-soft);
+		border-radius: var(--ui-radius-surface);
+		transition: box-shadow var(--ui-duration-normal)
+			var(--ui-easing-default);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+
+		&[data-sticky] {
+			position: sticky;
+			inset-block-end: -2px;
+			z-index: var(--ui-z-sticky);
+		}
+
+		&[data-stuck] {
+			box-shadow: var(--ui-action-bar-shadow);
+		}
+	}
+
+	.inner {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8) var(--ui-space-12);
+		align-items: center;
+
+		@container (width < 480px) {
+			flex-direction: column;
+			align-items: stretch;
+		}
+	}
+
+	.secondary,
+	.primary {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8);
+		align-items: center;
+
+		@container (width < 480px) {
+			flex-direction: column;
+			align-items: stretch;
+		}
+	}
+
+	.secondary {
+		@container (width < 480px) {
+			order: 3;
+		}
+	}
+
+	.status {
+		flex: 1 1 12rem;
+		min-inline-size: 0;
+		margin: 0;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-14);
+		line-height: 1.4;
+
+		@container (width < 480px) {
+			flex-basis: auto;
+			order: 1;
+		}
+
+		&:empty {
+			@container (width < 480px) {
+				display: none;
+			}
+		}
+	}
+
+	.primary {
+		justify-content: flex-end;
+
+		@container (width < 480px) {
+			flex-direction: column-reverse;
+			order: 2;
+		}
+	}
+}

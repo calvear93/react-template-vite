@@ -115,6 +115,38 @@ export const CATALOG_SECTIONS: readonly CatalogSection[] = [
 			return { default: ShellSection };
 		}),
 	},
+	{
+		id: 'data',
+		icon: 'filter',
+		title: 'Data and charts',
+		Component: lazy(async () => {
+			const { DataSection } = await import('./sections/data.section.tsx');
+
+			return { default: DataSection };
+		}),
+	},
+	{
+		id: 'flows',
+		icon: 'send',
+		title: 'Forms and flows',
+		Component: lazy(async () => {
+			const { FlowsSection } =
+				await import('./sections/flows.section.tsx');
+
+			return { default: FlowsSection };
+		}),
+	},
+	{
+		id: 'clinical',
+		icon: 'health',
+		title: 'Clinical and session',
+		Component: lazy(async () => {
+			const { ClinicalSection } =
+				await import('./sections/clinical.section.tsx');
+
+			return { default: ClinicalSection };
+		}),
+	},
 ];
 
 export interface CatalogSection {

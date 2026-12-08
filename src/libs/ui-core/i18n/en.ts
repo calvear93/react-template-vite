@@ -90,6 +90,9 @@ export const UI_TEXTS_EN = {
 		/** Added to the name of a time that cannot be chosen. */
 		taken: 'taken',
 	},
+	actionBar: {
+		label: 'Actions',
+	},
 	alert: {
 		close: 'Close message',
 		errorTitle: 'The action could not be completed',
@@ -115,6 +118,21 @@ export const UI_TEXTS_EN = {
 		skip: 'Skip to content',
 		unfold: 'Expand the menu',
 	},
+	asyncSection: {
+		/** The title of the empty state when no `empty` is given. */
+		empty: 'No records',
+		/** The title of the error when the error thrown has none. */
+		error: 'The data could not be loaded',
+		loading: 'Loading',
+		retry: 'Retry',
+	},
+	barChart: {
+		/** The title of the column of categories in the table of its data. */
+		category: 'Category',
+		legend: 'Legend',
+		/** The title of the column of totals of a stacked chart. */
+		total: 'Total',
+	},
 	breadcrumb: {
 		label: 'Breadcrumb',
 	},
@@ -132,6 +150,22 @@ export const UI_TEXTS_EN = {
 	},
 	choiceDialog: {
 		cancel: 'Cancel',
+	},
+	columnFilter: {
+		apply: 'Apply',
+		clear: 'Clear',
+		/** The name of the empty value: the rows without one. */
+		empty: '(Empty)',
+		/** Before the name of the column, in the name of the button and of its panel. */
+		filter: 'Filter',
+		noMatches: 'No matches',
+		search: 'Search',
+		selectAll: 'Select all',
+		/** What the count on the button means. */
+		selected: [
+			'{count} value chosen',
+			'{count} values chosen',
+		] as CountedText,
 	},
 	combobox: {
 		empty: 'No results',
@@ -157,8 +191,18 @@ export const UI_TEXTS_EN = {
 		copy: 'Copy',
 		failed: 'Could not copy',
 	},
+	countdownButton: {
+		/** What is announced at the end when the button's text is not a plain text. */
+		ready: 'Available now',
+		/** The text of the button while it waits. */
+		waiting: (time: string) => `Available in ${time}`,
+	},
+	csvExportButton: {
+		label: 'Export CSV',
+	},
 	dataTable: {
 		attention: 'Needs attention',
+		filterBy: 'Filter by',
 		sortBy: 'Sort by',
 	},
 	dateMessages: {
@@ -238,6 +282,19 @@ export const UI_TEXTS_EN = {
 		close: 'Close',
 		submit: 'Save',
 	},
+	donutChart: {
+		/** The title of the column of categories in the table of its data. */
+		category: 'Category',
+		/** The centre when nothing adds up over zero. */
+		empty: 'No data',
+		legend: 'Legend',
+		/** The title of the column of shares in the table of its data. */
+		share: 'Share',
+		/** Under the figure of the centre, by default the total. */
+		total: 'Total',
+		/** The title of the column of values in the table of its data. */
+		value: 'Value',
+	},
 	drawer: {
 		close: 'Close the panel',
 	},
@@ -270,6 +327,45 @@ export const UI_TEXTS_EN = {
 	},
 	filterChips: {
 		all: 'All',
+	},
+	formDialog: {
+		discard: 'Discard changes',
+		discardMessage: 'What you typed in this form will not be saved.',
+		discardTitle: 'Discard the changes?',
+		keepEditing: 'Keep editing',
+	},
+	idleWarning: {
+		signOut: 'Sign out',
+		stay: 'Stay signed in',
+		title: 'Your session is about to expire',
+		/** What will happen, with the time left (`m:ss`). */
+		message: (time: string) =>
+			`For your security, the session will close for inactivity in ${time}.`,
+	},
+	importPreview: {
+		/** The title of the list of errors. */
+		errors: ['{count} error', '{count} errors'] as CountedText,
+		found: 'Columns found',
+		missing: 'Missing columns',
+		/** The line of the errors left out of the list. */
+		more: ['… and {count} more', '… and {count} more'] as CountedText,
+		noRows: 'The file has no rows',
+		optional: 'optional',
+		ready: 'The file is ready to import',
+		required: 'required',
+		/** The title of the column that says the line of each row in the file. */
+		row: 'Row',
+		/** The caption of a sample that is the whole file. */
+		sampleAll: ['The {count} row', 'The {count} rows'] as CountedText,
+		/** The size of the file: its rows, then its columns. */
+		summaryColumns: ['{count} column', '{count} columns'] as CountedText,
+		summaryRows: ['{count} row', '{count} rows'] as CountedText,
+		unexpected: 'Unexpected columns',
+		/** The caption of a sample of the first rows: `{shown}` of how many. */
+		samplePart: [
+			'First {shown} of {count} row',
+			'First {shown} of {count} rows',
+		] as CountedText,
 	},
 	kbd: {
 		/** The name of ⌘, read instead of the sign. */
@@ -355,6 +451,27 @@ export const UI_TEXTS_EN = {
 		page: (page: number) => `Page ${page}`,
 		position: (page: number, pages: number) => `Page ${page} of ${pages}`,
 	},
+	patientBanner: {
+		age: 'Age',
+		alerts: 'Alerts',
+		copyDocument: 'Copy ID',
+		document: 'ID',
+		episode: 'Episode',
+		insurance: 'Coverage',
+		/** The age of a baby, under a year. */
+		months: ['{count} month', '{count} months'] as CountedText,
+		region: 'Patient',
+		sex: 'Sex',
+		years: ['{count} year', '{count} years'] as CountedText,
+	},
+	periodTimeline: {
+		days: ['{count} day', '{count} days'] as CountedText,
+		today: 'Today',
+		/** A closed period: its first and its last day. */
+		range: (start: string, end: string) => `From ${start} to ${end}`,
+		/** An open period: its first day, and that it goes on. */
+		since: (start: string) => `Since ${start}, ongoing`,
+	},
 	pinInput: {
 		digit: (index: number, total: number) => `Digit ${index} of ${total}`,
 		character: (index: number, total: number) =>
@@ -374,6 +491,28 @@ export const UI_TEXTS_EN = {
 		empty: 'No rating',
 		value: (value: string, max: number) => `${value} of ${max}`,
 	},
+	repeater: {
+		add: 'Add',
+		cancel: 'Cancel',
+		/** The answer that removes, when a removal asks first. */
+		confirm: 'Remove',
+		/** The title of the empty state when no `empty` is given. */
+		empty: 'No items',
+		confirmTitle: (label: string) => `Remove ${label}?`,
+		/** The name of each row, from 1: «Contact 2». */
+		item: (position: number) => `Item ${position}`,
+		/** Why `add` does nothing, once there are `max` items. */
+		max: (max: number) => `Maximum ${max}`,
+		remove: (label: string) => `Remove ${label}`,
+	},
+	resourceSchedule: {
+		/** The name of the legend of the categories. */
+		legend: 'Categories',
+		/** The name of a column: its resource and its day. */
+		column: (resource: string, day: string) => `${resource}, ${day}`,
+		/** When a block happens. */
+		time: (start: string, end: string) => `${start} – ${end}`,
+	},
 	rutMessages: {
 		invalid: 'Not a valid RUT',
 		incomplete: 'Type the whole RUT, with its check digit',
@@ -385,6 +524,12 @@ export const UI_TEXTS_EN = {
 		list: 'Options',
 		placeholder: 'Select…',
 		search: 'Search',
+	},
+	sectionNav: {
+		complete: 'Complete',
+		disabled: 'Not available',
+		error: 'With errors',
+		label: 'Sections',
 	},
 	settings: {
 		accent: 'Accent color',
@@ -435,6 +580,21 @@ export const UI_TEXTS_EN = {
 			'High: darker text, stronger borders and a more visible keyboard focus.',
 		pureBlackHint:
 			'In the dark theme, a truly black background: for OLED screens.',
+	},
+	signaturePad: {
+		clear: 'Clear',
+		draw: 'Draw',
+		/** What the pad holds, said by its image. */
+		empty: 'No signature',
+		/** Where to sign, under the pad. */
+		hint: 'Sign with the mouse, the pen or the finger inside the box.',
+		mode: 'How to sign',
+		/** The name of the signature when there is no Field around it. */
+		signature: 'Signature',
+		signed: 'Signed',
+		type: 'Type',
+		typed: 'Type your name as the signature',
+		undo: 'Undo',
 	},
 	spinner: {
 		label: 'Loading',
@@ -519,6 +679,13 @@ export const UI_TEXTS_EN = {
 	},
 	userMenu: {
 		menuOf: (name: string) => `Menu of ${name}`,
+	},
+	wizard: {
+		back: 'Back',
+		/** The title of the error when the error thrown has none. */
+		error: 'Could not continue',
+		next: 'Next',
+		submit: 'Submit',
 	},
 	yearCalendar: {
 		next: 'Next decade',

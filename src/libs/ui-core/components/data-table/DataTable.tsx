@@ -10,11 +10,52 @@ import { Icon } from '../../icon/Icon.tsx';
 import { Anchor } from '../../internal/anchor/Anchor.tsx';
 import { cx } from '../../internal/cx.ts';
 import { ScrollArea } from '../../internal/scroll-area/ScrollArea.tsx';
+import {
+	ColumnFilter,
+	type ColumnFilterProps,
+} from '../column-filter/ColumnFilter.tsx';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
 import table from '../table/Table.module.css';
 import styles from './DataTable.module.css';
 
 const CONTROLS = 'a, button, input, select, textarea, label, summary';
+
+/** The title of a column with its filter at its end (a ColumnFilter), when it has one. */
+const Titled = <Row,>({
+	children,
+	column,
+}: {
+	children: ReactNode;
+	column: DataTableColumn<Row>;
+}) => {
+	const { id, filter, header } = column;
+
+	if (!filter) return children;
+
+	const { label = typeof header === 'string' ? header : id, ...props } =
+		filter;
+
+	return (
+		<span className={styles.titled}>
+			{children}
+			<ColumnFilter label={label} {...props} />
+		</span>
+	);
+};
+
+/** The title of a column that does not sort. */
+const PlainHeader = <Row,>({ column }: { column: DataTableColumn<Row> }) => (
+	<th
+		className={cx(
+			table.header,
+			column.filter && styles.filterable,
+			column.numeric && styles.numeric,
+		)}
+		scope='col'
+	>
+		<Titled column={column}>{column.header}</Titled>
+	</th>
+);
 
 const SortHeader = <Row,>({
 	column,
@@ -37,6 +78,24 @@ const SortHeader = <Row,>({
 			<Icon name={isActive ? 'arrow-up' : 'sort'} size='xs' />
 		</>
 	);
+	const sorter = sortHref ? (
+		<Anchor
+			className={styles.sort}
+			href={sortHref(column.id)}
+			title={title}
+		>
+			{content}
+		</Anchor>
+	) : (
+		<button
+			className={styles.sort}
+			onClick={() => onSortChange?.(column.id)}
+			title={title}
+			type='button'
+		>
+			{content}
+		</button>
+	);
 	let direction: 'ascending' | 'descending' | undefined;
 
 	if (isActive)
@@ -48,29 +107,54 @@ const SortHeader = <Row,>({
 			className={cx(
 				table.header,
 				styles.sortable,
+				column.filter && styles.filterable,
 				column.numeric && styles.numeric,
 			)}
 			scope='col'
 		>
-			{sortHref ? (
-				<Anchor
-					className={styles.sort}
-					href={sortHref(column.id)}
-					title={title}
-				>
-					{content}
-				</Anchor>
-			) : (
-				<button
-					className={styles.sort}
-					onClick={() => onSortChange?.(column.id)}
-					title={title}
-					type='button'
-				>
-					{content}
-				</button>
-			)}
+			<Titled column={column}>{sorter}</Titled>
 		</th>
+	);
+};
+
+/**
+ * The head of the table: the titles, those that sort and their filters. In the card view it is
+ * the bar that sorts and filters the cards, introduced by `sortByLabel` (`filterByLabel` when
+ * nothing sorts).
+ */
+const Head = <Row,>({
+	columns,
+	filterByLabel,
+	sortByLabel,
+	...sorting
+}: Pick<
+	DataTableProps<Row>,
+	'columns' | 'onSortChange' | 'sort' | 'sortHref' | 'sortLabel'
+> & { filterByLabel: string; sortByLabel: string }) => {
+	const isSortable = columns.some((column) => column.sortable);
+	const hasFilters = columns.some((column) => column.filter);
+
+	return (
+		<thead
+			className={cx(
+				styles.head,
+				(isSortable || hasFilters) && styles.sorts,
+			)}
+		>
+			<tr data-label={isSortable ? sortByLabel : filterByLabel}>
+				{columns.map((column) =>
+					column.sortable ? (
+						<SortHeader
+							column={column}
+							key={column.id}
+							{...sorting}
+						/>
+					) : (
+						<PlainHeader column={column} key={column.id} />
+					),
+				)}
+			</tr>
+		</thead>
 	);
 };
 
@@ -155,7 +239,9 @@ const DataTableRow = memo(BodyRow) as typeof BodyRow;
  * `isRowAttention` marks a row that needs work: a tint, an icon and its words.
  *
  * Filters go in their own Card above it (a FilterBar); the `toolbar` is for
- * actions on the rows.
+ * actions on the rows. A column may also take a filter by its title, as a
+ * spreadsheet has it (`filter`: a ColumnFilter); the head stays mounted while
+ * the rows reload, and above the empty state when a filter leaves none.
  *
  * @example
  * ```tsx
@@ -186,6 +272,7 @@ export const DataTable = <Row,>({
 	density = 'comfortable',
 	embedded = false,
 	empty,
+	filterByLabel,
 	footer,
 	isRowAttention,
 	onRowOpen,
@@ -201,13 +288,15 @@ export const DataTable = <Row,>({
 	const texts = useTexts().dataTable;
 	const attention = attentionLabel ?? texts.attention;
 	const sortBy = sortByLabel ?? texts.sortBy;
+	const filterBy = filterByLabel ?? texts.filterBy;
 	const sortName =
 		sortLabel ?? ((header: string) => `${sortBy} ${header.toLowerCase()}`);
 	const body = useRef<HTMLTableSectionElement>(null);
 	const opener = columns.findIndex((column) => column.kind !== 'actions');
-	const isSortable = columns.some((column) => column.sortable);
-	// the body is not there while the empty state takes its place
-	const hasBody = rows.length > 0 || !empty;
+	const hasFilters = columns.some((column) => column.filter);
+	const isEmpty = rows.length === 0 && Boolean(empty);
+	// the empty state takes the place of the table, unless its filters must stay to be undone
+	const hasBody = !isEmpty || hasFilters;
 
 	// a click anywhere on a row opens it, like its button; a control inside does its own thing.
 	// Wired again when the body appears: a table that started empty had none to listen on
@@ -237,9 +326,7 @@ export const DataTable = <Row,>({
 		>
 			{toolbar && <div className={styles.toolbar}>{toolbar}</div>}
 
-			{rows.length === 0 && empty ? (
-				<div className={styles.empty}>{empty}</div>
-			) : (
+			{hasBody && (
 				<ScrollArea
 					aria-label={caption}
 					className={cx(table.root, table[density], styles.scroller)}
@@ -248,39 +335,15 @@ export const DataTable = <Row,>({
 						<caption>
 							<VisuallyHidden>{caption}</VisuallyHidden>
 						</caption>
-						<thead
-							className={cx(
-								styles.head,
-								isSortable && styles.sorts,
-							)}
-						>
-							<tr data-label={sortBy}>
-								{columns.map((column) =>
-									column.sortable ? (
-										<SortHeader
-											column={column}
-											key={column.id}
-											onSortChange={onSortChange}
-											sort={sort}
-											sortHref={sortHref}
-											sortLabel={sortName}
-										/>
-									) : (
-										<th
-											className={cx(
-												table.header,
-												column.numeric &&
-													styles.numeric,
-											)}
-											key={column.id}
-											scope='col'
-										>
-											{column.header}
-										</th>
-									),
-								)}
-							</tr>
-						</thead>
+						<Head
+							columns={columns}
+							filterByLabel={filterBy}
+							onSortChange={onSortChange}
+							sort={sort}
+							sortByLabel={sortBy}
+							sortHref={sortHref}
+							sortLabel={sortName}
+						/>
 						<tbody ref={body}>
 							{rows.map((row) => (
 								<DataTableRow
@@ -298,6 +361,8 @@ export const DataTable = <Row,>({
 				</ScrollArea>
 			)}
 
+			{isEmpty && <div className={styles.empty}>{empty}</div>}
+
 			{footer && <div className={styles.footer}>{footer}</div>}
 		</div>
 	);
@@ -308,6 +373,11 @@ export interface DataTableColumn<Row> {
 	id: string;
 	/** The title of the column: also the label of its cells in the card view. */
 	header: ReactNode;
+	/**
+	 * A filter by the title, as a spreadsheet has it (ColumnFilter): the values to choose and
+	 * where the choice goes. Filtering the rows stays the parent's.
+	 */
+	filter?: DataTableColumnFilter;
 	/** `state`: a badge that may wrap; `actions`: row buttons, without a label in the card view. */
 	kind?: 'actions' | 'state';
 	/** Figures and dates: tabular numbers, no wrap, aligned to the end. */
@@ -316,6 +386,14 @@ export interface DataTableColumn<Row> {
 	sortable?: boolean;
 	/** The content of the cell of a row. */
 	cell: (row: Row) => ReactNode;
+}
+
+/** The filter of a column: named by its title when that is a text, else by `label`. */
+export interface DataTableColumnFilter extends Pick<
+	ColumnFilterProps,
+	'align' | 'labels' | 'onChange' | 'options' | 'value'
+> {
+	label?: string;
 }
 
 /** The order the rows came in. */
@@ -340,8 +418,13 @@ export interface DataTableProps<Row> extends Omit<
 	density?: 'comfortable' | 'compact';
 	/** No surface of its own: inside a Card, a tab or a Drawer. */
 	embedded?: boolean;
-	/** Shown instead of the table when there are no rows: why, and what to do. */
+	/**
+	 * Shown instead of the table when there are no rows: why, and what to do. With column
+	 * filters the head stays above it, so a filter that left no row can be undone.
+	 */
 	empty?: ReactNode;
+	/** What introduces the filters in the card view when no column sorts. */
+	filterByLabel?: string;
 	/** Below the table: usually a Pager. */
 	footer?: ReactNode;
 	/** The order the rows came in: the active column and its direction. */

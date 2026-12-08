@@ -63,6 +63,9 @@ export const UI_TEXTS_ES: UiTexts = {
 		empty: 'No hay horas disponibles',
 		taken: 'ocupada',
 	},
+	actionBar: {
+		label: 'Acciones',
+	},
 	alert: {
 		close: 'Cerrar mensaje',
 		errorTitle: 'No se pudo completar la acción',
@@ -88,6 +91,17 @@ export const UI_TEXTS_ES: UiTexts = {
 		skip: 'Saltar al contenido',
 		unfold: 'Desplegar el menú',
 	},
+	asyncSection: {
+		empty: 'No hay registros',
+		error: 'No se pudieron cargar los datos',
+		loading: 'Cargando',
+		retry: 'Reintentar',
+	},
+	barChart: {
+		category: 'Categoría',
+		legend: 'Leyenda',
+		total: 'Total',
+	},
 	breadcrumb: {
 		label: 'Ruta',
 	},
@@ -105,6 +119,16 @@ export const UI_TEXTS_ES: UiTexts = {
 	},
 	choiceDialog: {
 		cancel: 'Cancelar',
+	},
+	columnFilter: {
+		apply: 'Aplicar',
+		clear: 'Limpiar',
+		empty: '(Vacío)',
+		filter: 'Filtrar',
+		noMatches: 'Sin coincidencias',
+		search: 'Buscar',
+		selectAll: 'Seleccionar todo',
+		selected: ['{count} valor elegido', '{count} valores elegidos'],
 	},
 	combobox: {
 		empty: 'Sin resultados',
@@ -128,8 +152,16 @@ export const UI_TEXTS_ES: UiTexts = {
 		copy: 'Copiar',
 		failed: 'No se pudo copiar',
 	},
+	countdownButton: {
+		ready: 'Ya está disponible',
+		waiting: (time: string) => `Disponible en ${time}`,
+	},
+	csvExportButton: {
+		label: 'Exportar CSV',
+	},
 	dataTable: {
 		attention: 'Requiere gestión',
+		filterBy: 'Filtrar por',
 		sortBy: 'Ordenar por',
 	},
 	dateMessages: {
@@ -200,6 +232,14 @@ export const UI_TEXTS_ES: UiTexts = {
 		close: 'Cerrar',
 		submit: 'Guardar',
 	},
+	donutChart: {
+		category: 'Categoría',
+		empty: 'Sin datos',
+		legend: 'Leyenda',
+		share: 'Porcentaje',
+		total: 'Total',
+		value: 'Valor',
+	},
 	drawer: {
 		close: 'Cerrar panel',
 	},
@@ -230,6 +270,38 @@ export const UI_TEXTS_ES: UiTexts = {
 	},
 	filterChips: {
 		all: 'Todos',
+	},
+	formDialog: {
+		discard: 'Descartar cambios',
+		discardMessage: 'Lo que escribió en este formulario no se guardará.',
+		discardTitle: '¿Descartar los cambios?',
+		keepEditing: 'Seguir editando',
+	},
+	idleWarning: {
+		signOut: 'Cerrar sesión',
+		stay: 'Seguir conectado',
+		title: 'Su sesión está por expirar',
+		message: (time: string) =>
+			`Por su seguridad, la sesión se cerrará por inactividad en ${time}.`,
+	},
+	importPreview: {
+		errors: ['{count} error', '{count} errores'],
+		found: 'Columnas encontradas',
+		missing: 'Columnas faltantes',
+		more: ['… y {count} más', '… y {count} más'],
+		noRows: 'El archivo no tiene filas',
+		optional: 'opcional',
+		ready: 'El archivo está listo para importar',
+		required: 'obligatoria',
+		row: 'Fila',
+		sampleAll: ['La {count} fila', 'Las {count} filas'],
+		summaryColumns: ['{count} columna', '{count} columnas'],
+		summaryRows: ['{count} fila', '{count} filas'],
+		unexpected: 'Columnas no esperadas',
+		samplePart: [
+			'Primeras {shown} de {count} fila',
+			'Primeras {shown} de {count} filas',
+		],
 	},
 	kbd: {
 		command: 'Comando',
@@ -313,6 +385,24 @@ export const UI_TEXTS_ES: UiTexts = {
 		page: (page: number) => `Página ${page}`,
 		position: (page: number, pages: number) => `Página ${page} de ${pages}`,
 	},
+	patientBanner: {
+		age: 'Edad',
+		alerts: 'Alertas',
+		copyDocument: 'Copiar documento',
+		document: 'Documento',
+		episode: 'Episodio',
+		insurance: 'Previsión',
+		months: ['{count} mes', '{count} meses'],
+		region: 'Paciente',
+		sex: 'Sexo',
+		years: ['{count} año', '{count} años'],
+	},
+	periodTimeline: {
+		days: ['{count} día', '{count} días'],
+		today: 'Hoy',
+		range: (start: string, end: string) => `Del ${start} al ${end}`,
+		since: (start: string) => `Desde el ${start}, en curso`,
+	},
 	pinInput: {
 		digit: (index: number, total: number) => `Dígito ${index} de ${total}`,
 		character: (index: number, total: number) =>
@@ -332,6 +422,21 @@ export const UI_TEXTS_ES: UiTexts = {
 		empty: 'Sin calificación',
 		value: (value: string, max: number) => `${value} de ${max}`,
 	},
+	repeater: {
+		add: 'Agregar',
+		cancel: 'Cancelar',
+		confirm: 'Quitar',
+		empty: 'No hay elementos',
+		confirmTitle: (label: string) => `¿Quitar ${label}?`,
+		item: (position: number) => `Elemento ${position}`,
+		max: (max: number) => `Máximo ${max}`,
+		remove: (label: string) => `Quitar ${label}`,
+	},
+	resourceSchedule: {
+		legend: 'Categorías',
+		column: (resource: string, day: string) => `${resource}, ${day}`,
+		time: (start: string, end: string) => `${start} – ${end}`,
+	},
 	rutMessages: {
 		invalid: 'RUT no válido',
 		incomplete: 'Escriba el RUT completo, con su dígito verificador',
@@ -343,6 +448,12 @@ export const UI_TEXTS_ES: UiTexts = {
 		list: 'Opciones',
 		placeholder: 'Seleccione…',
 		search: 'Buscar',
+	},
+	sectionNav: {
+		complete: 'Completa',
+		disabled: 'No disponible',
+		error: 'Con errores',
+		label: 'Secciones',
 	},
 	settings: {
 		accent: 'Color de acento',
@@ -395,6 +506,18 @@ export const UI_TEXTS_ES: UiTexts = {
 			'En el tema oscuro, un fondo negro de verdad: para pantallas OLED.',
 		underlineLinksHint:
 			'Los enlaces se distinguen por algo más que su color.',
+	},
+	signaturePad: {
+		clear: 'Limpiar',
+		draw: 'Dibujar',
+		empty: 'Sin firma',
+		hint: 'Firme con el mouse, el lápiz o el dedo dentro del recuadro.',
+		mode: 'Cómo firmar',
+		signature: 'Firma',
+		signed: 'Firmada',
+		type: 'Escribir',
+		typed: 'Escriba su nombre como firma',
+		undo: 'Deshacer',
 	},
 	spinner: {
 		label: 'Cargando',
@@ -472,6 +595,12 @@ export const UI_TEXTS_ES: UiTexts = {
 	},
 	userMenu: {
 		menuOf: (name: string) => `Menú de ${name}`,
+	},
+	wizard: {
+		back: 'Atrás',
+		error: 'No se pudo continuar',
+		next: 'Siguiente',
+		submit: 'Enviar',
 	},
 	yearCalendar: {
 		next: 'Década siguiente',

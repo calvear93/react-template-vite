@@ -1,0 +1,45 @@
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ui-space-16);
+}
+
+/* a page in small: what scrolls, so the bar and the nav stick to it */
+.scroller {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ui-space-16);
+	max-block-size: 26rem;
+	padding: var(--ui-space-16);
+	overflow-y: auto;
+	background-color: var(--ui-color-page);
+	border: 1px solid var(--ui-color-line);
+	border-radius: var(--ui-radius-surface);
+}
+
+.longForm {
+	display: grid;
+	grid-template-columns: 12rem minmax(0, 1fr);
+	gap: var(--ui-space-24);
+
+	@media (width <= 900px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.sections {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ui-space-16);
+}
+
+.fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: var(--ui-space-16);
+}
+
+.muted {
+	margin: 0;
+	color: var(--ui-color-foreground-soft);
+}

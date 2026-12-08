@@ -62,12 +62,6 @@
 		}
 	}
 
-	.form {
-		display: flex;
-		flex-direction: column;
-		gap: var(--ui-space-16);
-	}
-
 	.footer {
 		display: flex;
 		flex-wrap: wrap;

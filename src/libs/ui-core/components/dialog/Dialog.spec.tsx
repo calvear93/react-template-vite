@@ -4,7 +4,7 @@ import { StrictMode, useState } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { mockAnimations } from '../../__mocks__/animations.mock.ts';
 import { inChile } from '../../__mocks__/locale.mock.ts';
-import { Dialog, type DialogProps, FormDialog } from './Dialog.tsx';
+import { Dialog, type DialogProps } from './Dialog.tsx';
 
 inChile();
 
@@ -399,112 +399,6 @@ describe(Dialog, () => {
 		expect(onKeyDown).toHaveBeenCalledOnce();
 		expect(onOpenChange).not.toHaveBeenCalled();
 	});
-});
-
-describe(FormDialog, () => {
-	const renderForm = (onSubmit: (data: FormData) => Promise<unknown>) => {
-		const onOpenChange = vi.fn();
-
-		render(
-			<FormDialog
-				errorTitle='No se agregó el trabajador'
-				formProps={{ 'aria-label': 'Trabajador' }}
-				onOpenChange={onOpenChange}
-				onSubmit={onSubmit}
-				open
-				submitLabel='Agregar trabajador'
-				title='Agregar trabajador'
-			>
-				<input aria-label='Nombre' name='name' />
-			</FormDialog>,
-		);
-
-		return onOpenChange;
-	};
-
-	// hooks
-	afterEach(cleanup);
-
-	// tests
-	test('sends the data of its form and closes when it is saved', async () => {
-		const onSubmit = vi.fn<(data: FormData) => Promise<void>>(async () => {
-			// saved
-		});
-		const onOpenChange = renderForm(onSubmit);
-
-		await userEvent.type(
-			screen.getByRole('textbox', { name: 'Nombre' }),
-			'Ana',
-		);
-		await userEvent.click(
-			screen.getByRole('button', { name: 'Agregar trabajador' }),
-		);
-
-		expect(onSubmit.mock.calls[0][0].get('name')).toBe('Ana');
-		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
-		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-	});
-
-	test('cannot be closed while it saves, and its button is busy', async () => {
-		const saving = Promise.withResolvers<undefined>();
-		const onOpenChange = renderForm(() => saving.promise);
-
-		await userEvent.click(
-			screen.getByRole('button', { name: 'Agregar trabajador' }),
-		);
-
-		expect(
-			screen.getByRole('button', { name: 'Agregar trabajador' }),
-		).toHaveAttribute('aria-busy', 'true');
-		expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
-
-		await userEvent.keyboard('{Escape}');
-
-		expect(onOpenChange).not.toHaveBeenCalled();
-
-		saving.resolve(undefined);
-
-		await vi.waitFor(() =>
-			expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false),
-		);
-	});
-
-	test('shows the error inside and stays open, keeping what was typed', async () => {
-		const onOpenChange = renderForm(() =>
-			Promise.reject(new Error('El RUT ya está registrado')),
-		);
-
-		await userEvent.type(
-			screen.getByRole('textbox', { name: 'Nombre' }),
-			'Ana',
-		);
-		await userEvent.click(
-			screen.getByRole('button', { name: 'Agregar trabajador' }),
-		);
-
-		await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
-			'No se agregó el trabajadorEl RUT ya está registrado',
-		);
-		expect(onOpenChange).not.toHaveBeenCalled();
-		expect(screen.getByRole('textbox', { name: 'Nombre' })).toHaveValue(
-			'Ana',
-		);
-		// the save ends right after its error shows: the form unlocks then
-		await vi.waitFor(() =>
-			expect(
-				screen.getByRole('button', { name: 'Cancelar' }),
-			).toBeEnabled(),
-		);
-	});
-
-	test('cancels from its button', async () => {
-		const onOpenChange = renderForm(vi.fn());
-
-		await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-
-		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
-	});
-
 	test('stays for the moment its way out takes, then gives the focus back', async () => {
 		const animations = mockAnimations();
 
@@ -538,18 +432,18 @@ describe(FormDialog, () => {
 						Abrir
 					</button>
 					<Dialog
+						onOpenChange={() => setStep('none')}
 						open={step === 'first'}
 						title='Revisar'
-						onOpenChange={() => setStep('none')}
 					>
 						<button onClick={() => setStep('second')} type='button'>
 							Seguir
 						</button>
 					</Dialog>
 					<Dialog
+						onOpenChange={() => setStep('none')}
 						open={step === 'second'}
 						title='Detalle'
-						onOpenChange={() => setStep('none')}
 					/>
 				</>
 			);

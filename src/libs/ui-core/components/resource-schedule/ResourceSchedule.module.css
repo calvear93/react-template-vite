@@ -1,0 +1,252 @@
+/* A grid: the axis of hours, then a column per resource (per day and resource in the week view,
+   --ui-schedule-columns). The body is --ui-schedule-height tall, with a line every
+   --ui-schedule-line; each block is placed by its custom properties (top, height, lane, lanes)
+   and takes the colour of its category (--ui-block-color). Wider than its place, it scrolls
+   sideways with the axis kept at its edge. */
+@layer ui.components {
+	/* a short block (half an hour at the default scale) keeps one line: time and title */
+	@container (block-size < 3.25rem) {
+		/* .item raises them over the rules of the block below */
+		.item .block {
+			flex-direction: row;
+			gap: var(--ui-space-8);
+			align-items: center;
+			padding-block: 0;
+		}
+
+		.item .time {
+			flex: none;
+		}
+
+		.item .detail {
+			display: none;
+		}
+	}
+
+	.root {
+		--ui-schedule-axis: 3.5rem;
+		--ui-schedule-min: 8.5rem;
+
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+		min-inline-size: 0;
+		font-family: var(--ui-font-body);
+
+		&[data-view='week'] {
+			--ui-schedule-min: 5.5rem;
+		}
+	}
+
+	.scroll {
+		overflow-x: auto;
+		background-color: var(--ui-color-card);
+		border: 1px solid var(--ui-color-line);
+		border-radius: var(--ui-radius-surface);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns:
+			var(--ui-schedule-axis)
+			repeat(
+				var(--ui-schedule-columns),
+				minmax(var(--ui-schedule-min), 1fr)
+			);
+		min-inline-size: min-content;
+	}
+
+	.corner,
+	.axis {
+		position: sticky;
+		z-index: var(--ui-z-raised);
+		background-color: var(--ui-color-card);
+		inset-inline-start: 0;
+	}
+
+	.dayHead,
+	.head {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-inline-size: 0;
+		padding: var(--ui-space-8);
+		background-color: var(--ui-color-surface-2);
+		border-block-end: 1px solid var(--ui-color-line);
+		border-inline-start: 1px solid var(--ui-color-line);
+	}
+
+	.dayHead {
+		align-items: center;
+		font-weight: 600;
+		font-size: var(--ui-font-size-14);
+		text-transform: capitalize;
+
+		&[data-today] {
+			color: var(--ui-color-primary-fill);
+		}
+	}
+
+	.headLabel {
+		overflow: hidden;
+		font-weight: 600;
+		font-size: var(--ui-font-size-14);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.headDetail {
+		overflow: hidden;
+		color: var(--ui-color-muted-foreground);
+		font-size: var(--ui-font-size-12);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.axis {
+		block-size: var(--ui-schedule-height);
+		margin-block: var(--ui-space-12);
+	}
+
+	.hour,
+	.nowTime {
+		position: absolute;
+		inset-inline: 0;
+		padding-inline-end: var(--ui-space-8);
+		color: var(--ui-color-muted-foreground);
+		font-size: var(--ui-font-size-12);
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		text-align: end;
+		translate: 0 -50%;
+	}
+
+	.nowTime {
+		z-index: var(--ui-z-raised);
+		color: var(--ui-color-danger-text);
+		font-weight: 600;
+		background-color: var(--ui-color-card);
+	}
+
+	.column {
+		position: relative;
+		margin: 0;
+		margin-block: var(--ui-space-12);
+		padding: 0;
+		list-style: none;
+		background-image: repeating-linear-gradient(
+			to bottom,
+			var(--ui-color-line-soft) 0 1px,
+			transparent 1px var(--ui-schedule-line)
+		);
+		border-inline-start: 1px solid var(--ui-color-line);
+		block-size: var(--ui-schedule-height);
+	}
+
+	.item {
+		position: absolute;
+		display: flex;
+		padding: 1px var(--ui-space-2);
+		inset-block-start: var(--ui-block-top);
+		block-size: var(--ui-block-height);
+		inset-inline-start: calc(
+			100% * var(--ui-block-lane) / var(--ui-block-lanes)
+		);
+		inline-size: calc(100% / var(--ui-block-lanes));
+		container-type: size;
+
+		/* the HoverCard's wrapper takes the whole box */
+		& > span {
+			display: flex;
+			flex: 1;
+			min-inline-size: 0;
+		}
+	}
+
+	.block {
+		--ui-block-tint: var(--ui-block-color, var(--ui-color-neutral-400));
+
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 1px;
+		align-items: flex-start;
+		min-inline-size: 0;
+		margin: 0;
+		padding: var(--ui-space-4) var(--ui-space-8);
+		overflow: hidden;
+		color: var(--ui-color-foreground);
+		font-family: inherit;
+		text-align: start;
+		background-color: color-mix(
+			in srgb,
+			var(--ui-block-tint) 16%,
+			var(--ui-color-card)
+		);
+		border: 1px solid
+			color-mix(in srgb, var(--ui-block-tint) 45%, var(--ui-color-card));
+		border-inline-start: 4px solid var(--ui-block-tint);
+		border-radius: var(--ui-radius-base);
+		cursor: pointer;
+		transition: box-shadow var(--ui-duration-fast) var(--ui-easing-default);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+
+		&:hover {
+			box-shadow: var(--ui-shadow-md);
+		}
+
+		&:focus-visible {
+			z-index: var(--ui-z-raised);
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 1px;
+		}
+	}
+
+	.time {
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-11);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.time,
+	.title,
+	.detail {
+		max-inline-size: 100%;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.title {
+		font-weight: 600;
+		font-size: var(--ui-font-size-13);
+	}
+
+	.detail {
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-12);
+	}
+
+	.now {
+		position: absolute;
+		z-index: var(--ui-z-raised);
+		border-block-start: 2px solid var(--ui-color-danger-strong);
+		pointer-events: none;
+		inset-inline: 0;
+	}
+
+	.card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-4);
+		max-inline-size: 20rem;
+		font-size: var(--ui-font-size-14);
+	}
+}

@@ -368,4 +368,102 @@ describe(DataTable, () => {
 			'data-attention',
 		);
 	});
+	test('puts the filter of a column by its title, sortable or not', async () => {
+		const onWorker = vi.fn();
+		const onFolio = vi.fn();
+		const columns: DataTableColumn<Report>[] = [
+			{
+				...COLUMNS[0],
+				filter: {
+					onChange: onFolio,
+					options: ['ACH-001', 'ACH-002'],
+					value: [],
+				},
+			},
+			{
+				...COLUMNS[1],
+				filter: {
+					label: 'Persona',
+					onChange: onWorker,
+					options: ['Ana Pérez', 'Juan Soto'],
+					value: ['Juan Soto'],
+				},
+			},
+		];
+
+		renderTable({ columns });
+
+		const worker = within(screen.getAllByRole('columnheader')[1]);
+
+		expect(
+			within(screen.getAllByRole('columnheader')[0]).getByRole('button', {
+				name: 'Filtrar Folio',
+			}),
+		).toBeInTheDocument();
+		expect(worker.getByText('1 valor elegido')).toBeInTheDocument();
+
+		await userEvent.click(
+			worker.getByRole('button', { name: 'Filtrar Persona' }),
+		);
+		await userEvent.click(
+			screen.getByRole('checkbox', { name: 'Ana Pérez' }),
+		);
+		await userEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
+
+		expect(onWorker).toHaveBeenCalledExactlyOnceWith([]);
+		expect(onFolio).not.toHaveBeenCalled();
+	});
+
+	test('keeps its head and its filters when a filter leaves no row', () => {
+		const columns: DataTableColumn<Report>[] = [
+			{
+				...COLUMNS[1],
+				filter: {
+					onChange: vi.fn(),
+					options: ['Ana Pérez', 'Juan Soto'],
+					value: ['Ana Pérez'],
+				},
+			},
+		];
+		const table = (rows: Report[]) => (
+			<DataTable
+				caption='Denuncias'
+				columns={columns}
+				empty={<p>Sin denuncias con ese filtro</p>}
+				getRowId={getId}
+				rows={rows}
+			/>
+		);
+		const { rerender } = render(table(REPORTS));
+		const filter = screen.getByRole('button', {
+			name: 'Filtrar Trabajador',
+		});
+
+		rerender(table([]));
+
+		expect(
+			screen.getByText('Sin denuncias con ese filtro'),
+		).toBeInTheDocument();
+		// the same button: the filters stay, only the content changes
+		expect(screen.getByRole('button', { name: 'Filtrar Trabajador' })).toBe(
+			filter,
+		);
+		expect(screen.getAllByRole('row')).toHaveLength(1);
+	});
+
+	test('names the bar of the card view by its filters when nothing sorts', () => {
+		renderTable({
+			columns: [
+				{
+					...COLUMNS[1],
+					filter: { onChange: vi.fn(), options: [], value: [] },
+				},
+			],
+		});
+
+		expect(screen.getAllByRole('row')[0]).toHaveAttribute(
+			'data-label',
+			'Filtrar por',
+		);
+	});
 });

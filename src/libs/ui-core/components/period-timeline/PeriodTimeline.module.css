@@ -1,0 +1,176 @@
+/* A row per lane of bars (--ui-period-lanes), the axis of months under them and the mark of
+   today across. Each bar is placed by its custom properties (--ui-period-left, -width, -lane);
+   its tone sets --ui-period-fill, --ui-period-line and --ui-period-ink. An open bar has no
+   end: its far edge is square and fades out. */
+@layer ui.components {
+	.root {
+		--ui-period-row: 28px;
+		--ui-period-gap: var(--ui-space-8);
+
+		font-family: var(--ui-font-body);
+	}
+
+	.chart {
+		position: relative;
+		padding-block: var(--ui-space-20) var(--ui-space-24);
+	}
+
+	.bars {
+		position: relative;
+		box-sizing: content-box;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		block-size: calc(
+			var(--ui-period-lanes) *
+				(var(--ui-period-row) + var(--ui-period-gap)) -
+				var(--ui-period-gap)
+		);
+		border-block-end: 1px solid var(--ui-color-line);
+		padding-block-end: var(--ui-space-8);
+	}
+
+	.item {
+		--ui-period-fill: var(--ui-color-muted);
+		--ui-period-line: var(--ui-color-border);
+		--ui-period-ink: var(--ui-color-foreground);
+
+		position: absolute;
+		display: flex;
+		min-inline-size: 6px;
+		inset-inline-start: var(--ui-period-left);
+		inline-size: var(--ui-period-width);
+		inset-block-start: calc(
+			var(--ui-period-lane) *
+				(var(--ui-period-row) + var(--ui-period-gap))
+		);
+		block-size: var(--ui-period-row);
+
+		&[data-tone='brand'] {
+			--ui-period-fill: var(--ui-color-primary-fill);
+			--ui-period-line: var(--ui-color-primary-fill);
+			--ui-period-ink: var(--ui-color-primary-foreground);
+		}
+
+		&[data-tone='info'] {
+			--ui-period-fill: var(--ui-color-info-subtle);
+			--ui-period-line: var(--ui-color-info-strong);
+			--ui-period-ink: var(--ui-color-info-text);
+		}
+
+		&[data-tone='success'] {
+			--ui-period-fill: var(--ui-color-success-subtle);
+			--ui-period-line: var(--ui-color-success-strong);
+			--ui-period-ink: var(--ui-color-success-text);
+		}
+
+		&[data-tone='warning'] {
+			--ui-period-fill: var(--ui-color-warning-subtle);
+			--ui-period-line: var(--ui-color-warning-strong);
+			--ui-period-ink: var(--ui-color-warning-text);
+		}
+
+		&[data-tone='danger'] {
+			--ui-period-fill: var(--ui-color-danger-subtle);
+			--ui-period-line: var(--ui-color-danger-strong);
+			--ui-period-ink: var(--ui-color-danger-text);
+		}
+
+		/* the Tooltip's wrapper takes the whole bar */
+		& > span {
+			display: flex;
+			flex: 1;
+			min-inline-size: 0;
+		}
+	}
+
+	.bar {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		margin: 0;
+		overflow: hidden;
+		color: var(--ui-period-ink);
+		font-weight: 600;
+		font-size: var(--ui-font-size-12);
+		font-family: inherit;
+		text-align: start;
+		background-color: var(--ui-period-fill);
+		border: 1px solid var(--ui-period-line);
+		border-radius: var(--ui-radius-base);
+		cursor: default;
+		min-inline-size: 0;
+		padding-inline: var(--ui-space-8);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 2px;
+		}
+
+		.item[data-open] & {
+			border-inline-end-style: dashed;
+			border-start-end-radius: 0;
+			border-end-end-radius: 0;
+			mask-image: linear-gradient(
+				to right,
+				#000000 calc(100% - 2rem),
+				transparent
+			);
+		}
+	}
+
+	.text {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.tip {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-2);
+	}
+
+	.axis {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+
+	.tick {
+		position: absolute;
+		display: flex;
+		align-items: flex-end;
+		color: var(--ui-color-muted-foreground);
+		font-size: var(--ui-font-size-11);
+		line-height: 1;
+		white-space: nowrap;
+		inset-block: var(--ui-space-20) 0;
+		padding-inline-start: var(--ui-space-4);
+		border-inline-start: 1px solid var(--ui-color-line-soft);
+	}
+
+	.today {
+		position: absolute;
+		inset-block: var(--ui-space-16) var(--ui-space-24);
+		border-inline-start: 2px dashed var(--ui-color-foreground-soft);
+		translate: -1px 0;
+		pointer-events: none;
+	}
+
+	.todayLabel {
+		position: absolute;
+		inset-block-start: calc(var(--ui-space-16) * -1);
+		padding-inline: var(--ui-space-4);
+		color: var(--ui-color-foreground);
+		font-weight: 600;
+		font-size: var(--ui-font-size-11);
+		white-space: nowrap;
+		background-color: var(--ui-color-card);
+		translate: -50% 0;
+	}
+}

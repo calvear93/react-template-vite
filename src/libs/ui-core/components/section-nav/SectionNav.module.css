@@ -1,0 +1,131 @@
+/* A column of links beside a long form, stuck to the top of what scrolls it. Up to 900 px of
+   screen (where AppShell folds its side bar) it is a row of chips that scrolls sideways. */
+@layer ui.components {
+	.root {
+		position: sticky;
+		inset-block-start: var(--ui-section-nav-top, 0);
+		z-index: var(--ui-z-sticky);
+		align-self: start;
+		font-family: var(--ui-font-body);
+
+		@media (width <= 900px) {
+			padding-block: var(--ui-space-8);
+			background-color: var(--ui-color-page);
+		}
+	}
+
+	.list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-inline-start: 1px solid var(--ui-color-line);
+
+		@media (width <= 900px) {
+			flex-direction: row;
+			gap: var(--ui-space-8);
+			padding-block: var(--ui-space-2);
+			overflow-x: auto;
+			border-inline-start: 0;
+			scrollbar-width: thin;
+		}
+	}
+
+	.link {
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: center;
+		min-block-size: var(--ui-size-control-sm);
+		margin-inline-start: -1px;
+		padding: var(--ui-space-4) var(--ui-space-12);
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-14);
+		line-height: 1.3;
+		text-decoration: none;
+		border-inline-start: 2px solid transparent;
+		border-radius: 0 var(--ui-radius-base) var(--ui-radius-base) 0;
+		transition:
+			background-color var(--ui-duration-fast) var(--ui-easing-default),
+			border-color var(--ui-duration-fast) var(--ui-easing-default),
+			color var(--ui-duration-fast) var(--ui-easing-default);
+
+		@media (width <= 900px) {
+			margin-inline-start: 0;
+			white-space: nowrap;
+			background-color: var(--ui-color-card);
+			border: 1px solid var(--ui-color-line);
+			border-radius: var(--ui-radius-full);
+
+			&[aria-current] {
+				border-color: var(--ui-color-control-checked);
+				box-shadow: inset 0 0 0 1px var(--ui-color-control-checked);
+			}
+		}
+
+		@media (forced-colors: active) {
+			&[aria-current] {
+				border-color: Highlight;
+			}
+		}
+
+		&[href]:hover {
+			color: var(--ui-color-foreground);
+			background-color: var(--ui-color-hover);
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: -2px;
+		}
+
+		&[aria-current] {
+			color: var(--ui-color-foreground);
+			font-weight: 600;
+			border-inline-start-color: var(--ui-color-control-checked);
+		}
+
+		&[aria-disabled='true'] {
+			cursor: not-allowed;
+			opacity: var(--ui-opacity-disabled);
+		}
+	}
+
+	.marker {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: var(--ui-space-20);
+		block-size: var(--ui-space-20);
+		color: var(--ui-color-foreground-soft);
+		font-weight: 600;
+		font-size: var(--ui-font-size-11);
+		font-variant-numeric: tabular-nums;
+		border: 1px solid var(--ui-color-line);
+		border-radius: var(--ui-radius-full);
+
+		.link[aria-current] & {
+			color: var(--ui-color-control-checked-foreground);
+			background-color: var(--ui-color-control-checked);
+			border-color: var(--ui-color-control-checked);
+		}
+
+		.link[data-state='complete'] & {
+			color: var(--ui-color-success-text);
+			background-color: var(--ui-color-success-subtle);
+			border-color: var(--ui-color-success-base);
+		}
+
+		.link[data-state='error'] & {
+			color: var(--ui-color-danger-text);
+			background-color: var(--ui-color-danger-subtle);
+			border-color: var(--ui-color-danger-line);
+		}
+	}
+
+	.label {
+		min-inline-size: 0;
+	}
+}

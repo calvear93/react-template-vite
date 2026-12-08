@@ -1,0 +1,59 @@
+/* A small button by the title of a column, its panel a Popover: the search, «Seleccionar todo»
+   over a list that scrolls, and the actions at its foot. On, the button takes the colour of what
+   is chosen (and its count says so in words). */
+@layer ui.components {
+	.root {
+		display: inline-flex;
+		flex: none;
+		vertical-align: middle;
+	}
+
+	.trigger {
+		color: var(--ui-color-foreground-faint);
+
+		.root[data-active] & {
+			color: var(--ui-color-control-checked);
+		}
+	}
+
+	/* in the head of a table the panel is still its descendant: it takes none of its type */
+	.panel {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-8);
+		font-weight: normal;
+		letter-spacing: normal;
+		white-space: normal;
+		text-align: start;
+		text-transform: none;
+		min-inline-size: 0;
+	}
+
+	.all {
+		padding-block-end: var(--ui-space-8);
+		border-block-end: 1px solid var(--ui-color-line-soft);
+	}
+
+	.list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-4);
+		max-block-size: 15rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.none {
+		margin: 0;
+		padding-block: var(--ui-space-8);
+		color: var(--ui-color-foreground-soft);
+	}
+
+	.actions {
+		display: flex;
+		gap: var(--ui-space-8);
+		justify-content: flex-end;
+		padding-block-start: var(--ui-space-8);
+		border-block-start: 1px solid var(--ui-color-line-soft);
+	}
+}

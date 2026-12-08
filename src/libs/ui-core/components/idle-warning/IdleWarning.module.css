@@ -1,0 +1,6 @@
+@layer ui.components {
+	.message {
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+}
