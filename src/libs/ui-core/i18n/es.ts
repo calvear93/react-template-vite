@@ -430,7 +430,11 @@ export const UI_TEXTS_ES: UiTexts = {
 		confirmTitle: (label: string) => `¿Quitar ${label}?`,
 		item: (position: number) => `Elemento ${position}`,
 		max: (max: number) => `Máximo ${max}`,
+		moveDown: (label: string) => `Bajar ${label}`,
+		moveUp: (label: string) => `Subir ${label}`,
 		remove: (label: string) => `Quitar ${label}`,
+		moved: (label: string, position: number, total: number) =>
+			`${label} pasó al lugar ${position} de ${total}`,
 	},
 	resourceSchedule: {
 		legend: 'Categorías',

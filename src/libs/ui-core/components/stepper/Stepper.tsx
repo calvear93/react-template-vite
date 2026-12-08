@@ -12,6 +12,8 @@ import styles from './Stepper.module.css';
  * only with color or position; the step in progress is `aria-current`, and the
  * state of each step (`done`, `error`, `disabled`) is drawn and said.
  *
+ * A step with `onSelect` is a button that goes to it (a Wizard that lets the
+ * person jump between steps); the step in progress and a `disabled` one never are.
  * `compact` shows only the summary, for a narrow area.
  *
  * @example
@@ -54,45 +56,67 @@ export const Stepper = ({
 
 			{!compact && (
 				<ol className={cx(styles.list, styles[orientation])}>
-					{steps.map((step, index) => (
-						<li
-							aria-current={
-								index === current ? 'step' : undefined
-							}
-							className={styles.step}
-							data-state={step.state}
-							// the steps of a process do not reorder: the index is a stable key
-							key={index}
-						>
-							<span aria-hidden className={styles.marker}>
-								{step.state === 'done' && (
-									<Icon name='check' size='sm' />
-								)}
-								{step.state === 'error' && (
-									<Icon name='alert-triangle' size='sm' />
-								)}
-								{step.state !== 'done' &&
-									step.state !== 'error' &&
-									index + 1}
-							</span>
-							<span className={styles.text}>
-								<span className={styles.title}>
-									{step.title}
-									{step.state && (
-										<VisuallyHidden>
-											{' '}
-											({stateLabels[step.state]})
-										</VisuallyHidden>
+					{steps.map((step, index) => {
+						const content = (
+							<>
+								<span aria-hidden className={styles.marker}>
+									{step.state === 'done' && (
+										<Icon name='check' size='sm' />
+									)}
+									{step.state === 'error' && (
+										<Icon name='alert-triangle' size='sm' />
+									)}
+									{step.state !== 'done' &&
+										step.state !== 'error' &&
+										index + 1}
+								</span>
+								<span className={styles.text}>
+									<span className={styles.title}>
+										{step.title}
+										{step.state && (
+											<VisuallyHidden>
+												{' '}
+												({stateLabels[step.state]})
+											</VisuallyHidden>
+										)}
+									</span>
+									{step.description && (
+										<span className={styles.description}>
+											{step.description}
+										</span>
 									)}
 								</span>
-								{step.description && (
-									<span className={styles.description}>
-										{step.description}
-									</span>
+							</>
+						);
+						const isSelectable =
+							step.onSelect &&
+							index !== current &&
+							step.state !== 'disabled';
+
+						return (
+							<li
+								aria-current={
+									index === current ? 'step' : undefined
+								}
+								className={styles.step}
+								data-state={step.state}
+								// the steps of a process do not reorder: the index is a stable key
+								key={index}
+							>
+								{isSelectable ? (
+									<button
+										className={styles.target}
+										onClick={step.onSelect}
+										type='button'
+									>
+										{content}
+									</button>
+								) : (
+									content
 								)}
-							</span>
-						</li>
-					))}
+							</li>
+						);
+					})}
 				</ol>
 			)}
 		</div>
@@ -104,6 +128,8 @@ export interface Step {
 	description?: ReactNode;
 	/** Pending when it has none. */
 	state?: keyof UiTexts['stepper'];
+	/** Makes the step a button that goes to it (never the current or a `disabled` one). */
+	onSelect?: () => void;
 }
 
 export interface StepperProps extends Omit<

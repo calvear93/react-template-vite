@@ -257,6 +257,105 @@ describe(Repeater, () => {
 		expect(onChange).toHaveBeenCalledExactlyOnceWith([ANA]);
 	});
 
+	test('has no buttons to move its rows unless it is reorderable', () => {
+		render(<Contacts />);
+
+		expect(
+			screen.queryByRole('button', { name: 'Subir Contacto 2' }),
+		).not.toBeInTheDocument();
+		expect(screen.queryByRole('status')).not.toBeInTheDocument();
+	});
+
+	test('gives each row its «Subir» and «Bajar», disabled at the ends', () => {
+		render(<Contacts initial={[ANA, LUIS, SOFIA]} reorderable />);
+
+		expect(
+			within(row('Contacto 1')).getByRole('button', {
+				name: 'Subir Contacto 1',
+			}),
+		).toBeDisabled();
+		expect(
+			screen.getByRole('button', { name: 'Bajar Contacto 1' }),
+		).toBeEnabled();
+		expect(
+			screen.getByRole('button', { name: 'Subir Contacto 2' }),
+		).toBeEnabled();
+		expect(
+			screen.getByRole('button', { name: 'Bajar Contacto 3' }),
+		).toBeDisabled();
+	});
+
+	test('moves a row up: the items in their new order, the focus on the same button, its place said', async () => {
+		const onChange = vi.fn();
+
+		render(
+			<Contacts
+				initial={[ANA, LUIS, SOFIA]}
+				onChange={onChange}
+				reorderable
+			/>,
+		);
+
+		await userEvent.click(
+			screen.getByRole('button', { name: 'Subir Contacto 3' }),
+		);
+
+		expect(onChange).toHaveBeenCalledExactlyOnceWith([ANA, SOFIA, LUIS]);
+		expect(
+			screen.getByRole('textbox', { name: 'Nombre de Contacto 2' }),
+		).toHaveValue('Sofía Díaz');
+		expect(
+			screen.getByRole('button', { name: 'Subir Contacto 2' }),
+		).toHaveFocus();
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'Contacto 3 pasó al lugar 2 de 3',
+		);
+	});
+
+	test('moves a row down with the keyboard, and to the other button once it reaches the end', async () => {
+		const onChange = vi.fn();
+
+		render(<Contacts onChange={onChange} reorderable />);
+
+		screen.getByRole('button', { name: 'Bajar Contacto 1' }).focus();
+		await userEvent.keyboard('{Enter}');
+
+		expect(onChange).toHaveBeenCalledExactlyOnceWith([LUIS, ANA]);
+		expect(
+			screen.getByRole('textbox', { name: 'Nombre de Contacto 2' }),
+		).toHaveValue('Ana Rojas');
+		expect(
+			screen.getByRole('button', { name: 'Subir Contacto 2' }),
+		).toHaveFocus();
+		expect(screen.getByRole('status')).toHaveTextContent(
+			'Contacto 1 pasó al lugar 2 de 2',
+		);
+	});
+
+	test('says a move with the words given', async () => {
+		render(
+			<Contacts
+				labels={{
+					item: (position) => `Testigo ${position}`,
+					moved: (label, position) => `${label} → ${position}`,
+					moveDown: (label) => `Mover ${label} abajo`,
+					moveUp: (label) => `Mover ${label} arriba`,
+				}}
+				reorderable
+			/>,
+		);
+
+		expect(
+			screen.getByRole('button', { name: 'Mover Testigo 1 abajo' }),
+		).toBeEnabled();
+
+		await userEvent.click(
+			screen.getByRole('button', { name: 'Mover Testigo 2 arriba' }),
+		);
+
+		expect(screen.getByRole('status')).toHaveTextContent('Testigo 2 → 1');
+	});
+
 	test('passes its class and the native props to its root', () => {
 		render(<Contacts className='extra' data-testid='contacts' />);
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -9,6 +10,10 @@ import { ActionBar } from './ActionBar.tsx';
 inChile();
 
 const STUCK_ATTR = 'data-stuck';
+
+/** A stylesheet as text (a spec gets a CSS Module as its classes, even with `?raw`). */
+const stylesheet = (path: string) =>
+	readFileSync(new URL(path, import.meta.url), 'utf8');
 
 const bar = () => screen.getByRole('group', { name: 'Acciones' });
 
@@ -138,6 +143,21 @@ describe(ActionBar, () => {
 		);
 
 		expect(bar()).not.toHaveAttribute(STUCK_ATTR);
+	});
+
+	test('casts the upward shadow of the token scale, declared in the light and the dark theme', () => {
+		const token = '--ui-shadow-side-bottom';
+		const css = stylesheet('ActionBar.module.css');
+
+		expect(css).toContain(`box-shadow: var(${token})`);
+		// no shadow of its own, built by hand from the shadow colour
+		expect(css).not.toContain('--ui-color-shadow');
+		expect(stylesheet('../../styles/tokens/primary.css')).toContain(
+			`${token}:`,
+		);
+		expect(stylesheet('../../styles/themes/dark.css')).toContain(
+			`${token}:`,
+		);
 	});
 
 	test('passes its class, its ref, its label and the native props', () => {

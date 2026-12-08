@@ -93,6 +93,49 @@ describe(FlowsSection, () => {
 		).toHaveFocus();
 	});
 
+	test('moves a contact up and says its new place', async () => {
+		const list = within(screen.getByRole('region', { name: 'Repeater' }));
+
+		await userEvent.click(
+			list.getByRole('button', { name: 'Add contact' }),
+		);
+		await userEvent.type(
+			list.getByRole('textbox', { name: 'Name of Contact 2' }),
+			'Liam Smith',
+		);
+		await userEvent.click(
+			list.getByRole('button', { name: 'Move up Contact 2' }),
+		);
+
+		expect(
+			list.getByRole('textbox', { name: 'Name of Contact 1' }),
+		).toHaveValue('Liam Smith');
+		expect(
+			list.getByRole('button', { name: 'Move down Contact 1' }),
+		).toHaveFocus();
+		expect(list.getByRole('status')).toHaveTextContent(
+			'Contact 2 moved to place 1 of 2',
+		);
+	});
+
+	test('goes back to a step from the Stepper of the request', async () => {
+		const flow = within(screen.getByRole('region', { name: 'Wizard' }));
+
+		await userEvent.type(
+			flow.getByRole('textbox', { name: /Email of the worker/u }),
+			'emma.johnson@company.com',
+		);
+		await userEvent.click(flow.getByRole('button', { name: 'Next' }));
+		await userEvent.click(flow.getByRole('button', { name: /^Worker/u }));
+
+		expect(
+			flow.getByRole('heading', { level: 3, name: 'Worker' }),
+		).toHaveFocus();
+		expect(
+			flow.getByRole('button', { name: /^Expenses/u }),
+		).toBeInTheDocument();
+	});
+
 	test('goes through the steps of a refund request', async () => {
 		const flow = within(screen.getByRole('region', { name: 'Wizard' }));
 

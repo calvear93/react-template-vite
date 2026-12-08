@@ -3,12 +3,6 @@
    upwards. The root is the container its actions measure: narrower than 480 px they stack. */
 @layer ui.components {
 	.root {
-		--ui-action-bar-shadow:
-			0 -2px 6px
-				color-mix(in srgb, var(--ui-color-shadow) 8%, transparent),
-			0 -12px 28px -12px
-				color-mix(in srgb, var(--ui-color-shadow) 22%, transparent);
-
 		container-type: inline-size;
 		padding: var(--ui-space-12) var(--ui-space-16);
 		font-family: var(--ui-font-body);
@@ -29,7 +23,7 @@
 		}
 
 		&[data-stuck] {
-			box-shadow: var(--ui-action-bar-shadow);
+			box-shadow: var(--ui-shadow-side-bottom);
 		}
 	}
 

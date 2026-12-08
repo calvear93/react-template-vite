@@ -3,11 +3,13 @@ import {
 	type ReactNode,
 	type SubmitEvent,
 	useId,
+	useRef,
 } from 'react';
 import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
+import { mergeRefs } from '../../internal/merge-refs.ts';
 import { ActionBar } from '../action-bar/ActionBar.tsx';
 import { ErrorAlert } from '../alert/Alert.tsx';
 import { Button } from '../button/Button.tsx';
@@ -38,10 +40,14 @@ export interface WizardStep {
  * The steps are one form: every step stays mounted (the others `hidden`), so what
  * was typed survives going back, and `onSubmit` gets the data of all of them.
  *
- * «Siguiente» (or Enter in a field) asks the step's `onNext` first; while it or
+ * «Next» (or Enter in a field) asks the step's `onNext` first; while it or
  * `onSubmit` runs, the actions are busy, and what they throw is shown above them.
  * At each change of step the focus goes to its heading. The step is controlled
  * with `step` + `onStepChange`, or kept by the Wizard from `defaultStep`.
+ *
+ * `allowStepJump` makes the steps of the Stepper buttons: every step before the
+ * one in progress, and after it those already reached. A jump forward asks the
+ * `onNext` of each step on the way, in order, and stops at one that says no.
  *
  * The form does not stop on the browser's own checks (`noValidate`): a hidden
  * step could not show them. Check each step in its `onNext` and show the errors in
@@ -59,12 +65,14 @@ export interface WizardStep {
  * @returns wizard
  */
 export const Wizard = ({
+	allowStepJump = false,
 	className,
 	defaultStep = 0,
 	headingLevel = 2,
 	labels,
 	onStepChange,
 	onSubmit,
+	ref,
 	secondary,
 	status,
 	step,
@@ -74,8 +82,18 @@ export const Wizard = ({
 }: WizardProps) => {
 	const texts = { ...useTexts().wizard, ...defined(labels) };
 	const headingId = useId();
-	const { back, current, error, heading, isLast, isPending, next } =
-		useWizard({ defaultStep, onStepChange, onSubmit, step, steps });
+	const form = useRef<HTMLFormElement>(null);
+	const {
+		back,
+		current,
+		error,
+		goTo,
+		heading,
+		isLast,
+		isPending,
+		next,
+		reached,
+	} = useWizard({ defaultStep, onStepChange, onSubmit, step, steps });
 	const Heading = `h${headingLevel}` as const;
 	const shown = steps[current];
 
@@ -89,6 +107,7 @@ export const Wizard = ({
 			className={cx(styles.root, className)}
 			noValidate
 			onSubmit={handleSubmit}
+			ref={mergeRefs(form, ref)}
 			{...props}
 		>
 			<Stepper
@@ -96,6 +115,13 @@ export const Wizard = ({
 				steps={steps.map((item, index) => ({
 					state: item.state ?? (index < current ? 'done' : undefined),
 					title: item.title,
+					onSelect:
+						allowStepJump && index <= reached
+							? () => {
+									if (form.current)
+										void goTo(index, form.current);
+								}
+							: undefined,
 				}))}
 			/>
 
@@ -173,6 +199,11 @@ export interface WizardProps extends Omit<
 > {
 	/** The steps, in order. */
 	steps: readonly WizardStep[];
+	/**
+	 * Makes the steps of the Stepper buttons: back to any step, forward to one
+	 * already reached (through the checks of the steps on the way).
+	 */
+	allowStepJump?: boolean;
 	/** The step it starts at, uncontrolled (from 0). */
 	defaultStep?: number;
 	/** The level of the heading of each step. */

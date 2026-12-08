@@ -298,7 +298,7 @@ const RepeaterExample = () => {
 	return (
 		<Example
 			layout='stack'
-			note='A list of items of one shape: each row with its name («Contact 2») and its button to remove it. Adding one moves the focus to the first field of the new row; removing one, to the row that took its place. It asks before removing a row with data.'
+			note='A list of items of one shape: each row with its name («Contact 2»), its buttons to move it up or down and the one to remove it. Adding one moves the focus to the first field of the new row; removing one, to the row that took its place; moving one keeps it on the button and says the new place. It asks before removing a row with data.'
 			title='Repeater'
 		>
 			<Repeater
@@ -345,6 +345,7 @@ const RepeaterExample = () => {
 						</Field>
 					</>
 				)}
+				reorderable
 			/>
 		</Example>
 	);
@@ -414,10 +415,11 @@ const WizardExample = () => {
 	return (
 		<Example
 			layout='stack'
-			note='A process in steps: the Stepper on top, the step in progress and the bar of actions. «Next» checks the step before going on; what was typed stays when going back, and the last step sends the whole form. The focus goes to the title of each step.'
+			note='A process in steps: the Stepper on top, the step in progress and the bar of actions. «Next» checks the step before going on; what was typed stays when going back, and the last step sends the whole form. The steps already gone through in the Stepper are buttons: back to any of them, and forward up to the furthest reached, checking the steps on the way. The focus goes to the title of each step.'
 			title='Wizard'
 		>
 			<Wizard
+				allowStepJump
 				aria-label='Refund request'
 				headingLevel={3}
 				labels={{ submit: 'Send the request' }}

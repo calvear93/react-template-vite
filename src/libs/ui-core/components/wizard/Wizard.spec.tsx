@@ -230,6 +230,111 @@ describe(Wizard, () => {
 		).toHaveAttribute('type', 'submit');
 	});
 
+	test('has no steps to jump to unless it allows it', async () => {
+		renderWizard();
+
+		await userEvent.click(next());
+
+		expect(
+			screen.queryByRole('button', { name: /^Datos del trabajador/u }),
+		).not.toBeInTheDocument();
+	});
+
+	test('jumps back to a step passed and forward to one reached, the focus on its heading', async () => {
+		renderWizard({ allowStepJump: true });
+
+		// nothing reached ahead yet, and the step in progress is not a button
+		expect(
+			screen.queryByRole('button', { name: /^Gastos/u }),
+		).not.toBeInTheDocument();
+
+		await userEvent.click(next());
+		await userEvent.click(next());
+		await userEvent.click(
+			screen.getByRole('button', { name: /^Datos del trabajador/u }),
+		);
+
+		expect(heading()).toHaveTextContent(WORKER);
+		expect(heading()).toHaveFocus();
+
+		await userEvent.click(screen.getByRole('button', { name: /^Gastos/u }));
+
+		expect(heading()).toHaveTextContent('Gastos');
+		expect(heading()).toHaveFocus();
+	});
+
+	test('runs the check of every step on the way forward, and stops at one that says no', async () => {
+		const checkWorker = vi.fn();
+		const checkAmount = vi.fn<(data: FormData) => unknown>();
+
+		renderWizard({
+			allowStepJump: true,
+			steps: [
+				{ ...STEPS[0], onNext: checkWorker },
+				{ ...STEPS[1], onNext: checkAmount },
+				STEPS[2],
+			],
+		});
+
+		await userEvent.click(next());
+		await userEvent.click(next());
+		await userEvent.click(
+			screen.getByRole('button', { name: /^Datos del trabajador/u }),
+		);
+		checkAmount.mockReturnValue(false);
+		await userEvent.click(
+			screen.getByRole('button', { name: /^Revisión/u }),
+		);
+
+		expect(checkWorker).toHaveBeenCalledTimes(2);
+		expect(checkAmount).toHaveBeenCalledTimes(2);
+		expect(heading()).toHaveTextContent('Gastos');
+		expect(heading()).toHaveFocus();
+
+		checkAmount.mockReturnValue(undefined);
+		await userEvent.click(
+			screen.getByRole('button', { name: /^Revisión/u }),
+		);
+
+		expect(heading()).toHaveTextContent('Revisión');
+	});
+
+	test('shows what a check on the way threw, at its step', async () => {
+		const checkAmount = vi.fn<(data: FormData) => unknown>();
+
+		renderWizard({
+			allowStepJump: true,
+			steps: [STEPS[0], { ...STEPS[1], onNext: checkAmount }, STEPS[2]],
+		});
+
+		await userEvent.click(next());
+		await userEvent.click(next());
+		await userEvent.click(
+			screen.getByRole('button', { name: /^Datos del trabajador/u }),
+		);
+		checkAmount.mockRejectedValue(new Error('Monto sobre el tope'));
+		await userEvent.click(
+			screen.getByRole('button', { name: /^Revisión/u }),
+		);
+
+		await expect(screen.findByRole('alert')).resolves.toHaveTextContent(
+			'Monto sobre el tope',
+		);
+		expect(heading()).toHaveTextContent('Gastos');
+	});
+
+	test('goes back to any step before the one it starts at', async () => {
+		renderWizard({ allowStepJump: true, defaultStep: 2 });
+
+		await userEvent.click(screen.getByRole('button', { name: /^Gastos/u }));
+
+		expect(heading()).toHaveTextContent('Gastos');
+		// the step it started at stays reached
+		expect(
+			screen.getByRole('button', { name: /^Revisión/u }),
+		).toBeInTheDocument();
+	});
+
 	test('passes its class and the native props to its form', () => {
 		renderWizard({
 			'aria-label': 'Solicitud de reembolso',

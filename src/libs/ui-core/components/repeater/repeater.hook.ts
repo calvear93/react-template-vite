@@ -1,4 +1,4 @@
-import { use, useEffect, useRef } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { UiContextException } from '../../exceptions/ui-context.exception.ts';
 import { DialogsContext } from '../alert-dialog/dialogs.context.ts';
 
@@ -6,21 +6,28 @@ import { DialogsContext } from '../alert-dialog/dialogs.context.ts';
 const FOCUSABLE =
 	'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-/** Where the focus goes once the rows are drawn again. */
-type FocusTarget = 'add' | { key: string; part: 'field' | 'row' };
+/** Which way a row moves; also the `data-move` of the button that moves it so. */
+export type RepeaterDirection = 'down' | 'up';
 
-/** The texts the removal asks with. */
-export interface RemovalTexts {
+/** Where the focus goes once the rows are drawn again. */
+type FocusTarget =
+	'add' | { key: string; part: RepeaterDirection | 'field' | 'row' };
+
+/** The texts the removal asks with and a move is said with. */
+export interface RepeaterTexts {
 	cancel: string;
 	confirm: string;
 	confirmTitle: (label: string) => string;
+	moved: (label: string, position: number, total: number) => string;
 }
 
 /**
- * Adds and removes the items of a Repeater, and puts the focus where the person
- * can go on: in the first field of a row added; on the row that took the place of
- * one removed (the one before, when it was the last), or on «Agregar» when none is
- * left. A removal may ask first, through the dialogs of UiProvider.
+ * Adds, removes and moves the items of a Repeater, and puts the focus where the
+ * person can go on: in the first field of a row added; on the row that took the
+ * place of one removed (the one before, when it was the last), or on «Add»
+ * when none is left; on the same «Move up» / «Move down» of a row moved (the other one
+ * once it reaches an end), its new place said politely. A removal may ask first,
+ * through the dialogs of UiProvider.
  *
  * @param options - the items, how to make and key them, the limits and the change
  *
@@ -39,7 +46,7 @@ export const useRepeater = <T>({
 	items: readonly T[];
 	max: number;
 	min: number;
-	texts: RemovalTexts;
+	texts: RepeaterTexts;
 	confirmRemove?: boolean | ((item: T) => boolean);
 	createItem: () => T;
 	getKey: (item: T) => string;
@@ -50,6 +57,7 @@ export const useRepeater = <T>({
 	const bodies = useRef(new Map<string, HTMLElement>());
 	const addButton = useRef<HTMLButtonElement>(null);
 	const pending = useRef<FocusTarget>(undefined);
+	const [announcement, setAnnouncement] = useState('');
 
 	// the focus is put once the rows it goes to are in the page
 	useEffect(() => {
@@ -66,9 +74,16 @@ export const useRepeater = <T>({
 						.get(target.key)
 						?.querySelector<HTMLElement>(FOCUSABLE)
 				: undefined;
-		const goal = target === 'add' ? addButton.current : (field ?? row);
+		const mover =
+			target !== 'add' && (target.part === 'up' || target.part === 'down')
+				? row?.querySelector<HTMLElement>(
+						`[data-move='${target.part}']`,
+					)
+				: undefined;
+		const goal =
+			target === 'add' ? addButton.current : (field ?? mover ?? row);
 
-		// a «¿Quitar …?» still closing gives the focus back to the «Quitar» that is gone when it
+		// a «Remove …?» still closing gives the focus back to the «Remove» that is gone when it
 		// closes (the body): the focus is put after it
 		const closing = document.querySelector('dialog[open]');
 
@@ -125,6 +140,35 @@ export const useRepeater = <T>({
 	};
 
 	/**
+	 * Moves an item one place, keeps the focus on the button that moved it (the
+	 * other one once it reaches an end) and says where it went.
+	 *
+	 * @param index - its place, from 0
+	 * @param direction - which way
+	 * @param label - its name before the move («Contact 2»)
+	 */
+	const move = (
+		index: number,
+		direction: RepeaterDirection,
+		label: string,
+	) => {
+		const to = direction === 'up' ? index - 1 : index + 1;
+
+		if (to < 0 || to >= items.length) return;
+
+		const next = items.with(index, items[to]).with(to, items[index]);
+		const isAtEnd = to === 0 || to === items.length - 1;
+		const other = direction === 'up' ? 'down' : 'up';
+
+		pending.current = {
+			key: getKey(items[index]),
+			part: isAtEnd ? other : direction,
+		};
+		setAnnouncement(texts.moved(label, to + 1, items.length));
+		onChange(next);
+	};
+
+	/**
 	 * The ref of a part of a row, kept by its key while it is in the page.
 	 *
 	 * @param parts - the rows or their bodies
@@ -141,8 +185,10 @@ export const useRepeater = <T>({
 	return {
 		add,
 		addButton,
+		announcement,
 		canAdd,
 		canRemove,
+		move,
 		remove,
 		bodyRef: (key: string) => keep(bodies, key),
 		rowRef: (key: string) => keep(rows, key),

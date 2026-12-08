@@ -92,7 +92,8 @@
 			0 36px 80px -18px
 				color-mix(in srgb, var(--ui-color-shadow) 28%, transparent);
 
-		/* a panel at the edge of the page casts inwards: -end is at the right, -start at the left */
+		/* a surface at an edge casts inwards: -end is at the right, -start at the left, -bottom at the
+		   bottom of what scrolls (a bar stuck there, its shadow upwards) */
 		--ui-shadow-side-end:
 			-2px 0 6px
 				color-mix(in srgb, var(--ui-color-shadow) 6%, transparent),
@@ -101,6 +102,11 @@
 		--ui-shadow-side-start:
 			2px 0 6px color-mix(in srgb, var(--ui-color-shadow) 6%, transparent),
 			16px 0 40px -12px
+				color-mix(in srgb, var(--ui-color-shadow) 18%, transparent);
+		--ui-shadow-side-bottom:
+			0 -2px 6px
+				color-mix(in srgb, var(--ui-color-shadow) 6%, transparent),
+			0 -12px 28px -12px
 				color-mix(in srgb, var(--ui-color-shadow) 18%, transparent);
 	}
 }

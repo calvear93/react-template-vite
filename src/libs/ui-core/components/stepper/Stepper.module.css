@@ -59,6 +59,45 @@
 		margin-block-start: var(--ui-space-2);
 	}
 
+	/* a step that can be gone to: a button laid out as the step itself */
+	.target {
+		/* above the line to the next step, so its focus ring is whole */
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: inherit;
+		gap: inherit;
+		align-items: inherit;
+		min-inline-size: 0;
+		max-inline-size: 100%;
+		margin: 0;
+		padding: 0;
+		color: inherit;
+		font: inherit;
+		text-align: inherit;
+		background: none;
+		border: 0;
+		border-radius: var(--ui-radius-base);
+		cursor: pointer;
+
+		& .title {
+			text-decoration: underline;
+			text-decoration-color: var(--ui-color-line);
+			text-underline-offset: 3px;
+			transition: text-decoration-color var(--ui-duration-fast)
+				var(--ui-easing-default);
+		}
+
+		&:hover .title {
+			text-decoration-color: currentcolor;
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 4px;
+		}
+	}
+
 	.step {
 		--ui-stepper-marker-fill: var(--ui-color-muted);
 		--ui-stepper-marker-line: var(--ui-color-input);

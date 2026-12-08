@@ -503,7 +503,12 @@ export const UI_TEXTS_EN = {
 		item: (position: number) => `Item ${position}`,
 		/** Why `add` does nothing, once there are `max` items. */
 		max: (max: number) => `Maximum ${max}`,
+		moveDown: (label: string) => `Move down ${label}`,
+		moveUp: (label: string) => `Move up ${label}`,
 		remove: (label: string) => `Remove ${label}`,
+		/** What is said once a row moved: its name before the move, its new place. */
+		moved: (label: string, position: number, total: number) =>
+			`${label} moved to place ${position} of ${total}`,
 	},
 	resourceSchedule: {
 		/** The name of the legend of the categories. */

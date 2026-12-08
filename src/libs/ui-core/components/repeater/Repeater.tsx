@@ -5,7 +5,8 @@ import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
 import { Button } from '../button/Button.tsx';
 import { EmptyState } from '../empty-state/EmptyState.tsx';
-import { useRepeater } from './repeater.hook.ts';
+import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
+import { type RepeaterDirection, useRepeater } from './repeater.hook.ts';
 import styles from './Repeater.module.css';
 
 /** What the template of a row gets to draw and change its item. */
@@ -27,14 +28,24 @@ interface RowProps {
 	label: string;
 	removeLabel: string;
 	rowRef: Ref<HTMLDivElement>;
+	/** Its «Move up» / «Move down», when the rows can be moved. */
+	moves?: {
+		downLabel: string;
+		upLabel: string;
+		down?: () => void;
+		up?: () => void;
+	};
 	onRemove: () => void;
 }
+
+const MOVE_ICONS = { down: 'arrow-down', up: 'arrow-up' } as const;
 
 const Row = ({
 	bodyRef,
 	canRemove,
 	children,
 	label,
+	moves,
 	onRemove,
 	removeLabel,
 	rowRef,
@@ -54,16 +65,33 @@ const Row = ({
 					<span className={styles.title} id={titleId}>
 						{label}
 					</span>
-					<Button
-						disabled={!canRemove}
-						icon='trash'
-						iconOnly
-						onClick={onRemove}
-						size='sm'
-						variant='ghost'
-					>
-						{removeLabel}
-					</Button>
+					<div className={styles.actions}>
+						{moves &&
+							(['up', 'down'] as const).map((direction) => (
+								<Button
+									data-move={direction}
+									disabled={!moves[direction]}
+									icon={MOVE_ICONS[direction]}
+									iconOnly
+									key={direction}
+									onClick={moves[direction]}
+									size='sm'
+									variant='ghost'
+								>
+									{moves[`${direction}Label`]}
+								</Button>
+							))}
+						<Button
+							disabled={!canRemove}
+							icon='trash'
+							iconOnly
+							onClick={onRemove}
+							size='sm'
+							variant='ghost'
+						>
+							{removeLabel}
+						</Button>
+					</div>
 				</div>
 				<div className={styles.body} ref={bodyRef}>
 					{children}
@@ -85,6 +113,10 @@ const Row = ({
  * on the row that took its place (or the one before), and on «Add» when none
  * is left. `confirmRemove` asks before removing (all of them, or those it says
  * yes for: a row with data), through the dialogs of UiProvider.
+ *
+ * `reorderable` gives each row «Move up» / «Move down» (no dragging): the focus stays on
+ * the button of the row moved (the other one once it reaches an end), and its new
+ * place is said politely («Contact 2 moved to place 1 of 3»).
  *
  * @example
  * ```tsx
@@ -115,21 +147,31 @@ export const Repeater = <T,>({
 	min = 0,
 	onChange,
 	renderItem,
+	reorderable = false,
 	...props
 }: RepeaterProps<T>) => {
 	const texts = { ...useTexts().repeater, ...defined(labels) };
 	const hintId = useId();
-	const { add, addButton, bodyRef, canAdd, canRemove, remove, rowRef } =
-		useRepeater({
-			confirmRemove,
-			createItem,
-			getKey,
-			items,
-			max,
-			min,
-			onChange,
-			texts,
-		});
+	const {
+		add,
+		addButton,
+		announcement,
+		bodyRef,
+		canAdd,
+		canRemove,
+		move,
+		remove,
+		rowRef,
+	} = useRepeater({
+		confirmRemove,
+		createItem,
+		getKey,
+		items,
+		max,
+		min,
+		onChange,
+		texts,
+	});
 
 	return (
 		<div
@@ -145,6 +187,8 @@ export const Repeater = <T,>({
 					{items.map((item, index) => {
 						const key = getKey(item);
 						const name = texts.item(index + 1);
+						const moveTo = (direction: RepeaterDirection) => () =>
+							move(index, direction, name);
 
 						return (
 							<Row
@@ -152,6 +196,22 @@ export const Repeater = <T,>({
 								canRemove={canRemove}
 								key={key}
 								label={name}
+								moves={
+									reorderable
+										? {
+												downLabel: texts.moveDown(name),
+												upLabel: texts.moveUp(name),
+												down:
+													index < items.length - 1
+														? moveTo('down')
+														: undefined,
+												up:
+													index > 0
+														? moveTo('up')
+														: undefined,
+											}
+										: undefined
+								}
 								onRemove={() => void remove(index, name)}
 								removeLabel={texts.remove(name)}
 								rowRef={rowRef(key)}
@@ -193,6 +253,10 @@ export const Repeater = <T,>({
 					</span>
 				)}
 			</div>
+
+			{reorderable && (
+				<VisuallyHidden role='status'>{announcement}</VisuallyHidden>
+			)}
 		</div>
 	);
 };
@@ -214,6 +278,8 @@ export interface RepeaterProps<T> extends Omit<
 	max?: number;
 	/** How many items it keeps at least: their «Remove» disabled. */
 	min?: number;
+	/** Gives each row «Move up» / «Move down» to change its place (no dragging). */
+	reorderable?: boolean;
 	/** Makes the item «Add» adds. */
 	createItem: () => T;
 	/** A key of each item that never changes (an id), never its place. */

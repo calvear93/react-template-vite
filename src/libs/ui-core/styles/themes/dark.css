@@ -120,6 +120,8 @@
 			-2px 0 6px rgb(0, 0, 0, 0.5), -16px 0 40px -12px rgb(0, 0, 0, 0.7);
 		--ui-shadow-side-start:
 			2px 0 6px rgb(0, 0, 0, 0.5), 16px 0 40px -12px rgb(0, 0, 0, 0.7);
+		--ui-shadow-side-bottom:
+			0 -2px 6px rgb(0, 0, 0, 0.5), 0 -12px 28px -12px rgb(0, 0, 0, 0.7);
 
 		color-scheme: dark;
 	}

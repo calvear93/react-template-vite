@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
 import { Stepper } from './Stepper.tsx';
 
@@ -84,6 +85,43 @@ describe(Stepper, () => {
 		expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(
 			'Datos del trabajador (Listo)',
 		);
+	});
+
+	test('has no buttons unless a step can be selected', () => {
+		render(<Stepper current={1} steps={STEPS} />);
+
+		expect(screen.queryByRole('button')).not.toBeInTheDocument();
+	});
+
+	test('makes a step with `onSelect` a button that calls it, never the current one', async () => {
+		const onSelect = vi.fn();
+
+		render(
+			<Stepper
+				current={1}
+				steps={STEPS.map((step) => ({ ...step, onSelect }))}
+			/>,
+		);
+
+		const done = screen.getByRole('button', {
+			name: 'Datos del trabajador (Completado)',
+		});
+
+		expect(done).toHaveAttribute('type', 'button');
+		expect(
+			screen.getAllByRole('listitem').map((step) => step.textContent),
+		).toStrictEqual([
+			'Datos del trabajador (Completado)',
+			'2DescripciónQué pasó y dónde',
+			'Documentos (Con error)',
+			'4Envío (No disponible)',
+		]);
+		// the current step and a disabled one are not buttons
+		expect(screen.getAllByRole('button')).toHaveLength(2);
+
+		await userEvent.click(done);
+
+		expect(onSelect).toHaveBeenCalledOnce();
 	});
 
 	test('keeps its summary even when the current step does not exist', () => {

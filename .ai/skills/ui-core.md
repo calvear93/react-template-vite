@@ -14,7 +14,7 @@ kit before writing any element, and never redraw one it already has. API referen
 | An action that must wait before it is repeated («Resend code»)            | `CountdownButton` (`seconds`, `labels.waiting`)                                                                                                                                 |
 | The actions at the end of a page or a form                                | `ActionBar` (`secondary`, `status`; sticky at the bottom)                                                                                                                       |
 | A form field                                                              | `Field` + `Input` / `Textarea` / `Select` / `Checkbox` / `RadioGroup` / `Switch`                                                                                                |
-| Rows of fields the person adds and removes (contacts, witnesses)          | `Repeater` (`items`, `onChange`, `renderItem`, `createItem`, `getKey`, `max`)                                                                                                   |
+| Rows of fields the person adds and removes (contacts, witnesses)          | `Repeater` (`items`, `onChange`, `renderItem`, `createItem`, `getKey`, `max`; `reorderable` to move them)                                                                       |
 | Shortcuts to the sections of a long form                                  | `SectionNav` (`items` with the ids, `state`)                                                                                                                                    |
 | A phone, a date, a time                                                   | `InputPhone`, `DatePicker` (ISO `YYYY-MM-DD`), `TimePicker` (`HH:mm`; `picker`: columns, list, clock)                                                                           |
 | A period «from / to», typed or picked                                     | `DateRangePicker` (`presets={useDateRangePresets()}`); on the page → `Calendar mode='range'`                                                                                    |
@@ -56,7 +56,7 @@ kit before writing any element, and never redraw one it already has. API referen
 | A notice to read, a choice, a text                                        | `const { alert, choose, prompt } = useDialogs()` → `await choose({ title, options })`                                                                                           |
 | «Saved» / «could not save»                                                | `toast(message, { tone })` — inside a dialog, show the error in it                                                                                                              |
 | Views of one subject, steps, a trail                                      | `Tabs`, `Stepper`, `Breadcrumb`                                                                                                                                                 |
-| A process in steps with «Back» / «Next» (a request, a claim)              | `Wizard` (`steps` with `onNext`, `onSubmit`); the steps alone → `Stepper`                                                                                                       |
+| A process in steps with «Back» / «Next» (a request, a claim)              | `Wizard` (`steps` with `onNext`, `onSubmit`; `allowStepJump`); the steps alone → `Stepper`                                                                                      |
 | Go to a page or run an action from the keyboard, anywhere                 | `CommandPalette` (Ctrl + K; mounted once, in the layout)                                                                                                                        |
 | The settings of the person                                                | `SettingsDialog` (theme, text size, language, contrast, links, motion + the app's `sections`); `useTheme()`                                                                     |
 | An icon                                                                   | `Icon name` (see `ICON_NAMES`)                                                                                                                                                  |
@@ -73,7 +73,8 @@ under `src/libs/**`: non-trivial, with a change record.
 
 - Import from `#libs/ui-core` only (the barrel); never a deep path into the lib.
 - **Style with tokens:** in a CSS Module use `var(--ui-space-*)`, `var(--ui-color-*)`,
-  `var(--ui-font-size-*)`, `var(--ui-radius-*)`, `var(--ui-shadow-xs … xl)`,
+  `var(--ui-font-size-*)`, `var(--ui-radius-*)`, `var(--ui-shadow-xs … xl)` (`side-*` for a
+  surface at an edge),
   `var(--ui-duration-*)` — never a hex. A focus ring is
   `outline: var(--ui-ring-width) solid var(--ui-color-ring)`; a state is never told by a color
   alone.
