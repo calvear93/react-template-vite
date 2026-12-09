@@ -40,7 +40,7 @@ export const useRepeater = <T>({
 	items,
 	max,
 	min,
-	onChange,
+	onValueChange,
 	texts,
 }: {
 	items: readonly T[];
@@ -50,7 +50,7 @@ export const useRepeater = <T>({
 	confirmRemove?: boolean | ((item: T) => boolean);
 	createItem: () => T;
 	getKey: (item: T) => string;
-	onChange: (items: T[]) => void;
+	onValueChange: (items: T[]) => void;
 }) => {
 	const dialogs = use(DialogsContext);
 	const rows = useRef(new Map<string, HTMLElement>());
@@ -107,7 +107,7 @@ export const useRepeater = <T>({
 		const item = createItem();
 
 		pending.current = { key: getKey(item), part: 'field' };
-		onChange([...items, item]);
+		onValueChange([...items, item]);
 	};
 
 	const remove = async (index: number, label: string) => {
@@ -123,8 +123,8 @@ export const useRepeater = <T>({
 			if (!dialogs) throw new UiContextException();
 
 			const isSure = await dialogs.confirm({
-				cancelLabel: texts.cancel,
 				confirmLabel: texts.confirm,
+				labels: { cancel: texts.cancel },
 				title: texts.confirmTitle(label),
 				tone: 'danger',
 			});
@@ -136,7 +136,7 @@ export const useRepeater = <T>({
 		const heir = next[Math.min(index, next.length - 1)];
 
 		pending.current = heir ? { key: getKey(heir), part: 'row' } : 'add';
-		onChange(next);
+		onValueChange(next);
 	};
 
 	/**
@@ -165,7 +165,7 @@ export const useRepeater = <T>({
 			part: isAtEnd ? other : direction,
 		};
 		setAnnouncement(texts.moved(label, to + 1, items.length));
-		onChange(next);
+		onValueChange(next);
 	};
 
 	/**

@@ -1,7 +1,9 @@
 import { type ComponentProps, type ReactNode } from 'react';
 import { useLocale } from '../../format/locale.hook.ts';
 import { byLocale } from '../../format/locale.ts';
+import { clamp } from '../../internal/clamp.ts';
 import { cx } from '../../internal/cx.ts';
+import { type Tone } from '../../internal/tone.ts';
 import styles from './RingProgress.module.css';
 
 /** A share of the whole, as the language of the kit writes a percentage. */
@@ -50,7 +52,7 @@ export const RingProgress = ({
 }: RingProgressProps) => {
 	const { locale } = useLocale();
 	const clamped = Number.isFinite(value)
-		? Math.min(Math.max(value, 0), Math.max(max, 0))
+		? clamp(value, 0, Math.max(max, 0))
 		: 0;
 	const share = max > 0 ? clamped / max : 0;
 	const percent = percentFormat(locale).format(share);
@@ -119,6 +121,9 @@ export interface RingProgressProps extends Omit<
 	size?: keyof typeof SIZES;
 	/** The width of the ring, in px. */
 	thickness?: number;
-	/** `success`, `warning` and `danger` say how good the share is; `brand` says nothing. */
-	tone?: 'brand' | 'danger' | 'success' | 'warning';
+	/**
+	 * `success`, `warning` and `danger` say how good the share is; `brand` says nothing.
+	 * No `info` nor `neutral`: that is `brand`.
+	 */
+	tone?: Exclude<Tone, 'info' | 'neutral'> | 'brand';
 }

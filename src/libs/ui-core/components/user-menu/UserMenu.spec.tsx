@@ -92,4 +92,14 @@ describe(UserMenu, () => {
 
 		expect(trigger('Cuenta')).toHaveTextContent('soporte');
 	});
+
+	test('names its menu with the text given', async () => {
+		renderMenu({ labels: { menuOf: (name) => `Cuenta de ${name}` } });
+
+		await userEvent.click(trigger());
+
+		expect(
+			screen.getByRole('menu', { name: 'Cuenta de Ana Pérez' }),
+		).toBeVisible();
+	});
 });

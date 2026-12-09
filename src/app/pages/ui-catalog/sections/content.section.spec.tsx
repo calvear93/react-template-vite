@@ -24,6 +24,7 @@ describe(ContentSection, () => {
 		'Splitter',
 		'Spoiler',
 		'Kbd',
+		'Highlight and VisuallyHidden',
 	])('has the example “%s”', (title) => {
 		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
 	});

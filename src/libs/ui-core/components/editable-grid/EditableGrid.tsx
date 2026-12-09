@@ -271,7 +271,7 @@ const Foot = ({
  *   label='Items of the order'
  *   columns={COLUMNS}
  *   help='Copy cells in a spreadsheet and paste them here (Ctrl+V).'
- *   onChange={() => setCount(grid.count())}
+ *   onRowsChange={setCount}
  * />
  * ```
  *
@@ -289,7 +289,7 @@ export const EditableGrid = <Key extends string = string>({
 	labels,
 	lookup,
 	maxRows = 5000,
-	onChange,
+	onRowsChange,
 	...props
 }: EditableGridProps<Key>) => {
 	const { locale } = useLocale();
@@ -307,7 +307,6 @@ export const EditableGrid = <Key extends string = string>({
 		emptyRows,
 		lookup: lookup as EditableGridLookup | undefined,
 		maxRows,
-		onChange,
 	};
 	const [store] = useState(() =>
 		createGridStore(
@@ -333,14 +332,23 @@ export const EditableGrid = <Key extends string = string>({
 		suggestions,
 	});
 	useLayoutEffect(() => {
-		store.configure({ columns, emptyRows, lookup, maxRows, onChange } as {
+		store.configure({
+			columns,
+			emptyRows,
+			lookup,
+			maxRows,
+			// the rows with data are already counted for the foot: telling them costs nothing
+			onChange: onRowsChange
+				? () => onRowsChange(store.totals().filled)
+				: undefined,
+		} as {
 			columns: readonly EditableGridColumn[];
 			emptyRows: number;
 			lookup: EditableGridLookup | undefined;
 			maxRows: number;
 			onChange: (() => void) | undefined;
 		});
-	}, [columns, emptyRows, lookup, maxRows, onChange, store]);
+	}, [columns, emptyRows, lookup, maxRows, onRowsChange, store]);
 
 	useLayoutEffect(() => attachGrid(controller, store), [controller, store]);
 
@@ -497,6 +505,10 @@ export interface EditableGridProps<Key extends string = string> extends Omit<
 	lookup?: EditableGridLookup<Key>;
 	/** How many rows it takes at most: a paste, an insert or a fill stop there. Default 5000. */
 	maxRows?: number;
-	/** Runs after each edit: a cell confirmed, a paste, a fill, rows added or removed, an undo. */
-	onChange?: () => void;
+	/**
+	 * Tells that the rows changed, after each edit: a cell confirmed, a paste, a fill, rows
+	 * added or removed, an undo. It gets how many rows have data (`grid.count()`); the rows
+	 * themselves are read when they are needed, with `grid.getRows()`.
+	 */
+	onRowsChange?: (count: number) => void;
 }

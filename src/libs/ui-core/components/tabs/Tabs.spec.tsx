@@ -198,4 +198,37 @@ describe(Tabs, () => {
 
 		error.mockRestore();
 	});
+
+	test('says an attention count with the text given', () => {
+		render(
+			<Tabs defaultValue='reports'>
+				<TabsList label='Ficha'>
+					<Tab
+						attention
+						count={2}
+						labels={{ attention: 'fuera de plazo' }}
+						value='reports'
+					>
+						Denuncias
+					</Tab>
+					<Tab
+						attention
+						count={1}
+						labels={{ attention: undefined }}
+						value='leaves'
+					>
+						Licencias
+					</Tab>
+				</TabsList>
+			</Tabs>,
+		);
+
+		expect(tab(/Denuncias/u)).toHaveTextContent(
+			'Denuncias2 (fuera de plazo)',
+		);
+		// a text given as undefined is one not given
+		expect(tab(/Licencias/u)).toHaveTextContent(
+			'Licencias1 (requiere atención)',
+		);
+	});
 });

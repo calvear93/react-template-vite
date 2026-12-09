@@ -1,11 +1,13 @@
 import { type ComponentProps } from 'react';
 import { cx } from '../../internal/cx.ts';
+import { type Tone } from '../../internal/tone.ts';
 import styles from './StatusDot.module.css';
 
 /**
  * A dot of state, for a live state next to its text. Alone, it needs a `label`:
  * the state said in words for assistive technology. `pulse` marks what is
- * happening now.
+ * happening now. Without a `tone` it is `neutral`: a dot says a state only when
+ * it is given one.
  *
  * @example
  * ```tsx
@@ -19,7 +21,7 @@ export const StatusDot = ({
 	className,
 	label,
 	pulse = false,
-	tone = 'success',
+	tone = 'neutral',
 	...props
 }: StatusDotProps) => (
 	<span
@@ -44,5 +46,6 @@ export interface StatusDotProps extends Omit<
 	label?: string;
 	/** Beats, for a state that is live. */
 	pulse?: boolean;
-	tone?: 'danger' | 'neutral' | 'success' | 'warning';
+	/** Default: `neutral`. */
+	tone?: Tone;
 }

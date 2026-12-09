@@ -77,6 +77,29 @@ export interface ScheduleBlock extends ScheduleSpan {
 const NOW_LABEL_CLEARANCE = 14;
 
 /**
+ * What takes the place of the grid: `empty`, when there is nothing to draw (no
+ * column, or no block in any of them).
+ *
+ * @param empty - what the schedule was given to show then
+ * @param columns - the blocks placed, by column
+ * @param days - the days shown
+ * @param resources - the resources shown
+ *
+ * @returns `empty`, or nothing when a column has a block
+ */
+const placeholderOf = (
+	empty: ReactNode,
+	columns: ReadonlyMap<string, unknown>,
+	days: readonly string[],
+	resources: readonly ScheduleResource[],
+) =>
+	days.some((day) =>
+		resources.some((resource) => columns.has(columnKey(day, resource.id))),
+	)
+		? undefined
+		: empty;
+
+/**
  * A schedule of resources: one column per resource (operating rooms, boxes), the hours
  * down the side from `start` to `end` with a line every `step` minutes, and the
  * blocks taken placed by their times. Blocks that overlap in a column share its
@@ -84,9 +107,13 @@ const NOW_LABEL_CLEARANCE = 14;
  * `date` (from its Monday, `days` days), each day with its resources as columns.
  *
  * Each block is a button (a press goes to `onBlockOpen`) with a hover card that
- * shows it whole, also on keyboard focus; its colour is its category's, named in
+ * shows it whole, also on keyboard focus and with a tap of a touch screen (a
+ * second tap, or one outside, puts it away); its colour is its category's, named in
  * the legend above (`categories`). Each column is a list named by its resource
  * and its day: what assistive technology reads is those lists, in order.
+ *
+ * `empty` takes the place of the grid and the legend when there is nothing to
+ * draw: no resources, or no block in the days and resources shown.
  *
  * @example
  * ```tsx
@@ -109,6 +136,7 @@ export const ResourceSchedule = ({
 	className,
 	date,
 	days = 7,
+	empty,
 	end = '20:00',
 	hourHeight = 64,
 	label,
@@ -128,6 +156,7 @@ export const ResourceSchedule = ({
 	const shown = scheduleDays(date, view, days);
 	const columns = layoutBlocks(blocks, start, end);
 	const mark = nowMark(moment, shown, start, end);
+	const placeholder = placeholderOf(empty, columns, shown, resources);
 	const hours = ((minutesOf(end) ?? 1440) - (minutesOf(start) ?? 0)) / 60;
 	const colorOf = new Map(
 		categories.map((category, index) => [
@@ -138,6 +167,19 @@ export const ResourceSchedule = ({
 			},
 		]),
 	);
+
+	if (placeholder)
+		return (
+			<section
+				aria-label={label}
+				className={cx(styles.root, className)}
+				data-view={view}
+				style={style}
+				{...props}
+			>
+				{placeholder}
+			</section>
+		);
 
 	return (
 		<section
@@ -327,6 +369,7 @@ export const ResourceSchedule = ({
 																</div>
 															)
 														}
+														openOnTap
 														side='right'
 													>
 														<button
@@ -415,6 +458,11 @@ export interface ResourceScheduleProps extends Omit<
 	categories?: readonly ScheduleCategory[];
 	/** How many days a week shows, from Monday (5 for the working week). */
 	days?: number;
+	/**
+	 * Shown instead of the grid when there is nothing to draw (no resources, or no
+	 * block in the days and resources shown): why, and what to do.
+	 */
+	empty?: ReactNode;
 	/** The last hour shown, `HH:mm` (`24:00` for midnight). */
 	end?: string;
 	/** How tall an hour is, in pixels. */

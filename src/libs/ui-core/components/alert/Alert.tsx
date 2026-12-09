@@ -1,8 +1,10 @@
 import { type ComponentProps, type ReactNode } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { type IconName } from '../../icon/icon.registry.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import { type Tone, TONE_ICONS } from '../../internal/tone.ts';
 import styles from './Alert.module.css';
 
@@ -28,14 +30,14 @@ export const Alert = ({
 	actions,
 	children,
 	className,
-	closeLabel,
 	icon,
+	labels,
 	onClose,
 	title,
 	tone = 'info',
 	...props
 }: AlertProps) => {
-	const texts = useTexts().alert;
+	const texts = { ...useTexts().alert, ...defined(labels) };
 
 	return (
 		<div
@@ -55,7 +57,7 @@ export const Alert = ({
 
 			{onClose && (
 				<button
-					aria-label={closeLabel ?? texts.close}
+					aria-label={texts.close}
 					className={styles.close}
 					onClick={onClose}
 					type='button'
@@ -67,14 +69,16 @@ export const Alert = ({
 	);
 };
 
+/** The tones of an Alert: every tone of the kit. */
 export type AlertTone = Tone;
 
 export interface AlertProps extends Omit<ComponentProps<'div'>, 'title'> {
 	/** Buttons under the text. */
 	actions?: ReactNode;
-	closeLabel?: string;
 	/** Another icon than the one of the tone. */
 	icon?: IconName;
+	/** Its texts: `close` names the close button. */
+	labels?: Partial<Pick<UiTexts['alert'], 'close'>>;
 	title?: ReactNode;
 	tone?: AlertTone;
 	/** Shows the close button. */
@@ -111,16 +115,17 @@ const partOf = (error: unknown, key: keyof ErrorLike) => {
  */
 export const ErrorAlert = ({
 	error,
-	supportLabel,
+	labels,
 	title,
 	...props
 }: ErrorAlertProps) => {
-	const texts = useTexts().alert;
+	const texts = { ...useTexts().alert, ...defined(labels) };
 	const message = partOf(error, 'message');
 	const code = partOf(error, 'correlationId');
 
 	return (
 		<Alert
+			labels={{ close: texts.close }}
 			title={partOf(error, 'title') ?? title ?? texts.errorTitle}
 			tone='danger'
 			{...props}
@@ -128,7 +133,7 @@ export const ErrorAlert = ({
 			{message && <p className={styles.line}>{message}</p>}
 			{code && (
 				<p className={styles.support}>
-					{supportLabel ?? texts.support}: <code>{code}</code>
+					{texts.support}: <code>{code}</code>
 				</p>
 			)}
 		</Alert>
@@ -137,11 +142,12 @@ export const ErrorAlert = ({
 
 export interface ErrorAlertProps extends Omit<
 	AlertProps,
-	'children' | 'title' | 'tone'
+	'children' | 'labels' | 'title' | 'tone'
 > {
 	/** An Error, or an object with `title`, `message` and `correlationId`. */
 	error: unknown;
-	supportLabel?: string;
+	/** Its texts: `close`, `support` (the name of the support code) and `errorTitle`. */
+	labels?: Partial<UiTexts['alert']>;
 	/** The title when the error has none. */
 	title?: string;
 }

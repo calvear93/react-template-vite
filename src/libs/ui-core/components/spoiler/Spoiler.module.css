@@ -24,7 +24,7 @@
 			);
 		}
 
-		.root[data-overflowing][data-expanded='true'] > & {
+		.root[data-overflowing][data-open='true'] > & {
 			max-block-size: var(--ui-spoiler-full);
 			mask-image: none;
 		}
@@ -32,5 +32,20 @@
 
 	.toggle {
 		flex: none;
+	}
+}
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.toggle {
+			display: none;
+		}
+
+		.root[data-overflowing] > .box {
+			overflow: visible;
+			max-block-size: none;
+			mask-image: none;
+		}
 	}
 }

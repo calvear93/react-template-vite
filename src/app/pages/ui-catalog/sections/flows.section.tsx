@@ -316,7 +316,7 @@ const RepeaterExample = () => {
 					max: (max) => `Up to ${max} contacts`,
 				}}
 				max={3}
-				onChange={setContacts}
+				onValueChange={setContacts}
 				renderItem={(contact, { label, update }) => (
 					<>
 						<Field label={`Name of ${label}`}>

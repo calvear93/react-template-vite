@@ -21,6 +21,7 @@ describe(FoundationsSection, () => {
 		'Spacing',
 		'Radii and shadows',
 		'Motion',
+		'Print',
 	])('has the example “%s”, named by its title', (title) => {
 		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
 	});

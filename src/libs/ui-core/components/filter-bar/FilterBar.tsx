@@ -4,10 +4,22 @@ import {
 	type SubmitEvent,
 	useEffect,
 	useEffectEvent,
+	useId,
 	useRef,
 } from 'react';
+import { createPortal } from 'react-dom';
+import { useLocale } from '../../format/locale.hook.ts';
+import { formatNumber } from '../../format/number.ts';
+import { type UiTexts } from '../../i18n/en.ts';
+import { useTexts } from '../../i18n/texts.hook.ts';
+import { counted } from '../../internal/counted.ts';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import { useDebouncedCallback } from '../../internal/use-debounced-callback.hook.ts';
+import { Button } from '../button/Button.tsx';
+import { Drawer } from '../drawer/Drawer.tsx';
+import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
+import { useFilterBarFold } from './filter-bar.hook.ts';
 import styles from './FilterBar.module.css';
 
 const TYPED = new Set([
@@ -41,9 +53,17 @@ const serialize = (data: FormData) => JSON.stringify([...data.entries()]);
  *
  * It lays its fields out in a grid; put it in its own Card above the DataTable.
  *
+ * Where it is narrow (under `foldBelow` px of its own width, a phone) the fields
+ * fold behind one button, «Filters (2)», that opens a Drawer with the same
+ * fields, «Clear» and «Apply»; `activeCount` is how many filters are active,
+ * which only the page knows. The fields are the same ones, moved: they keep what
+ * was typed, and a submit or a reset button among them is left out of the drawer
+ * (its own take their place). Wide, nothing changes.
+ *
  * @example
  * ```tsx
- * <FilterBar autoSubmit onSubmit={(data) => setFilters(Object.fromEntries(data))}>
+ * <FilterBar autoSubmit activeCount={2}
+ *   onSubmit={(data) => setFilters(Object.fromEntries(data))}>
  *   <Field label='Search'><Input name='q' type='search' /></Field>
  *   <Field label='Status'><Select name='state' options={states} placeholder='All' /></Field>
  *   <Button type='reset' variant='ghost' size='sm'>Clear</Button>
@@ -53,19 +73,31 @@ const serialize = (data: FormData) => JSON.stringify([...data.entries()]);
  * @returns filter form
  */
 export const FilterBar = ({
+	activeCount = 0,
 	autoSubmit = false,
+	children,
 	className,
 	delay = 400,
+	foldBelow = 480,
+	labels,
 	layout = 'grid',
 	onSubmit,
 	...props
 }: FilterBarProps) => {
+	const texts = { ...useTexts().filterBar, ...defined(labels) };
+	const { locale } = useLocale();
 	const form = useRef<HTMLFormElement>(null);
 	const applied = useRef<string>(undefined);
+	const countId = useId();
+	const { away, home, host, isFolded, isOpen, setIsOpen } = useFilterBarFold({
+		foldBelow,
+		form,
+		hostClassName: styles.host ?? '',
+	});
 
 	/**
 	 * Applies the filters by themselves, unless they are the ones already applied. A
-	 * filter half typed (a date, a RUT) waits until it is right: it is not applied as
+	 * filter half typed (a date, an ID) waits until it is right: it is not applied as
 	 * none, and Enter says what is wrong with it.
 	 */
 	const apply = () => {
@@ -108,6 +140,28 @@ export const FilterBar = ({
 		typed.cancel();
 		applied.current = serialize(data);
 		onSubmit(data);
+
+		// applied from the drawer (its button, or Enter in a field): done with it
+		if (!autoSubmit) setIsOpen(false);
+	};
+
+	/** «Apply» of the drawer: a filter that is not right says so, and the drawer stays. */
+	const handleApply = () => {
+		const node = form.current;
+
+		if (!node) return;
+
+		if (!node.checkValidity()) {
+			node.reportValidity();
+
+			return;
+		}
+
+		// by themselves they are applied already, unless a text is still waiting
+		if (autoSubmit) apply();
+		else node.requestSubmit();
+
+		setIsOpen(false);
 	};
 
 	const handleChange = (event: ChangeEvent<HTMLFormElement>) => {
@@ -120,7 +174,13 @@ export const FilterBar = ({
 	return (
 		<form
 			{...props}
-			className={cx(styles.root, styles[layout], className)}
+			className={cx(
+				styles.root,
+				styles[layout],
+				isFolded && styles.folded,
+				className,
+			)}
+			data-folded={isFolded || undefined}
 			onChange={handleChange}
 			onReset={() => {
 				// the fields are cleared after this event: apply once they are
@@ -129,7 +189,56 @@ export const FilterBar = ({
 			onSubmit={handleSubmit}
 			ref={form}
 			role='search'
-		/>
+		>
+			{isFolded && (
+				<>
+					<Button
+						aria-describedby={activeCount > 0 ? countId : undefined}
+						aria-expanded={isOpen}
+						aria-haspopup='dialog'
+						icon='filter'
+						onClick={() => setIsOpen(true)}
+						size='sm'
+						variant='outlined'
+					>
+						{texts.open(
+							activeCount,
+							formatNumber(activeCount, locale),
+						)}
+					</Button>
+					{activeCount > 0 && (
+						<VisuallyHidden id={countId}>
+							{counted(texts.active, activeCount, locale)}
+						</VisuallyHidden>
+					)}
+				</>
+			)}
+
+			{/* where the fields are while the drawer is not there: out of sight when folded,
+			    and still fields of the form */}
+			<div className={styles.fields} hidden={isFolded} ref={home} />
+			{createPortal(children, host)}
+
+			{/* inside the form (a native dialog, no portal): its fields and buttons are the form's */}
+			{isFolded && (
+				<Drawer
+					footer={
+						<>
+							<Button type='reset' variant='ghost'>
+								{texts.clear}
+							</Button>
+							<Button onClick={handleApply}>{texts.apply}</Button>
+						</>
+					}
+					onOpenChange={setIsOpen}
+					open={isOpen}
+					size='sm'
+					title={texts.title}
+				>
+					<div className={styles.sheet} ref={away} />
+				</Drawer>
+			)}
+		</form>
 	);
 };
 
@@ -137,10 +246,22 @@ export interface FilterBarProps extends Omit<
 	ComponentProps<'form'>,
 	'onChange' | 'onReset' | 'onSubmit' | 'role'
 > {
+	/**
+	 * How many filters are active (the page knows; a default is not one): counted in the button
+	 * of the folded bar, and said to assistive technology.
+	 */
+	activeCount?: number;
 	/** The filters apply as they change, without a submit button. */
 	autoSubmit?: boolean;
 	/** How long the typing must stop before a text applies, in milliseconds. */
 	delay?: number;
+	/**
+	 * The width of its own, in px, under which the fields fold behind a button that opens them
+	 * in a Drawer. `0`: never.
+	 */
+	foldBelow?: number;
+	/** The texts of the folded bar. */
+	labels?: Partial<UiTexts['filterBar']>;
 	/** `grid`: fields in columns of their own width; `row`: one row, the first field takes the rest. */
 	layout?: 'grid' | 'row';
 	/** Called with the values of the filters. */

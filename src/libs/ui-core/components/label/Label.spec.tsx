@@ -45,7 +45,7 @@ describe(Label, () => {
 		{ expected: 'Teléfono (opcional)', props: {} },
 		{
 			expected: 'Teléfono (si tiene)',
-			props: { optionalLabel: '(si tiene)' },
+			props: { labels: { optional: '(si tiene)' } },
 		},
 	])('says a control is optional: $expected', ({ expected, props }) => {
 		render(

@@ -76,6 +76,10 @@
 		block-size: var(--ui-size-control-sm);
 		font-variant-numeric: tabular-nums;
 
+		[aria-invalid='true'] & {
+			border-color: var(--ui-color-danger-line);
+		}
+
 		.input:checked + & {
 			color: var(--ui-color-control-checked-foreground);
 			font-weight: bold;

@@ -51,8 +51,12 @@ describe('EditableGrid menu', () => {
 		writeText: vi.fn<(text: string) => Promise<void>>(),
 	};
 
-	const filled = (onChange?: () => void) => {
-		const view = renderGrid({ defaultRows: ROWS, emptyRows: 4, onChange });
+	const filled = (onRowsChange?: () => void) => {
+		const view = renderGrid({
+			defaultRows: ROWS,
+			emptyRows: 4,
+			onRowsChange,
+		});
 
 		return {
 			...view,
@@ -222,8 +226,8 @@ describe('EditableGrid menu', () => {
 			'900001\t5\n900002\t6\n900003\t7\n',
 		);
 
-		const onChange = vi.fn();
-		const { grid, cell } = filled(onChange);
+		const onRowsChange = vi.fn();
+		const { grid, cell } = filled(onRowsChange);
 
 		rightClick(cell(3, 'Código'));
 		choose('Pegar');
@@ -238,7 +242,7 @@ describe('EditableGrid menu', () => {
 			['900002', '6'],
 			['900003', '7'],
 		]);
-		expect(onChange).toHaveBeenCalledOnce();
+		expect(onRowsChange).toHaveBeenCalledOnce();
 	});
 
 	test('copies and cuts a cell, and copies a row for a spreadsheet', async () => {
@@ -303,8 +307,8 @@ describe('EditableGrid menu', () => {
 	});
 
 	test('empties and removes rows, each told as a change', () => {
-		const onChange = vi.fn();
-		const { grid, number } = filled(onChange);
+		const onRowsChange = vi.fn();
+		const { grid, number } = filled(onRowsChange);
 
 		rightClick(number(1));
 		choose('Vaciar fila');
@@ -317,7 +321,7 @@ describe('EditableGrid menu', () => {
 		expect(grid.getRows().map(({ code }) => code)).toStrictEqual([
 			'200036',
 		]);
-		expect(onChange).toHaveBeenCalledTimes(2);
+		expect(onRowsChange).toHaveBeenCalledTimes(2);
 	});
 
 	test('undoes and redoes from the menu', () => {

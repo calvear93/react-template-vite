@@ -128,4 +128,19 @@
 			font-size: var(--ui-font-size-13);
 		}
 	}
+
+	.lg {
+		& .input {
+			inline-size: var(--ui-space-20);
+			block-size: var(--ui-space-20);
+		}
+
+		& .label {
+			font-size: var(--ui-font-size-16);
+		}
+
+		& .description {
+			font-size: var(--ui-font-size-14);
+		}
+	}
 }

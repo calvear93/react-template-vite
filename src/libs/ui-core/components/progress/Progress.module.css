@@ -21,6 +21,14 @@
 		font-family: var(--ui-font-body);
 	}
 
+	.success {
+		--ui-progress-fill: var(--ui-color-success-strong);
+	}
+
+	.warning {
+		--ui-progress-fill: var(--ui-color-warning-strong);
+	}
+
 	.danger {
 		--ui-progress-fill: var(--ui-color-danger-line);
 	}

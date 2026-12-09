@@ -14,12 +14,28 @@
 		--ui-radio-label-weight: normal;
 		--ui-radio-input-ring: var(--ui-color-ring);
 		--ui-radio-option-ring: transparent;
+		--ui-radio-label-size: var(--ui-font-size-14);
+		--ui-radio-description-size: var(--ui-font-size-13);
 
 		min-inline-size: 0;
 		margin: 0;
 		padding: 0;
 		font-family: var(--ui-font-body);
 		border: 0;
+
+		&[data-size='sm'] {
+			--ui-radio-size: var(--ui-space-16);
+			--ui-radio-option-padding: var(--ui-space-4) 0;
+			--ui-radio-option-min-size: 0;
+			--ui-radio-label-size: var(--ui-font-size-13);
+			--ui-radio-description-size: var(--ui-font-size-12);
+		}
+
+		&[data-size='lg'] {
+			--ui-radio-size: var(--ui-space-24);
+			--ui-radio-label-size: var(--ui-font-size-16);
+			--ui-radio-description-size: var(--ui-font-size-14);
+		}
 	}
 
 	/* each option a compact card: the chosen one whole in the brand's pair, the focus ring
@@ -45,6 +61,16 @@
 		@supports selector(:has(*)) {
 			--ui-radio-input-ring: transparent;
 			--ui-radio-option-ring: var(--ui-color-ring);
+		}
+
+		&[data-size='sm'] {
+			--ui-radio-size: var(--ui-space-16);
+			--ui-radio-option-padding: 6px 10px;
+		}
+
+		&[data-size='lg'] {
+			--ui-radio-size: var(--ui-space-20);
+			--ui-radio-option-padding: var(--ui-space-12) var(--ui-space-16);
 		}
 	}
 
@@ -86,14 +112,14 @@
 		display: block;
 		color: var(--ui-color-foreground);
 		font-weight: var(--ui-radio-label-weight);
-		font-size: var(--ui-font-size-14);
+		font-size: var(--ui-radio-label-size);
 		line-height: 1.4;
 	}
 
 	.description {
 		display: block;
 		color: var(--ui-color-foreground-soft);
-		font-size: var(--ui-font-size-13);
+		font-size: var(--ui-radio-description-size);
 		line-height: 1.35;
 		margin-block-start: var(--ui-space-2);
 	}
@@ -189,7 +215,7 @@
 			outline-offset: 2px;
 		}
 
-		[data-invalid] &:not(:checked) {
+		[aria-invalid='true'] > .options &:not(:checked) {
 			border-color: var(--ui-color-danger-line);
 		}
 	}

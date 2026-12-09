@@ -10,8 +10,11 @@ import { mergeRefs } from '../../internal/merge-refs.ts';
 import { Avatar } from '../avatar/Avatar.tsx';
 import { CopyButton } from '../copy-button/CopyButton.tsx';
 import { usePatientBanner } from './patient-banner.hook.ts';
-import { ageOf } from './patient-banner.model.ts';
+import { ageOf, type PatientFlag } from './patient-banner.model.ts';
+import { PatientFlags } from './PatientFlags.tsx';
 import styles from './PatientBanner.module.css';
+
+export type { PatientFlag } from './patient-banner.model.ts';
 
 /** A fact of the banner: its name and its value; `secondary` ones are left out when folded. */
 interface Fact {
@@ -88,10 +91,17 @@ const factsOf = (
  * The patient of a clinical screen, always in sight: the name, the identity
  * document (with a button that copies it as it travels), the age from the date
  * of birth, the sex, the coverage and the episode, then the alerts of the
- * patient (`Badge`s: «Allergies», «Fall risk») and the actions of the screen.
+ * patient and the actions of the screen.
+ *
+ * The alerts come as data in `flags`: the banner orders them (a `deceased` first,
+ * then by severity, then by kind), gives each the icon of its kind and says its
+ * severity in words, never by colour alone. A flag with a `detail` shows it on
+ * hover, on focus and on a tap. Assistive technology reads them as the list
+ * «Clinical alerts». `alerts` stays a free slot for marks of the screen's own.
  *
  * It sticks to the top of what scrolls (the content of the AppShell, under its
- * header) and, once stuck, folds to one line: name, document, age, sex and the alerts.
+ * header) and, once stuck, folds to one line: name, document, age, sex and the alerts;
+ * the flags that do not fit in it wait behind a count («+2») that opens them.
  * The same elements stay in the page either way, so a folded banner keeps the
  * focus and what assistive technology reads. `sticky={false}` keeps it in place;
  * `compact` decides the fold from outside.
@@ -101,7 +111,10 @@ const factsOf = (
  * <PatientBanner
  *   name='Mary Jane Collins' documentNumber='A1234567' birthDate='1988-05-14'
  *   sex='Female' insurance='Medicare' episode='EP-0004512'
- *   alerts={<Badge tone='danger' dot>Allergies</Badge>}
+ *   flags={[
+ *     { kind: 'allergy', label: 'Penicillin allergy', severity: 'high', detail: 'Anaphylaxis, 2019.' },
+ *     { kind: 'fall', label: 'Fall risk', severity: 'moderate' },
+ *   ]}
  *   actions={<Button variant='outlined' size='sm' href='/record'>Open record</Button>}
  * />
  * ```
@@ -117,6 +130,7 @@ export const PatientBanner = ({
 	details,
 	documentNumber,
 	episode,
+	flags = [],
 	formatDocument = (value) => value,
 	insurance,
 	labels,
@@ -159,6 +173,10 @@ export const PatientBanner = ({
 			aria-label={texts.region}
 			className={cx(styles.root, className)}
 			data-compact={isCompact}
+			data-deceased={
+				flags.some((flag) => flag.kind === 'deceased') || undefined
+			}
+			data-flags={flags.length > 0 ? '' : undefined}
 			data-sticky={sticky ? '' : undefined}
 			ref={mergeRefs(banner, ref)}
 			{...props}
@@ -191,6 +209,14 @@ export const PatientBanner = ({
 				)}
 			</div>
 
+			{flags.length > 0 && (
+				<PatientFlags
+					flags={flags}
+					isCompact={isCompact}
+					texts={texts}
+				/>
+			)}
+
 			{alerts && (
 				<div
 					aria-label={texts.alerts}
@@ -214,7 +240,7 @@ export interface PatientBannerProps extends Omit<
 	name: string;
 	/** The actions of the screen about the patient (buttons, a menu). */
 	actions?: ReactNode;
-	/** The alerts of the patient: `Badge`s («Allergies», «Fall risk»). */
+	/** Marks of the screen's own next to the flags (`Badge`s); clinical alerts go in `flags`. */
 	alerts?: ReactNode;
 	/** The date of birth, YYYY-MM-DD: the age is counted from it. */
 	birthDate?: string;
@@ -226,6 +252,11 @@ export interface PatientBannerProps extends Omit<
 	documentNumber?: string;
 	/** The episode or admission number. */
 	episode?: ReactNode;
+	/**
+	 * The clinical alerts of the patient, in any order: the banner sorts them, draws
+	 * each with the icon of its kind and its severity, and lists them as «Clinical alerts».
+	 */
+	flags?: readonly PatientFlag[];
 	/** The health coverage or plan («Medicare», «Blue Cross PPO»). */
 	insurance?: ReactNode;
 	labels?: Partial<UiTexts['patientBanner']>;

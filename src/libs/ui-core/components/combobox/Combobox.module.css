@@ -17,6 +17,11 @@
 
 	.input {
 		padding-inline-end: var(--ui-space-40);
+
+		/* room for the cross beside the magnifier, as a select leaves beside its arrow */
+		.field > &[data-clearable] {
+			padding-inline-end: 68px;
+		}
 	}
 
 	.indicator {

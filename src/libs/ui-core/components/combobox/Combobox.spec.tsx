@@ -701,4 +701,116 @@ describe(Combobox, () => {
 			),
 		).toStrictEqual(['13401']);
 	});
+
+	test('has no button to clear it unless it is clearable', () => {
+		renderBox({ defaultValue: SANTIAGO });
+
+		expect(
+			screen.queryByRole('button', { name: 'Limpiar' }),
+		).not.toBeInTheDocument();
+	});
+
+	test('clears its text and what was picked: onValueChange and onChange hear it, the focus goes back', async () => {
+		const onValueChange = vi.fn();
+		const onChange = vi.fn();
+
+		render(
+			<form aria-label='Datos'>
+				<Combobox
+					aria-label='Comuna'
+					clearable
+					defaultValue={SANTIAGO}
+					delay={0}
+					getKey={(commune: Commune) => commune.code}
+					getLabel={(commune) => commune.name}
+					name='commune'
+					onChange={onChange}
+					onValueChange={onValueChange}
+					search={find}
+				/>
+			</form>,
+		);
+
+		await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+
+		expect(box()).toHaveValue('');
+		expect(box()).toHaveFocus();
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(null);
+		expect(onChange).toHaveBeenCalledOnce();
+		expect(
+			new FormData(screen.getByRole<HTMLFormElement>('form')).get(
+				'commune',
+			),
+		).toBe('');
+	});
+
+	test('has nothing left to clear, and nothing wrong to say, once it is cleared', async () => {
+		renderBox({ clearable: true, defaultValue: SANTIAGO });
+
+		await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+
+		expect(
+			screen.queryByRole('button', { name: 'Limpiar' }),
+		).not.toBeInTheDocument();
+		expect(box()).not.toHaveAttribute(INVALID);
+		expect(
+			screen.queryByText('Elija una opción de la lista'),
+		).not.toBeInTheDocument();
+	});
+
+	test('clears a text that was only typed, its list closed, without telling of a value', async () => {
+		const onValueChange = vi.fn();
+
+		renderBox({
+			clearable: true,
+			labels: { clear: 'Borrar' },
+			onValueChange,
+		});
+
+		await userEvent.type(box(), 'san');
+		await option('Santiago');
+		await userEvent.click(screen.getByRole('button', { name: 'Borrar' }));
+
+		expect(box()).toHaveValue('');
+		expect(list()).not.toBeInTheDocument();
+		expect(onValueChange).not.toHaveBeenCalled();
+	});
+
+	test('clears a controlled box through its onValueChange', async () => {
+		const Clearable = () => {
+			const [commune, setCommune] = useState<Commune | null>(SANTIAGO);
+
+			return (
+				<>
+					<Combobox
+						aria-label='Comuna'
+						clearable
+						getLabel={(item) => item.name}
+						onValueChange={setCommune}
+						search={find}
+						value={commune}
+					/>
+					<output>{commune?.code ?? 'ninguna'}</output>
+				</>
+			);
+		};
+
+		render(<Clearable />);
+
+		await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+
+		expect(box()).toHaveValue('');
+		expect(screen.getByRole('status')).toHaveTextContent('ninguna');
+	});
+
+	test.each([{ disabled: true }, { readOnly: true }])(
+		'offers no clearing while it is %o',
+		(state) => {
+			renderBox({ clearable: true, defaultValue: SANTIAGO, ...state });
+
+			expect(
+				screen.queryByRole('button', { name: 'Limpiar' }),
+			).not.toBeInTheDocument();
+		},
+	);
 });

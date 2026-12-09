@@ -132,8 +132,8 @@ describe(EditableGrid, () => {
 	});
 
 	test('fills a block pasted from a spreadsheet from the cell, adding the rows it needs', () => {
-		const onChange = vi.fn();
-		const { grid, cell, rows } = renderGrid({ emptyRows: 2, onChange });
+		const onRowsChange = vi.fn();
+		const { grid, cell, rows } = renderGrid({ emptyRows: 2, onRowsChange });
 
 		expect(
 			paste(
@@ -156,7 +156,8 @@ describe(EditableGrid, () => {
 		]);
 		// one empty row after the block, to go on typing
 		expect(rows()).toHaveLength(4);
-		expect(onChange).toHaveBeenCalledOnce();
+		// told once, with how many rows have data
+		expect(onRowsChange).toHaveBeenCalledExactlyOnceWith(3);
 		// a single value is the browser's
 		expect(paste(cell(4, 'Código'), '200326')).toBe(false);
 	});
@@ -371,9 +372,9 @@ describe(EditableGrid, () => {
 	});
 
 	test('removes a row with its trash, and empties only once confirmed when it has data', async () => {
-		const onChange = vi.fn();
+		const onRowsChange = vi.fn();
 		const { grid } = renderGrid({
-			onChange,
+			onRowsChange,
 			defaultRows: [
 				{ code: '200326', row: 1 },
 				{ code: '200327', row: 2 },
@@ -401,7 +402,7 @@ describe(EditableGrid, () => {
 			expect(grid.count()).toBe(0);
 		});
 
-		expect(onChange).toHaveBeenCalledTimes(2);
+		expect(onRowsChange).toHaveBeenCalledTimes(2);
 
 		// with nothing in it, no question
 		await userEvent.click(screen.getByRole('button', { name: 'Vaciar' }));
@@ -453,21 +454,21 @@ describe(EditableGrid, () => {
 	});
 
 	test('uses a controller of its own when it is given none', () => {
-		const onChange = vi.fn();
+		const onRowsChange = vi.fn();
 
 		render(
 			<UiProvider>
 				<EditableGrid
 					columns={COLUMNS}
 					label='Artículos'
-					onChange={onChange}
+					onRowsChange={onRowsChange}
 				/>
 			</UiProvider>,
 		);
 
 		type(screen.getByLabelText('Código, fila 1'), '200326');
 
-		expect(onChange).toHaveBeenCalledOnce();
+		expect(onRowsChange).toHaveBeenCalledOnce();
 		expect(screen.getByText('1 fila con datos de 15')).toBeInTheDocument();
 	});
 

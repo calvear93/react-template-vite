@@ -22,7 +22,7 @@ let created = 0;
 /** A Repeater of contacts that keeps its own items, as an app does. */
 const Contacts = ({
 	initial = [ANA, LUIS],
-	onChange,
+	onValueChange,
 	...props
 }: Partial<Omit<RepeaterProps<Contact>, 'items'>> & {
 	initial?: Contact[];
@@ -39,9 +39,9 @@ const Contacts = ({
 				add: 'Agregar contacto',
 				item: (position) => `Contacto ${position}`,
 			}}
-			onChange={(next) => {
+			onValueChange={(next) => {
 				setItems(next);
-				onChange?.(next);
+				onValueChange?.(next);
 			}}
 			renderItem={(contact, { label, update }) => (
 				<input
@@ -87,16 +87,16 @@ describe(Repeater, () => {
 	});
 
 	test('changes one item through the template of its row', async () => {
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
-		render(<Contacts onChange={onChange} />);
+		render(<Contacts onValueChange={onValueChange} />);
 
 		await userEvent.type(
 			screen.getByRole('textbox', { name: 'Nombre de Contacto 1' }),
 			'!',
 		);
 
-		expect(onChange).toHaveBeenLastCalledWith([
+		expect(onValueChange).toHaveBeenLastCalledWith([
 			{ ...ANA, name: 'Ana Rojas!' },
 			LUIS,
 		]);
@@ -185,9 +185,13 @@ describe(Repeater, () => {
 	});
 
 	test('asks before removing, and keeps the item when the answer is no', async () => {
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
-		render(withProvider(<Contacts confirmRemove onChange={onChange} />));
+		render(
+			withProvider(
+				<Contacts confirmRemove onValueChange={onValueChange} />,
+			),
+		);
 
 		await userEvent.click(
 			screen.getByRole('button', { name: REMOVE_FIRST }),
@@ -201,7 +205,7 @@ describe(Repeater, () => {
 			within(question).getByRole('button', { name: 'Cancelar' }),
 		);
 
-		expect(onChange).not.toHaveBeenCalled();
+		expect(onValueChange).not.toHaveBeenCalled();
 
 		await userEvent.click(
 			screen.getByRole('button', { name: REMOVE_FIRST }),
@@ -215,7 +219,7 @@ describe(Repeater, () => {
 		);
 
 		await vi.waitFor(() =>
-			expect(onChange).toHaveBeenCalledExactlyOnceWith([LUIS]),
+			expect(onValueChange).toHaveBeenCalledExactlyOnceWith([LUIS]),
 		);
 	});
 
@@ -237,14 +241,14 @@ describe(Repeater, () => {
 	});
 
 	test('asks only for the items it says yes for', async () => {
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
 		render(
 			withProvider(
 				<Contacts
 					confirmRemove={(contact) => contact.name !== ''}
 					initial={[ANA, { id: 'empty', name: '' }]}
-					onChange={onChange}
+					onValueChange={onValueChange}
 				/>,
 			),
 		);
@@ -254,7 +258,7 @@ describe(Repeater, () => {
 		);
 
 		expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-		expect(onChange).toHaveBeenCalledExactlyOnceWith([ANA]);
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith([ANA]);
 	});
 
 	test('has no buttons to move its rows unless it is reorderable', () => {
@@ -286,12 +290,12 @@ describe(Repeater, () => {
 	});
 
 	test('moves a row up: the items in their new order, the focus on the same button, its place said', async () => {
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
 		render(
 			<Contacts
 				initial={[ANA, LUIS, SOFIA]}
-				onChange={onChange}
+				onValueChange={onValueChange}
 				reorderable
 			/>,
 		);
@@ -300,7 +304,11 @@ describe(Repeater, () => {
 			screen.getByRole('button', { name: 'Subir Contacto 3' }),
 		);
 
-		expect(onChange).toHaveBeenCalledExactlyOnceWith([ANA, SOFIA, LUIS]);
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith([
+			ANA,
+			SOFIA,
+			LUIS,
+		]);
 		expect(
 			screen.getByRole('textbox', { name: 'Nombre de Contacto 2' }),
 		).toHaveValue('Sofía Díaz');
@@ -313,14 +321,14 @@ describe(Repeater, () => {
 	});
 
 	test('moves a row down with the keyboard, and to the other button once it reaches the end', async () => {
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
-		render(<Contacts onChange={onChange} reorderable />);
+		render(<Contacts onValueChange={onValueChange} reorderable />);
 
 		screen.getByRole('button', { name: 'Bajar Contacto 1' }).focus();
 		await userEvent.keyboard('{Enter}');
 
-		expect(onChange).toHaveBeenCalledExactlyOnceWith([LUIS, ANA]);
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith([LUIS, ANA]);
 		expect(
 			screen.getByRole('textbox', { name: 'Nombre de Contacto 2' }),
 		).toHaveValue('Ana Rojas');

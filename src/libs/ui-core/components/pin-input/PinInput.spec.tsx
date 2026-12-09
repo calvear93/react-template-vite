@@ -281,4 +281,31 @@ describe(PinInput, () => {
 			screen.getByRole('textbox', { name: 'Casilla 2/2' }),
 		).toBeInTheDocument();
 	});
+
+	test('is invalid and required as its Field says, its error with each box', () => {
+		render(
+			<Field error='El código no coincide' label='Código' required>
+				<PinInput size='sm' />
+			</Field>,
+		);
+
+		expect(screen.getByRole('group', { name: 'Código' })).toHaveAttribute(
+			'data-size',
+			'sm',
+		);
+		expect(box(1)).toBeInvalid();
+		expect(box(1)).toHaveAccessibleDescription('El código no coincide');
+	});
+
+	test('keeps the name given in words inside a Field', () => {
+		render(
+			<Field label='Código'>
+				<PinInput aria-label='Código de la app' />
+			</Field>,
+		);
+
+		expect(
+			screen.getByRole('group', { name: 'Código de la app' }),
+		).toBeInTheDocument();
+	});
 });

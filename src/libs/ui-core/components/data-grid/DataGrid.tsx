@@ -1,6 +1,8 @@
 import { type ComponentProps, type ReactNode } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import styles from './DataGrid.module.css';
 
 const isEmpty = (value: ReactNode) =>
@@ -24,14 +26,12 @@ const isEmpty = (value: ReactNode) =>
  * @returns data grid
  */
 export const DataGrid = ({
-	booleanLabels,
 	className,
-	emptyLabel = '—',
 	entries,
+	labels,
 	...props
 }: DataGridProps) => {
-	const texts = useTexts().dataGrid;
-	const [yes, no] = booleanLabels ?? [texts.yes, texts.no];
+	const texts = { ...useTexts().dataGrid, ...defined(labels) };
 
 	return (
 		<div className={cx(styles.root, className)} {...props}>
@@ -50,9 +50,9 @@ export const DataGrid = ({
 								data-empty={isEmpty(value) || undefined}
 							>
 								{typeof value === 'boolean' &&
-									(value ? yes : no)}
+									(value ? texts.yes : texts.no)}
 								{typeof value !== 'boolean' &&
-									(isEmpty(value) ? emptyLabel : value)}
+									(isEmpty(value) ? texts.empty : value)}
 							</dd>
 						</div>
 					))}
@@ -71,8 +71,6 @@ export interface DataGridEntry {
 export interface DataGridProps extends Omit<ComponentProps<'div'>, 'children'> {
 	/** The pairs of the record; a falsy entry is skipped. */
 	entries: readonly (DataGridEntry | false | null | undefined)[];
-	/** What a boolean value reads as: [true, false]. */
-	booleanLabels?: readonly [yes: string, no: string];
-	/** What an empty value shows. */
-	emptyLabel?: string;
+	/** Its texts: what an empty value shows (`empty`), and what a boolean reads as (`yes`, `no`). */
+	labels?: Partial<UiTexts['dataGrid']>;
 }

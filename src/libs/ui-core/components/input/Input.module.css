@@ -1,0 +1,25 @@
+/* An Input that can be cleared: the input and its cross, the one of the selects. The rules
+   that change a class of another sheet (the control, the cross) go through the root, so they
+   win whatever the order of the sheets. */
+@layer ui.components {
+	.root {
+		position: relative;
+		display: block;
+		inline-size: 100%;
+
+		/* room for the cross while it is there */
+		& > .input[data-clearable] {
+			padding-inline-end: var(--ui-space-40);
+		}
+
+		/* a search box brings a cross of its own in some browsers: one is enough */
+		& > .input::-webkit-search-cancel-button {
+			display: none;
+		}
+
+		/* at the end of the field: there is no arrow to leave room for */
+		& > .clear {
+			inset-inline-end: var(--ui-space-8);
+		}
+	}
+}

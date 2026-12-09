@@ -2,7 +2,6 @@ import {
 	type ChangeEvent,
 	type ComponentProps,
 	type ReactNode,
-	useId,
 	useRef,
 	useState,
 } from 'react';
@@ -15,27 +14,29 @@ import { mergeRefs } from '../../internal/merge-refs.ts';
 import { plural } from '../../internal/plural.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { Button } from '../button/Button.tsx';
+import { Progress } from '../progress/Progress.tsx';
+import { useFileUploadField } from './file-upload.hook.ts';
 import { formatFileSize, isAccepted, isSameFile } from './file-upload.model.ts';
-import {
-	FileUploadBox,
-	fileUploadIds,
-	fileUploadState,
-} from './FileUploadBox.tsx';
+import { FileUploadBox, fileUploadState } from './FileUploadBox.tsx';
 import styles from './FileUpload.module.css';
 
 /**
  * Several files asked for: the FileUpload with `multiple` (see FileUpload). The
  * files chosen or dropped join a list, each with its size and its button to take it
- * away; the hidden input holds the whole list, so its form sends them all.
+ * away; the hidden input holds the whole list, so its form sends them all. With
+ * `getProgress`, a file whose upload the app tells of shows how far it is.
  *
  * @returns file upload of several files
  */
 export const FileUploadMultiple = ({
+	'aria-invalid': ariaInvalid,
 	id,
 	accept,
+	'aria-describedby': describedBy,
 	className,
 	disabled,
 	error,
+	getProgress,
 	label,
 	labels,
 	maxFiles,
@@ -43,15 +44,12 @@ export const FileUploadMultiple = ({
 	messages,
 	multiple: _multiple,
 	onChange,
-	onFilesChange,
+	onValueChange,
 	ref,
-	required = false,
+	required,
 	requirements,
 	...props
 }: FileUploadMultipleProps) => {
-	const generatedId = useId();
-	const inputId = id ?? generatedId;
-	const { errorId } = fileUploadIds(inputId);
 	const texts = { ...useTexts().fileUploadMultiple, ...defined(labels) };
 	const words = {
 		...useTexts().fileUploadMultipleMessages,
@@ -63,19 +61,28 @@ export const FileUploadMultiple = ({
 	const isTelling = useRef(false);
 	const [files, setFiles] = useState<readonly File[]>([]);
 	const [problems, setProblems] = useState<readonly string[]>([]);
-	const said = [...(error ? [error] : []), ...problems];
+	const hasMessage = Boolean(error) || problems.length > 0;
+	const field = useFileUploadField({
+		'aria-invalid': ariaInvalid,
+		id,
+		'aria-describedby': describedBy,
+		hasLabel: Boolean(label),
+		hasMessage,
+		hasRequirements: Boolean(requirements),
+		required,
+	});
 
 	/** Leaves the list in the input, so its form sends every file of it. */
 	const hold = (list: readonly File[]) => {
-		const field = input.current;
+		const target = input.current;
 
-		if (!field) return;
+		if (!target) return;
 
 		const transfer = new DataTransfer();
 
 		for (const file of list) transfer.items.add(file);
 
-		field.files = transfer.files;
+		target.files = transfer.files;
 	};
 
 	/** Tells of the list as the picker tells of a choice: a `change` that bubbles. */
@@ -90,7 +97,7 @@ export const FileUploadMultiple = ({
 		setProblems(refused);
 		hold(list);
 
-		if (list !== files) onFilesChange?.([...list]);
+		if (list !== files) onValueChange?.([...list]);
 	};
 
 	/** Adds the files that can be taken; says why of each one that cannot. */
@@ -136,7 +143,7 @@ export const FileUploadMultiple = ({
 
 		if (files.length > 0) {
 			setFiles([]);
-			onFilesChange?.([]);
+			onValueChange?.([]);
 		}
 	});
 
@@ -156,15 +163,16 @@ export const FileUploadMultiple = ({
 			action={action}
 			actionLabel={files.length > 0 ? texts.add : texts.choose}
 			className={className}
+			describes={field.describes}
 			disabled={disabled}
-			hasError={said.length > 0}
 			input={
 				<input
 					{...props}
+					{...field.inputProps}
 					accept={accept}
 					className={styles.input}
 					disabled={disabled}
-					id={inputId}
+					id={field.inputId}
 					multiple
 					onChange={handleChange}
 					onInvalid={(event) => {
@@ -175,48 +183,62 @@ export const FileUploadMultiple = ({
 						action.current?.focus();
 					}}
 					ref={mergeRefs(input, ref)}
-					required={required}
 					tabIndex={-1}
 					type='file'
 				/>
 			}
-			inputId={inputId}
+			inputId={field.inputId}
 			label={label}
+			labelId={field.labelId}
+			nameId={field.nameId}
 			onChoose={() => input.current?.click()}
 			onDropFiles={handleDrop}
-			required={required}
+			required={field.isRequired}
 			requirements={requirements}
-			state={fileUploadState(said.length > 0, files.length > 0)}
+			requirementsId={field.requirementsId}
+			state={fileUploadState(field.isInvalid, files.length > 0)}
 		>
 			{files.length > 0 && (
 				<ul aria-label={texts.list} className={styles.files}>
-					{files.map((file) => (
-						<li
-							className={styles.item}
-							key={`${file.name}-${file.size}-${file.lastModified}`}
-						>
-							<Icon name='check-circle' size='sm' />
-							<span className={styles.name}>{file.name}</span>
-							<span className={styles.size}>
-								{formatFileSize(file.size)}
-							</span>
-							<Button
-								disabled={disabled}
-								icon='trash'
-								iconOnly
-								onClick={() => remove(file)}
-								size='sm'
-								variant='ghost'
+					{files.map((file) => {
+						const progress = getProgress?.(file);
+
+						return (
+							<li
+								className={styles.item}
+								key={`${file.name}-${file.size}-${file.lastModified}`}
 							>
-								{texts.remove(file.name)}
-							</Button>
-						</li>
-					))}
+								<Icon name='check-circle' size='sm' />
+								<span className={styles.name}>{file.name}</span>
+								<span className={styles.size}>
+									{formatFileSize(file.size)}
+								</span>
+								<Button
+									disabled={disabled}
+									icon='trash'
+									iconOnly
+									onClick={() => remove(file)}
+									size='sm'
+									variant='ghost'
+								>
+									{texts.remove(file.name)}
+								</Button>
+								{progress !== undefined && (
+									<Progress
+										className={styles.progress}
+										label={texts.uploading(file.name)}
+										value={progress}
+									/>
+								)}
+							</li>
+						);
+					})}
 				</ul>
 			)}
-			{said.length > 0 && (
-				<div className={styles.error} id={errorId} role='alert'>
-					{said.map((problem) => (
+			{hasMessage && (
+				<div className={styles.error} id={field.errorId} role='alert'>
+					{error && <p className={styles.problem}>{error}</p>}
+					{problems.map((problem) => (
 						<p className={styles.problem} key={problem}>
 							{problem}
 						</p>
@@ -229,16 +251,16 @@ export const FileUploadMultiple = ({
 
 export interface FileUploadMultipleProps extends Omit<
 	ComponentProps<'input'>,
-	'children' | 'multiple' | 'type' | 'value'
+	'children' | 'defaultValue' | 'multiple' | 'type' | 'value'
 > {
-	/** The documents asked for («Exámenes»). */
-	label: ReactNode;
 	/** Asks for several files. */
 	multiple: true;
 	/** The files that can be taken, as the `accept` of a file input (`.pdf,image/*`). */
 	accept?: string;
 	/** What is wrong with the files, when only the server can tell. */
-	error?: string;
+	error?: ReactNode;
+	/** The documents asked for («Lab results»). Inside a Field, leave it out: the Field names the box. */
+	label?: ReactNode;
 	labels?: Partial<UiTexts['fileUploadMultiple']>;
 	/** How many files at most. */
 	maxFiles?: number;
@@ -247,6 +269,11 @@ export interface FileUploadMultipleProps extends Omit<
 	messages?: Partial<UiTexts['fileUploadMultipleMessages']>;
 	/** What the files must be, said before the attempt (format, size, how many). */
 	requirements?: ReactNode;
+	/**
+	 * How far the app's upload of a file of the list is, from 0 to 100; `undefined` for
+	 * one that is not being uploaded (no bar).
+	 */
+	getProgress?: (file: File) => number | undefined;
 	/** The files taken, after each change of the list. */
-	onFilesChange?: (files: File[]) => void;
+	onValueChange?: (files: File[]) => void;
 }

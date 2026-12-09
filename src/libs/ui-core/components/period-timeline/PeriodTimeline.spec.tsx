@@ -160,6 +160,40 @@ describe(PeriodTimeline, () => {
 		);
 	});
 
+	test('shows what it is given instead of an empty line, only without periods', () => {
+		const empty = <p>Sin licencias registradas</p>;
+		const { rerender } = render(
+			<PeriodTimeline
+				data-testid='timeline'
+				empty={empty}
+				label={LABEL}
+				periods={[]}
+				today={TODAY}
+			/>,
+		);
+
+		expect(screen.getByTestId('timeline')).toHaveTextContent(
+			'Sin licencias registradas',
+		);
+		expect(screen.queryByRole('list')).not.toBeInTheDocument();
+		// neither the axis nor the mark of today
+		expect(screen.getByTestId('timeline')).not.toHaveTextContent('Hoy');
+
+		rerender(
+			<PeriodTimeline
+				empty={empty}
+				label={LABEL}
+				periods={PERIODS}
+				today={TODAY}
+			/>,
+		);
+
+		expect(within(list()).getAllByRole('listitem')).toHaveLength(3);
+		expect(
+			screen.queryByText('Sin licencias registradas'),
+		).not.toBeInTheDocument();
+	});
+
 	test('takes the texts given and passes its class and ref', () => {
 		const ref = createRef<HTMLDivElement>();
 

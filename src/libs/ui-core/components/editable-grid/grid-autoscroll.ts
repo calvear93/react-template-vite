@@ -1,3 +1,5 @@
+import { clamp } from '../../internal/clamp.ts';
+
 /** How near an edge of the grid the pointer scrolls it, in px. */
 const EDGE = 36;
 
@@ -39,11 +41,8 @@ export const createAutoScroll = (
 		)
 			return;
 
-		const before = Math.min(1, Math.max(0, (top + EDGE - point.y) / EDGE));
-		const after = Math.min(
-			1,
-			Math.max(0, (point.y - (box.bottom - EDGE)) / EDGE),
-		);
+		const before = clamp((top + EDGE - point.y) / EDGE, 0, 1);
+		const after = clamp((point.y - (box.bottom - EDGE)) / EDGE, 0, 1);
 		const move = Math.round((after - before) * SPEED);
 
 		if (move === 0) return;
@@ -55,7 +54,7 @@ export const createAutoScroll = (
 		if (frame.scrollTop === from) return;
 
 		// the pointer may be out of the grid: the row at its edge is the one it reaches
-		onStep(point.x, Math.min(Math.max(point.y, top + 1), box.bottom - 2));
+		onStep(point.x, clamp(point.y, top + 1, box.bottom - 2));
 		request = requestAnimationFrame(step);
 	};
 

@@ -4,6 +4,7 @@ import {
 	type MouseEvent,
 	useEffect,
 	useEffectEvent,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from 'react';
@@ -28,6 +29,15 @@ const TYPEAHEAD_PAUSE = 500;
 export const retryKey = (id: string) => `\u0000retry:${id}`;
 
 const ITEM = '[role="treeitem"]';
+
+/** A row of the tree as drawn: a node in sight, or the row that loads its children again. */
+export interface TreeRow {
+	/** The node of the row; of a retry row, the node whose children failed. */
+	entry: VisibleNode;
+	isRetry: boolean;
+	/** What the row is known by: the id of its node, or `retryKey` of it. */
+	key: string;
+}
 
 /** The key a row of the tree is known by: its node's id, or the key of its retry row. */
 const keyOf = (item: HTMLElement) => {
@@ -82,20 +92,27 @@ export const useTree = ({
 	>(new Map());
 	const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
 	const [focused, setFocused] = useState<string>();
+	// the row the focus goes to while it is not in the page (a long tree draws a part of itself)
+	const [wanted, setWanted] = useState<string>();
 	const inFlight = useRef(new Map<string, AbortController>());
 	const typed = useRef({ at: 0, text: '' });
 	// the element of each row, by its key: one map for the life of the tree, written by the rows
 	const [items] = useState(() => new Map<string, HTMLElement>());
 
+	// What follows walks the tree, and is worked out again only when what it reads
+	// changes (the nodes, those loaded, the open ones, the checked ones), never for a
+	// move of the focus: the React Compiler keeps it by what it is made of. It stops
+	// doing so, with no warning, if one of these values is used by a function called
+	// while drawing after a hook (a `.map(() => places.get(…))` in what the hook
+	// returns did it): read them here, above the effects, or in the handlers.
 	const childrenOf: ChildrenOf = (node) =>
 		node.children ?? loaded.get(node.id);
 	const openIds = new Set(open);
-	const checkedSet = new Set(checkedIds);
 	const visible = visibleNodes(nodes, openIds, childrenOf);
 	const byId = new Map(visible.map((entry) => [entry.node.id, entry]));
 	// the state of every box in one pass, not a walk of each subtree for every node
 	const states = checkable
-		? checkStates(nodes, checkedSet, childrenOf)
+		? checkStates(nodes, new Set(checkedIds), childrenOf)
 		: undefined;
 
 	const isLoading = (node: TreeNode) =>
@@ -112,15 +129,25 @@ export const useTree = ({
 		.filter((node) => isLoading(node));
 
 	// the rows in sight in the order of the page (a node, then the row that loads it again)
-	const order = visible.flatMap(({ node }) =>
-		hasFailed(node) ? [node.id, retryKey(node.id)] : [node.id],
-	);
-	const places = new Map(order.map((key, index) => [key, index]));
+	const rows = visible.flatMap((entry): TreeRow[] => {
+		const row = { entry, isRetry: false, key: entry.node.id };
+
+		return hasFailed(entry.node)
+			? [row, { entry, isRetry: true, key: retryKey(entry.node.id) }]
+			: [row];
+	});
+	const places = new Map(rows.map((row, index) => [row.key, index]));
 	// the Tab stop: the node last focused while in sight, else the selected one, else the first
 	let tabStop = visible[0]?.node.id;
 
 	if (focused !== undefined && places.has(focused)) tabStop = focused;
 	else if (selected !== null && places.has(selected)) tabStop = selected;
+
+	// the rows a long tree keeps in the page: its Tab stop, and the row the focus goes to
+	const pinned = [
+		tabStop === undefined ? undefined : places.get(tabStop),
+		wanted === undefined ? undefined : places.get(wanted),
+	];
 
 	const loadedInto = useEffectEvent(
 		(node: TreeNode, children: readonly TreeNode[]) => {
@@ -184,9 +211,20 @@ export const useTree = ({
 		};
 	}, []);
 
+	/** Moves the focus to a row; one that is not in the page is drawn first, and then takes it. */
 	const focusItem = (key: string | undefined) => {
-		if (key !== undefined) items.get(key)?.focus();
+		if (key === undefined) return;
+
+		const item = items.get(key);
+
+		if (item) item.focus();
+		else setWanted(key);
 	};
+
+	// the row the focus was sent to is in the page now
+	useLayoutEffect(() => {
+		if (wanted !== undefined) items.get(wanted)?.focus();
+	}, [items, wanted]);
 
 	const setOpenNode = (node: TreeNode, isOpen: boolean) => {
 		if (isOpen === openIds.has(node.id)) return;
@@ -309,13 +347,10 @@ export const useTree = ({
 			if (!isOpen) return setOpenNode(node, true);
 
 			// the first node of its group (or the row that offers to load it again); none while it loads
-			const next = order[(places.get(node.id) ?? -2) + 1];
+			const next = rows[(places.get(node.id) ?? -2) + 1];
 
-			if (
-				next === retryKey(node.id) ||
-				byId.get(next ?? '')?.parentId === node.id
-			)
-				focusItem(next);
+			if (next && (next.isRetry || next.entry.parentId === node.id))
+				focusItem(next.key);
 
 			return;
 		}
@@ -341,16 +376,16 @@ export const useTree = ({
 	/** ↑ ↓ Home End: along what is in sight, in the order of the page (no walk of the page). */
 	const moveAlong = (key: string, from: string) => {
 		const index = places.get(from) ?? -1;
-		const moves: Record<string, string | undefined> = {
-			ArrowDown: order[index + 1],
-			ArrowUp: order[index - 1],
-			End: order.at(-1),
-			Home: order[0],
+		const moves: Record<string, TreeRow | undefined> = {
+			ArrowDown: rows[index + 1],
+			ArrowUp: rows[index - 1],
+			End: rows.at(-1),
+			Home: rows[0],
 		};
 
 		if (!(key in moves)) return false;
 
-		focusItem(moves[key]);
+		focusItem(moves[key]?.key);
 
 		return true;
 	};
@@ -432,9 +467,11 @@ export const useTree = ({
 
 		if (retryOf !== undefined) setFocused(retryKey(retryOf));
 		else if (node !== undefined) setFocused(node);
+
+		setWanted(undefined);
 	};
 
-	/** What a node says of itself: whether it opens and is open, loads, failed, is checked or selected. */
+	/** What a node says of itself: whether it opens and is open, loads, is checked or selected. */
 	const stateOf = (node: TreeNode) => {
 		const expandedState = isParent(node, childrenOf)
 			? openIds.has(node.id)
@@ -443,7 +480,6 @@ export const useTree = ({
 		return {
 			checked: states?.get(node.id),
 			expanded: expandedState,
-			hasFailed: hasFailed(node),
 			isLoading: isLoading(node),
 			selected:
 				selectable && !checkable ? selected === node.id : undefined,
@@ -451,11 +487,12 @@ export const useTree = ({
 	};
 
 	return {
-		childrenOf,
 		handleClick,
 		handleFocus,
 		handleKeyDown,
 		items,
+		pinned,
+		rows,
 		stateOf,
 		tabStop,
 	};

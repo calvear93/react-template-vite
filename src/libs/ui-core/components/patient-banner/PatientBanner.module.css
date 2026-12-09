@@ -1,4 +1,9 @@
-/* The banner sticks one pixel over the top edge of what scrolls: stuck, its top is clipped,
+/* A flag is a mark with an icon and its words; its tone (data-tone, from the severity) sets two
+   custom properties, and a high severity also thickens its edge, which forced colors keep. Folded,
+   the list is one line that takes the room the identity leaves (which then takes only what it
+   needs): the flags that do not fit keep their size but leave the line (data-overflow: out of the
+   flow, hidden), so they can be measured again when there is room.
+   The banner sticks one pixel over the top edge of what scrolls: stuck, its top is clipped,
    which is what the IntersectionObserver of its hook sees. Folded (data-compact='true') the
    same elements stay: the names of the facts are hidden from sight only, and the secondary
    facts (coverage, episode, details) leave the line. */
@@ -35,6 +40,189 @@
 			padding-block: var(--ui-space-4);
 			box-shadow: var(--ui-shadow-md);
 		}
+
+		&[data-deceased] {
+			border-inline-start: var(--ui-space-8) solid
+				var(--ui-color-foreground);
+		}
+	}
+
+	.flags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8);
+		align-items: center;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		.root[data-compact='true'] > & {
+			position: relative;
+			flex: 1 1 0;
+			flex-wrap: nowrap;
+			overflow: hidden;
+			min-inline-size: 8rem;
+		}
+	}
+
+	.flagItem {
+		display: flex;
+		flex: none;
+		min-inline-size: 0;
+
+		/* the first one gives way before it leaves: a count never stands alone */
+		&:first-child {
+			flex-shrink: 1;
+		}
+
+		&[data-overflow] {
+			position: absolute;
+			visibility: hidden;
+		}
+	}
+
+	.flagCard {
+		min-inline-size: 0;
+		max-inline-size: 100%;
+	}
+
+	.flag {
+		--ui-patient-flag-text: var(--ui-color-foreground);
+		--ui-patient-flag-fill: var(--ui-color-muted);
+		--ui-patient-flag-line: var(--ui-color-border);
+
+		display: inline-flex;
+		gap: var(--ui-space-4);
+		align-items: center;
+		min-inline-size: 0;
+		max-inline-size: 100%;
+		margin: 0;
+		padding: 1px var(--ui-space-8);
+		color: var(--ui-patient-flag-text);
+		font: inherit;
+		font-weight: 600;
+		font-size: var(--ui-font-size-12);
+		line-height: 1.55;
+		background-color: var(--ui-patient-flag-fill);
+		border: 1px solid var(--ui-patient-flag-line);
+		border-radius: var(--ui-radius-full);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+
+		&[data-tone='danger'] {
+			--ui-patient-flag-text: var(--ui-color-danger-text);
+			--ui-patient-flag-fill: var(--ui-color-danger-subtle);
+			--ui-patient-flag-line: var(--ui-color-danger-line);
+
+			font-weight: bold;
+			border-width: 2px;
+			padding-block: 0;
+		}
+
+		&[data-tone='warning'] {
+			--ui-patient-flag-text: var(--ui-color-warning-text);
+			--ui-patient-flag-fill: var(--ui-color-warning-subtle);
+			--ui-patient-flag-line: var(--ui-color-warning-text);
+		}
+
+		&[data-tone='info'] {
+			--ui-patient-flag-text: var(--ui-color-info-text);
+			--ui-patient-flag-fill: var(--ui-color-info-subtle);
+			--ui-patient-flag-line: var(--ui-color-info-text);
+		}
+
+		&[data-kind='deceased'] {
+			--ui-patient-flag-text: var(--ui-color-card);
+			--ui-patient-flag-fill: var(--ui-color-foreground);
+			--ui-patient-flag-line: var(--ui-color-foreground);
+
+			font-weight: bold;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+
+			@media (forced-colors: active) {
+				border-width: 2px;
+				padding-block: 0;
+			}
+		}
+
+		& > svg {
+			flex: none;
+		}
+	}
+
+	button.flag {
+		cursor: help;
+
+		/* inside its edge: the line of a folded banner clips what goes out of it */
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: calc(var(--ui-ring-width) * -1);
+		}
+	}
+
+	.flagLabel {
+		min-inline-size: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.severity {
+		color: var(--ui-color-muted-foreground);
+		font-weight: 600;
+		font-size: var(--ui-font-size-12);
+	}
+
+	.more {
+		display: inline-flex;
+		align-items: center;
+		margin: 0;
+		padding: 1px var(--ui-space-8);
+		color: var(--ui-color-foreground);
+		font: inherit;
+		font-weight: bold;
+		font-size: var(--ui-font-size-12);
+		line-height: 1.55;
+		background-color: var(--ui-color-card);
+		border: 1px solid var(--ui-color-input);
+		border-radius: var(--ui-radius-full);
+		cursor: pointer;
+		font-variant-numeric: tabular-nums;
+
+		&:hover {
+			background-color: var(--ui-color-muted);
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: calc(var(--ui-ring-width) * -1);
+		}
+	}
+
+	.rest {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		max-inline-size: min(320px, calc(100vw - var(--ui-space-48)));
+	}
+
+	.restItem {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-4) var(--ui-space-8);
+		align-items: center;
+	}
+
+	.restDetail {
+		flex-basis: 100%;
+		font-size: var(--ui-font-size-13);
+		line-height: 1.5;
 	}
 
 	.avatar {
@@ -52,6 +240,11 @@
 			flex-direction: row;
 			gap: var(--ui-space-16);
 			align-items: center;
+		}
+
+		/* with flags, the line is theirs: the identity takes what it needs, and gives way first */
+		.root[data-compact='true'][data-flags] > & {
+			flex: 0 1 auto;
 		}
 	}
 
@@ -156,6 +349,19 @@
 
 		.root[data-compact='true'] > & {
 			flex: none;
+		}
+	}
+}
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.actions {
+			display: none;
+		}
+
+		.root[data-sticky] {
+			position: static;
 		}
 	}
 }

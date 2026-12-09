@@ -66,8 +66,9 @@ export interface SpinnerProps extends Omit<ComponentProps<'span'>, 'children'> {
 	/** `sm` (16 px, inside a control), `md` (24 px) or `lg` (40 px). */
 	size?: SpinnerSize;
 	/**
-	 * `brand`: the two tones of the app. `current`: both in the color of the text, for a
-	 * surface of a color (a filled button).
+	 * `brand`: the two tones of the app. `current`: both in the color of the text, for
+	 * a surface of a color (a filled button). None of the kit's `Tone`s: a wait is not a
+	 * state, and these two are ways to draw it.
 	 */
 	tone?: 'brand' | 'current';
 	/** Its drawing: one of `SPINNER_VARIANTS`. */

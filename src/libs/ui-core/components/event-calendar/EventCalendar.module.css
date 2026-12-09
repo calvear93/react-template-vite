@@ -1,0 +1,678 @@
+/* The root is a container: under 640px of its own width the month shows dots and the list of
+   the anchored day instead of the lanes, and the week (always as wide as its columns need)
+   scrolls sideways with the hours kept at its edge. A bar of several days is in the cell of its
+   first day and --ui-ecal-span days wide, in the lane --ui-ecal-lane of the --ui-ecal-rows of
+   its week; a block of the week is placed by --ui-ecal-top / -height / -lane / -lanes over
+   --ui-ecal-hours hours. A tone sets --ui-ecal-fill, --ui-ecal-line and --ui-ecal-ink. */
+@layer ui.components {
+	.root {
+		--ui-ecal-axis: 3.5rem;
+		--ui-ecal-column: 6.5rem;
+		--ui-ecal-hour: 3rem;
+		--ui-ecal-lane-size: 1.5rem;
+
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+		min-inline-size: 0;
+		font-family: var(--ui-font-body);
+		container-type: inline-size;
+	}
+
+	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8) var(--ui-space-12);
+		align-items: center;
+	}
+
+	.navigation {
+		display: flex;
+		gap: var(--ui-space-4);
+		align-items: center;
+	}
+
+	.title {
+		flex: 1;
+		min-inline-size: 12rem;
+		color: var(--ui-color-foreground);
+		font-weight: 600;
+		font-size: var(--ui-font-size-16);
+
+		&:first-letter {
+			text-transform: uppercase;
+		}
+	}
+
+	/* the month */
+	.month {
+		display: flex;
+		flex-direction: column;
+		background-color: var(--ui-color-card);
+		border: 1px solid var(--ui-color-line);
+		border-radius: var(--ui-radius-surface);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+	}
+
+	.weekdays,
+	.week {
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+	}
+
+	.weekday {
+		padding: var(--ui-space-8);
+		overflow: hidden;
+		color: var(--ui-color-foreground-soft);
+		font-weight: 600;
+		font-size: var(--ui-font-size-12);
+		text-transform: capitalize;
+
+		@container (width < 640px) {
+			text-align: center;
+			padding-inline: 0;
+		}
+	}
+
+	.week {
+		border-block-start: 1px solid var(--ui-color-line);
+	}
+
+	.cell,
+	.headCell {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-2);
+		min-inline-size: 0;
+		padding-block-end: var(--ui-space-4);
+		border-inline-start: 1px solid var(--ui-color-line);
+
+		&[aria-selected='true'] {
+			box-shadow: inset 0 0 0 2px var(--ui-color-control-checked);
+
+			@media (forced-colors: active) {
+				outline: 2px solid Highlight;
+				outline-offset: -2px;
+			}
+		}
+	}
+
+	.cell {
+		min-block-size: 7.5rem;
+
+		@container (width < 640px) {
+			min-block-size: 3.5rem;
+			padding-block-end: 0;
+		}
+
+		&:first-child {
+			border-inline-start-color: transparent;
+		}
+
+		&[data-outside] {
+			background-color: var(--ui-color-surface-2);
+		}
+	}
+
+	.dayHead {
+		display: flex;
+		align-items: center;
+		padding: var(--ui-space-4);
+	}
+
+	.dayName {
+		color: var(--ui-color-foreground-soft);
+		font-weight: 600;
+		font-size: var(--ui-font-size-12);
+		text-transform: capitalize;
+	}
+
+	.dayNumber {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: var(--ui-radius-full);
+		min-inline-size: 1.75rem;
+		block-size: 1.75rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* over the slot of its cell */
+	.day {
+		position: relative;
+		z-index: var(--ui-z-raised);
+		display: inline-flex;
+		gap: var(--ui-space-4);
+		align-items: center;
+		margin: 0;
+		padding: 0;
+		color: var(--ui-color-foreground);
+		font-size: var(--ui-font-size-13);
+		font-family: inherit;
+		background: none;
+		border: 0;
+		border-radius: var(--ui-radius-base);
+		cursor: pointer;
+
+		&:hover > .dayNumber {
+			background-color: var(--ui-color-hover);
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: -2px;
+		}
+
+		/* today: a filled disc and a heavier number; a ring where colours are forced */
+		&[aria-current='date'] > .dayNumber {
+			color: var(--ui-color-primary-foreground);
+			font-weight: bold;
+			background-color: var(--ui-color-primary-fill);
+			outline: 2px solid transparent;
+			outline-offset: -2px;
+		}
+
+		&:disabled {
+			cursor: not-allowed;
+			opacity: var(--ui-opacity-disabled);
+		}
+	}
+
+	.cell[data-outside] .dayNumber {
+		color: var(--ui-color-foreground-faint);
+	}
+
+	.monthHead {
+		@container (width < 640px) {
+			flex: 1;
+			padding: 0;
+		}
+
+		& > .day {
+			@container (width < 640px) {
+				flex: 1;
+				flex-direction: column;
+				gap: var(--ui-space-2);
+				align-self: stretch;
+				justify-content: center;
+			}
+		}
+	}
+
+	.weekDayHead {
+		justify-content: center;
+
+		& > .day {
+			flex-direction: column;
+			gap: 0;
+			padding-inline: var(--ui-space-8);
+		}
+	}
+
+	.dots {
+		display: none;
+		gap: var(--ui-space-2);
+		align-items: center;
+
+		@container (width < 640px) {
+			display: inline-flex;
+		}
+	}
+
+	.count {
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-11);
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* the whole cell, under its day and its events */
+	.daySlot {
+		position: absolute;
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-end;
+		margin: 0;
+		padding: var(--ui-space-8);
+		color: var(--ui-color-foreground-soft);
+		background: none;
+		border: 0;
+		cursor: pointer;
+		inset: 0;
+
+		&:hover {
+			background-color: var(--ui-color-hover);
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: -4px;
+		}
+	}
+
+	/* a narrow month has the day over the whole cell: a new event is asked under the grid */
+	.cell > .daySlot {
+		@container (width < 640px) {
+			display: none;
+		}
+	}
+
+	.lanes {
+		display: grid;
+		grid-template-rows: repeat(
+			var(--ui-ecal-rows),
+			var(--ui-ecal-lane-size)
+		);
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ui-space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		.cell > & {
+			@container (width < 640px) {
+				display: none;
+			}
+		}
+	}
+
+	.cell > .more {
+		margin-inline: var(--ui-space-4);
+
+		@container (width < 640px) {
+			display: none;
+		}
+	}
+
+	/* an event, and the dot that stands for it */
+	.event,
+	.dot {
+		--ui-ecal-fill: var(--ui-color-muted);
+		--ui-ecal-line: var(--ui-color-neutral-400);
+		--ui-ecal-ink: var(--ui-color-foreground);
+
+		&[data-tone='brand'] {
+			--ui-ecal-fill: var(--ui-color-primary-fill);
+			--ui-ecal-line: var(--ui-color-primary-fill);
+			--ui-ecal-ink: var(--ui-color-primary-foreground);
+		}
+
+		&[data-tone='info'] {
+			--ui-ecal-fill: var(--ui-color-info-subtle);
+			--ui-ecal-line: var(--ui-color-info-strong);
+			--ui-ecal-ink: var(--ui-color-info-text);
+		}
+
+		&[data-tone='success'] {
+			--ui-ecal-fill: var(--ui-color-success-subtle);
+			--ui-ecal-line: var(--ui-color-success-strong);
+			--ui-ecal-ink: var(--ui-color-success-text);
+		}
+
+		&[data-tone='warning'] {
+			--ui-ecal-fill: var(--ui-color-warning-subtle);
+			--ui-ecal-line: var(--ui-color-warning-strong);
+			--ui-ecal-ink: var(--ui-color-warning-text);
+		}
+
+		&[data-tone='danger'] {
+			--ui-ecal-fill: var(--ui-color-danger-subtle);
+			--ui-ecal-line: var(--ui-color-danger-strong);
+			--ui-ecal-ink: var(--ui-color-danger-text);
+		}
+	}
+
+	/* a border, not a background: it stays where colours are forced */
+	.dot {
+		border: 3px solid var(--ui-ecal-line);
+		border-radius: var(--ui-radius-full);
+	}
+
+	.event {
+		display: flex;
+		flex: 1;
+		gap: var(--ui-space-4);
+		align-items: center;
+		min-inline-size: 0;
+		margin: 0;
+		padding: 0 var(--ui-space-8);
+		overflow: hidden;
+		color: var(--ui-color-foreground);
+		font-size: var(--ui-font-size-12);
+		font-family: inherit;
+		text-align: start;
+		background: none;
+		border: 1px solid transparent;
+		border-radius: var(--ui-radius-base);
+		cursor: pointer;
+		transition: box-shadow var(--ui-duration-fast) var(--ui-easing-default);
+
+		&:hover {
+			box-shadow: var(--ui-shadow-md);
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 1px;
+		}
+
+		&[data-kind='bar'],
+		&[data-kind='block'] {
+			color: var(--ui-ecal-ink);
+			background-color: var(--ui-ecal-fill);
+			border-color: var(--ui-ecal-line);
+
+			@media (forced-colors: active) {
+				border-color: CanvasText;
+			}
+		}
+
+		&[data-kind='bar'] {
+			font-weight: 600;
+		}
+
+		&[data-kind='chip'] {
+			padding-inline: var(--ui-space-4);
+
+			&:before {
+				flex: none;
+				border: 4px solid var(--ui-ecal-line);
+				border-radius: var(--ui-radius-full);
+				content: '';
+			}
+
+			&:hover {
+				background-color: var(--ui-color-hover);
+				box-shadow: none;
+			}
+		}
+
+		&[data-kind='block'] {
+			flex-direction: column;
+			gap: 1px;
+			align-items: flex-start;
+			padding: var(--ui-space-2) var(--ui-space-4);
+			border-inline-start-width: 4px;
+		}
+
+		&[data-kind='row'] {
+			--ui-ecal-time-size: 6.5rem;
+			--ui-ecal-detail-size: 100%;
+			--ui-ecal-detail-ink: var(--ui-color-foreground-soft);
+
+			flex-wrap: wrap;
+			gap: var(--ui-space-2) var(--ui-space-8);
+			padding: var(--ui-space-8);
+			font-size: var(--ui-font-size-14);
+			border-color: var(--ui-color-line);
+			border-inline-start: 4px solid var(--ui-ecal-line);
+			min-block-size: 2.75rem;
+
+			@media (forced-colors: active) {
+				border-color: CanvasText;
+			}
+		}
+	}
+
+	.eventTime {
+		flex: none;
+		font-size: var(--ui-font-size-11);
+		inline-size: var(--ui-ecal-time-size, auto);
+		font-variant-numeric: tabular-nums;
+
+		&:first-letter {
+			text-transform: uppercase;
+		}
+	}
+
+	.eventTime,
+	.eventTitle,
+	.eventDetail {
+		max-inline-size: 100%;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.eventTitle {
+		min-inline-size: 0;
+		font-weight: 600;
+	}
+
+	.eventDetail {
+		color: var(--ui-ecal-detail-ink, inherit);
+		font-size: var(--ui-font-size-12);
+		inline-size: var(--ui-ecal-detail-size, auto);
+	}
+
+	/* a short block has room for one line: what the event is, before when (its place on the
+	   hours already says it). Its lines keep their height, so the ones that do not fit are cut
+	   whole instead of all of them squeezed */
+	.event[data-kind='block'] > * {
+		flex: none;
+	}
+
+	.event[data-kind='block'] > .eventTime {
+		order: 1;
+	}
+
+	/* as wide as its days: each cell is its content and one line of border */
+	.lane {
+		position: relative;
+		z-index: var(--ui-z-raised);
+		display: flex;
+		grid-row: var(--ui-ecal-lane);
+		min-inline-size: 0;
+		margin-inline: var(--ui-space-2);
+		inline-size: calc(var(--ui-ecal-span) * (100% + 1px) - 5px);
+
+		&[data-before] > .event {
+			border-start-start-radius: 0;
+			border-end-start-radius: 0;
+		}
+
+		&[data-after] > .event {
+			border-start-end-radius: 0;
+			border-end-end-radius: 0;
+		}
+	}
+
+	.list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.listItem {
+		display: flex;
+	}
+
+	/* the day under a narrow month */
+	.agenda {
+		display: none;
+
+		@container (width < 640px) {
+			display: flex;
+			flex-direction: column;
+			gap: var(--ui-space-8);
+		}
+	}
+
+	.agendaHead {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8);
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.agendaTitle {
+		font-weight: 600;
+		font-size: var(--ui-font-size-14);
+
+		&:first-letter {
+			text-transform: uppercase;
+		}
+	}
+
+	.none {
+		margin: 0;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-14);
+	}
+
+	/* the week */
+	.scroll {
+		overflow-x: auto;
+		background-color: var(--ui-color-card);
+		border: 1px solid var(--ui-color-line);
+		border-radius: var(--ui-radius-surface);
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+	}
+
+	.weekBody {
+		min-inline-size: min-content;
+	}
+
+	.weekRow,
+	.times {
+		display: grid;
+		grid-template-columns:
+			var(--ui-ecal-axis)
+			repeat(7, minmax(var(--ui-ecal-column), 1fr));
+	}
+
+	.weekRow {
+		border-block-end: 1px solid var(--ui-color-line);
+	}
+
+	/* over the bars and the days that scroll under them */
+	.corner,
+	.axis {
+		position: sticky;
+		z-index: calc(var(--ui-z-raised) + 1);
+		background-color: var(--ui-color-card);
+		inset-inline-start: 0;
+	}
+
+	.corner {
+		display: flex;
+		align-items: flex-end;
+		justify-content: flex-end;
+		padding: var(--ui-space-4) var(--ui-space-8);
+		color: var(--ui-color-muted-foreground);
+		font-size: var(--ui-font-size-11);
+		line-height: 1.2;
+		text-align: end;
+	}
+
+	.axis {
+		block-size: calc(var(--ui-ecal-hours) * var(--ui-ecal-hour));
+		margin-block: var(--ui-space-12);
+	}
+
+	.hour,
+	.nowTime {
+		position: absolute;
+		inset-inline: 0;
+		padding-inline-end: var(--ui-space-8);
+		color: var(--ui-color-muted-foreground);
+		font-size: var(--ui-font-size-12);
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		text-align: end;
+		translate: 0 -50%;
+	}
+
+	.nowTime {
+		z-index: var(--ui-z-raised);
+		color: var(--ui-color-danger-text);
+		font-weight: 600;
+		background-color: var(--ui-color-card);
+		padding-block: var(--ui-space-2);
+	}
+
+	.column {
+		position: relative;
+		margin-block: var(--ui-space-12);
+		background-image: repeating-linear-gradient(
+			to bottom,
+			var(--ui-color-line-soft) 0 1px,
+			transparent 1px var(--ui-ecal-hour)
+		);
+		border-inline-start: 1px solid var(--ui-color-line);
+		block-size: calc(var(--ui-ecal-hours) * var(--ui-ecal-hour));
+	}
+
+	/* over the hours to press, which take what the events leave free */
+	.events {
+		position: absolute;
+		z-index: var(--ui-z-raised);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		pointer-events: none;
+		inset: 0;
+	}
+
+	.item {
+		position: absolute;
+		display: flex;
+		padding: 1px var(--ui-space-2);
+		pointer-events: auto;
+		inset-block-start: var(--ui-ecal-top);
+		block-size: var(--ui-ecal-height);
+		min-block-size: 1.25rem;
+		inset-inline-start: calc(
+			100% * var(--ui-ecal-lane) / var(--ui-ecal-lanes)
+		);
+		inline-size: calc(100% / var(--ui-ecal-lanes));
+	}
+
+	.hourSlot {
+		display: block;
+		margin: 0;
+		padding: 0;
+		background: none;
+		border: 0;
+		cursor: pointer;
+		inline-size: 100%;
+		block-size: var(--ui-ecal-hour);
+
+		&:hover {
+			background-color: var(--ui-color-hover);
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: -2px;
+		}
+	}
+
+	/* a line with a dot at its start: a shape, not only a colour */
+	.now {
+		position: absolute;
+		border-block-start: 2px solid var(--ui-color-danger-strong);
+		pointer-events: none;
+		inset-inline: 0;
+
+		&:before {
+			position: absolute;
+			border: 4px solid var(--ui-color-danger-strong);
+			border-radius: var(--ui-radius-full);
+			content: '';
+			inset-block-start: -5px;
+			inset-inline-start: -4px;
+		}
+	}
+}

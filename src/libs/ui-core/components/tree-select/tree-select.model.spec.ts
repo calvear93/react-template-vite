@@ -104,6 +104,48 @@ describe(filterTree, () => {
 		);
 	});
 
+	test('matches by words, in any order: «perez juan» finds «Juan Pérez»', () => {
+		const people: TreeNode[] = [
+			{
+				id: 'team',
+				label: 'Equipo',
+				children: [
+					{ id: 'jp', label: 'Juan Pérez' },
+					{ id: 'js', label: 'Juan Soto' },
+				],
+			},
+		];
+
+		expect(
+			ids(filterTree(people, new Map(), 'perez juan').nodes),
+		).toStrictEqual(['team', 'jp']);
+	});
+
+	test('finds a word in the label and another in the description', () => {
+		expect(
+			ids(filterTree(NODES, LOADED, 's33 esguince').nodes),
+		).toStrictEqual(['S00', 'S30', 'S33']);
+	});
+
+	test('searches a node again when its label changes', () => {
+		const node = { id: 'a', label: 'Cadera' };
+
+		expect(filterTree([node], new Map(), 'cadera').nodes).toHaveLength(1);
+
+		node.label = 'Rodilla';
+
+		expect(filterTree([node], new Map(), 'rodilla').nodes).toHaveLength(1);
+	});
+
+	test('filters once for the same nodes and search', () => {
+		expect(filterTree(NODES, LOADED, 'pelvis')).toBe(
+			filterTree(NODES, LOADED, 'pelvis'),
+		);
+		expect(filterTree(NODES, LOADED, 'pelvis')).not.toBe(
+			filterTree(NODES, new Map(), 'pelvis'),
+		);
+	});
+
 	test('keeps a node still to load that matches, ready to load', () => {
 		const { nodes } = filterTree(NODES, new Map(), 'osteo');
 

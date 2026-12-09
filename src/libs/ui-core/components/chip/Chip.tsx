@@ -1,12 +1,15 @@
 import { type ComponentProps } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import styles from './Chip.module.css';
 
 /**
  * A tag for a choice already made: a filter applied, a person added. With `onRemove`
- * it carries a button that says what it removes. `count` adds a number.
+ * it carries a button that says what it removes («Remove Anna Schmidt»; `labels.remove`
+ * names it another way). `count` adds a number.
  *
  * @example
  * ```tsx
@@ -20,17 +23,15 @@ export const Chip = ({
 	children,
 	className,
 	count,
+	labels,
 	onRemove,
-	removeLabel,
 	size = 'md',
 	...props
 }: ChipProps) => {
-	const texts = useTexts().chip;
-	const removeName =
-		removeLabel ??
-		(typeof children === 'string'
-			? texts.removeItem(children)
-			: texts.remove);
+	const texts = { ...useTexts().chip, ...defined(labels) };
+	const removeName = texts.remove(
+		typeof children === 'string' ? children : '',
+	);
 
 	return (
 		<span
@@ -63,8 +64,8 @@ export const Chip = ({
 export interface ChipProps extends ComponentProps<'span'> {
 	/** A number next to the label. */
 	count?: number;
-	/** The name of the remove button. Default: «Remove» and the chip's text. */
-	removeLabel?: string;
+	/** Its texts: `remove` names the remove button from the chip's text (`''` when it is not a text). */
+	labels?: Partial<UiTexts['chip']>;
 	size?: 'md' | 'sm';
 	/** Makes the chip removable. */
 	onRemove?: () => void;

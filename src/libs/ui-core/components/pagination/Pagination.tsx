@@ -3,6 +3,7 @@ import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { type IconName } from '../../icon/icon.registry.ts';
 import { Anchor } from '../../internal/anchor/Anchor.tsx';
+import { clamp } from '../../internal/clamp.ts';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
 import { Button } from '../button/Button.tsx';
@@ -38,7 +39,7 @@ export const Pagination = ({
 }: PaginationProps) => {
 	const texts = { ...useTexts().pagination, ...defined(labels) };
 	const total = Math.max(Math.trunc(pages) || 1, 1);
-	const current = Math.min(Math.max(Math.trunc(page) || 1, 1), total);
+	const current = clamp(Math.trunc(page) || 1, 1, total);
 
 	const control = (
 		target: number,

@@ -98,3 +98,12 @@
 		margin-block-start: auto;
 	}
 }
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.root {
+			break-inside: avoid;
+		}
+	}
+}

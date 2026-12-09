@@ -1,10 +1,12 @@
 import { type ReactNode, useId, useRef } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import { Modal, type ModalProps } from '../../internal/modal/Modal.tsx';
 import { Button } from '../button/Button.tsx';
-import { DialogToneIcon } from './AlertDialog.tsx';
+import { DialogToneIcon } from './AlertDialog.icon.tsx';
 import { type ChoiceOption, type DialogTone } from './dialogs.context.ts';
 import styles from './AlertDialog.module.css';
 
@@ -40,18 +42,18 @@ const variantOf = (option: ChoiceOption, isMain: boolean) => {
  * @returns choice dialog
  */
 export const ChoiceDialog = <Value extends string = string>({
-	cancelLabel,
 	children,
 	className,
+	labels,
 	onChoose,
 	onOpenChange,
 	options,
 	title,
-	tone = 'default',
+	tone = 'neutral',
 	...props
 }: ChoiceDialogProps<Value>) => {
-	const texts = useTexts().choiceDialog;
 	const id = useId();
+	const texts = { ...useTexts().choiceDialog, ...defined(labels) };
 	const cancel = useRef<HTMLButtonElement>(null);
 	const isList =
 		options.length > 3 || options.some((option) => option.description);
@@ -124,7 +126,7 @@ export const ChoiceDialog = <Value extends string = string>({
 						ref={cancel}
 						variant='ghost'
 					>
-						{cancelLabel ?? texts.cancel}
+						{texts.cancel}
 					</Button>
 					{!isList &&
 						options.map((option, index) => (
@@ -159,7 +161,7 @@ export interface ChoiceDialogProps<Value extends string = string> extends Omit<
 	options: readonly ChoiceOption<Value>[];
 	/** The question: the name of the dialog. */
 	title: ReactNode;
-	cancelLabel?: string;
+	labels?: Partial<UiTexts['choiceDialog']>;
 	tone?: DialogTone;
 	onChoose?: (value: Value) => void;
 }

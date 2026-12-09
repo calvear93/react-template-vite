@@ -43,9 +43,11 @@ and **only the results reload**:
 
 - read them from `useSearchParams` and write them with `setParams(next, { replace: true })` — no
   history entry per filter, so going back leaves the page;
-- the hook that loads the results keeps the last rows while it reloads; the page shows that with
-  `LoadingOverlay` around the results only (it makes its content inert: never put the filters in
-  it), and drops an answer overtaken by a later change;
+- the hook that loads the results keeps the last rows while it reloads; a `DataTable` shows that
+  with `status='loading'` (its rows stay, out of reach, and its head keeps working) and a failure
+  with `status='error'` + `onRetry`; any other results go in a `LoadingOverlay` around them only
+  (it makes its content inert: never put the filters in it). An answer overtaken by a later
+  change is dropped;
 - never unmount the filters to show the loading: no early `return <Loading />` for the page, no
   `key` derived from the filters, no Suspense boundary or `loading` fallback around them (they
   flicker, lose the focus and what was typed).

@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useEffect, useState } from 'react';
+import { nextEnabled } from '../../internal/listbox/listbox.model.ts';
 import { revealOption } from '../../internal/listbox/use-list-window.hook.ts';
 import { optionId } from '../../internal/listbox/use-listbox.hook.ts';
 import { type CommandAction, groupActions } from './command-palette.model.ts';
@@ -55,16 +56,7 @@ export const useCommandPalette = ({
 	};
 
 	/** The next result that can run, forwards or backwards; where it is at the end. */
-	const next = (step: -1 | 1) => {
-		for (
-			let index = active + step;
-			index >= 0 && index < results.length;
-			index += step
-		)
-			if (!results[index]?.disabled) return index;
-
-		return active;
-	};
+	const next = (step: -1 | 1) => nextEnabled(results, active, step);
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

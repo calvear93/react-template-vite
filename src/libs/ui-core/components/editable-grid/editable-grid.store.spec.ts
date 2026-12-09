@@ -405,4 +405,70 @@ describe(createGridStore, () => {
 
 		expect(store.totals().errors).toBe(0);
 	});
+
+	test('marks many rows by where they came from: the first one each error names, by the keys it gives', () => {
+		const TOTAL = 2000;
+		let reads = 0;
+		// two sheets of 1000 lines: a line alone names the one of the first sheet
+		const sources = Array.from({ length: TOTAL }, (_, index) => ({
+			sheet: index < TOTAL / 2 ? 'P1' : 'P2',
+			get line() {
+				reads += 1;
+
+				return (index % (TOTAL / 2)) + 1;
+			},
+		}));
+		const store = createGridStore(
+			{ columns: COLUMNS, emptyRows: 0, maxRows: TOTAL + 10 },
+			[
+				...sources.map((source, index) => ({
+					code: `C${index}`,
+					source,
+				})),
+				// a row with no sheet, and one typed in the grid: no source at all
+				{ code: 'last', source: { line: 5000 } },
+				{ code: 'typed' },
+			],
+		);
+		const marked = () =>
+			store
+				.rows()
+				.flatMap((row, index) =>
+					store.viewOf(index)?.error
+						? [`${row.cells.code}: ${store.viewOf(index)?.error}`]
+						: [],
+				);
+
+		store.markErrors(
+			sources.map(({ sheet }, index) => ({
+				message: `E${index}`,
+				// as a text: a server sends back what it read
+				source: { line: String((index % (TOTAL / 2)) + 1), sheet },
+			})),
+		);
+
+		expect(marked()).toStrictEqual(
+			sources.map((_, index) => `C${index}: E${index}`),
+		);
+		// each row is read once for the index, not once per error
+		expect(reads).toBeLessThanOrEqual(TOTAL * 2);
+
+		store.markErrors([
+			{ message: 'by line', source: { line: 7 } },
+			{ message: 'by sheet', source: { sheet: 'P2' } },
+			{ message: 'no sheet', source: { line: 5000, sheet: '' } },
+			{ message: 'nowhere', source: { line: 7, sheet: 'P9' } },
+			{ message: 'unknown key', source: { page: 1 } },
+			// the last error of a row is the one it keeps
+			{ message: 'by both', source: { line: 7, sheet: 'P1' } },
+			{ message: 'by row', row: 3 },
+		]);
+
+		expect(marked()).toStrictEqual([
+			'C2: by row',
+			'C6: by both',
+			'C1000: by sheet',
+			'last: no sheet',
+		]);
+	});
 });

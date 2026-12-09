@@ -64,6 +64,7 @@ export const useTreeSelect = ({
 	const [expanded, setExpanded] = useState<readonly string[]>([]);
 	const [loaded, setLoaded] = useState<LoadedChildren>(new Map());
 	const index = indexNodes(nodes, loaded);
+	// the same answer `search` got for this text: the tree is filtered once for each
 	const shown = filterTree(nodes, loaded, query);
 	// several: a checked parent stands for all it holds
 	const named = checkable ? topChecked(values, index) : values;
@@ -202,11 +203,12 @@ export const useTreeSelect = ({
 			isSpaceTaken.current = false;
 		},
 		search: (text: string) => {
+			const { expand } = filterTree(nodes, loaded, text);
+
 			setQuery(text);
 			// what matches is in sight: the nodes above it open
-			setExpanded((current) =>
-				union(current, filterTree(nodes, loaded, text).expand),
-			);
+			if (expand.length > 0)
+				setExpanded((current) => union(current, expand));
 		},
 		toggle: () => {
 			if (isOpen) close(false);

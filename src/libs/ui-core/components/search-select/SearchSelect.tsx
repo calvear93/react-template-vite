@@ -1,11 +1,9 @@
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { defined } from '../../internal/defined.ts';
 import { type FieldControlProps } from '../../internal/field/use-field-control.hook.ts';
 import { type ListItem } from '../../internal/listbox/listbox.model.ts';
-import {
-	ListPicker,
-	type ListPickerTexts,
-} from '../../internal/listbox/ListPicker.tsx';
+import { ListPicker } from '../../internal/listbox/ListPicker.tsx';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
 
 /**
@@ -48,6 +46,7 @@ export const SearchSelect = ({
 		onChange: onValueChange,
 		value,
 	});
+	const texts = { ...useTexts().searchSelect, ...defined(labels) };
 
 	return (
 		<ListPicker
@@ -55,12 +54,9 @@ export const SearchSelect = ({
 			multiple={false}
 			onReset={() => setSelected(defaultValue)}
 			onValuesChange={([picked = '']) => setSelected(picked)}
+			placeholder={placeholder ?? texts.placeholder}
 			searchable
-			texts={{
-				...useTexts().searchSelect,
-				...defined(labels),
-				...(placeholder !== undefined && { placeholder }),
-			}}
+			texts={texts}
 			values={selected === '' ? [] : [selected]}
 		/>
 	);
@@ -83,10 +79,10 @@ export interface SearchSelectProps extends FieldControlProps {
 	/** The value it starts with, and goes back to when its form is reset. */
 	defaultValue?: string;
 	disabled?: boolean;
-	labels?: Partial<ListPickerTexts>;
+	labels?: Partial<Omit<UiTexts['searchSelect'], 'placeholder'>>;
 	/** The name the value is sent with. */
 	name?: string;
-	/** Shown while nothing is picked. */
+	/** Shown while nothing is picked. Default: «Select…». */
 	placeholder?: string;
 	size?: 'lg' | 'md' | 'sm';
 	/** The value of the option picked; `''` for none. Makes it controlled. */

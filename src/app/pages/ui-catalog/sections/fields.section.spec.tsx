@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { FieldsSection } from './fields.section.tsx';
@@ -16,6 +22,7 @@ describe(FieldsSection, () => {
 	// tests
 	test.each([
 		'Field and Input',
+		'Label',
 		'Sizes',
 		'Select and Textarea',
 		'Select with groups and InputAmount',
@@ -28,6 +35,9 @@ describe(FieldsSection, () => {
 		'Checkbox',
 		'RadioGroup',
 		'Switch',
+		'Slider with a range',
+		'Groups inside a Field',
+		'PasswordInput',
 		'In a form',
 	])('has the example “%s”', (title) => {
 		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
@@ -135,5 +145,74 @@ describe(FieldsSection, () => {
 
 		expect(amount).toHaveValue('500,000');
 		expect(amount).toBeValid();
+	});
+
+	test('shows a password and says so on its button', async () => {
+		const example = within(
+			screen.getByRole('region', { name: 'PasswordInput' }),
+		);
+		const [toggle] = example.getAllByRole('button', {
+			name: 'Show password',
+		});
+
+		await userEvent.click(toggle);
+
+		expect(example.getByLabelText(/^Password/u)).toHaveAttribute(
+			'type',
+			'text',
+		);
+		expect(toggle).toHaveAttribute('aria-pressed', 'true');
+	});
+
+	test('keeps the two ends of a range apart', () => {
+		const range = screen.getByRole('group', { name: 'Age range' });
+		const from = within(range).getByRole('slider', { name: 'From' });
+
+		expect(from).toHaveValue('18');
+		expect(within(range).getByRole('slider', { name: 'To' })).toHaveValue(
+			'65',
+		);
+
+		fireEvent.change(from, { target: { value: '80' } });
+
+		expect(from).toHaveValue('60');
+		expect(from).toHaveAttribute('aria-valuetext', '60 years');
+	});
+
+	test('gives a group of options the label, the hint and the error of its Field', async () => {
+		const kinds = screen.getByRole('radiogroup', {
+			name: 'Kind of visit',
+		});
+
+		expect(kinds).toHaveAttribute('aria-invalid', 'true');
+		expect(kinds).toBeRequired();
+		expect(kinds).toHaveAccessibleDescription(
+			'It can be changed later Choose a kind of visit',
+		);
+
+		await userEvent.click(
+			within(kinds).getByRole('radio', { name: 'Scheduled' }),
+		);
+
+		expect(kinds).not.toHaveAttribute('aria-invalid');
+	});
+
+	test('empties a search with one press, the focus back in it', async () => {
+		const search = screen.getByRole('searchbox', {
+			name: 'Search a report',
+		});
+		const example = within(
+			screen.getByRole('region', { name: 'Field and Input' }),
+		);
+
+		expect(
+			example.queryByRole('button', { name: 'Clear' }),
+		).not.toBeInTheDocument();
+
+		await userEvent.type(search, 'sprain');
+		await userEvent.click(example.getByRole('button', { name: 'Clear' }));
+
+		expect(search).toHaveValue('');
+		expect(search).toHaveFocus();
 	});
 });

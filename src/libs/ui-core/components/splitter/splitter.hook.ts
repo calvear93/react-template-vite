@@ -5,10 +5,8 @@ import {
 	useRef,
 	useState,
 } from 'react';
+import { clamp } from '../../internal/clamp.ts';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
-
-const clamp = (value: number, min: number, max: number) =>
-	Math.min(max, Math.max(min, value));
 
 /** The size kept under a key, if it is one within the limits; none when storage is blocked. */
 const readStored = (key: string | undefined, min: number, max: number) => {

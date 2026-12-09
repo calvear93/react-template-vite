@@ -11,37 +11,27 @@ export const fileUploadState = (isWrong: boolean, isChosen: boolean) => {
 };
 
 /**
- * The ids of the parts of a file upload, from the one of its input: the label that
- * names the box, the requirements and the error its button is described by.
- *
- * @param inputId - the id of the input
- *
- * @returns the id of each part
- */
-export const fileUploadIds = (inputId: string) => ({
-	errorId: `${inputId}-error`,
-	labelId: `${inputId}-label`,
-	requirementsId: `${inputId}-requirements`,
-});
-
-/**
  * What the upload of one file and the one of several share: the dashed box, a group
- * named by its label; the label with the mark of a required one; the requirements;
- * the button that opens the picker, described by them and by the error; and the
- * drag that marks the box and gives what was dropped. Each upload draws the rest:
- * its files and its error as `children`, its hidden input as `input`.
+ * named by its label (or by the one of its Field); the label with the mark of a
+ * required one; the requirements; the button that opens the picker, described by
+ * them and by the error; and the drag that marks the box and gives what was
+ * dropped. Each upload draws the rest: its files and its error as `children`, its
+ * hidden input as `input`.
  *
  * @returns the box of a file upload
  */
 export const FileUploadBox = ({
 	inputId,
+	labelId,
+	nameId,
+	requirementsId,
 	action,
 	actionLabel,
 	children,
 	className,
+	describes,
 	disabled,
 	extraAction,
-	hasError,
 	input,
 	label,
 	onChoose,
@@ -50,12 +40,11 @@ export const FileUploadBox = ({
 	requirements,
 	state,
 }: FileUploadBoxProps) => {
-	const { errorId, labelId, requirementsId } = fileUploadIds(inputId);
 	const [isDragging, setIsDragging] = useState(false);
 
 	return (
 		<div
-			aria-labelledby={labelId}
+			aria-labelledby={nameId}
 			className={cx(styles.root, className)}
 			data-disabled={disabled || undefined}
 			data-dragging={isDragging || undefined}
@@ -78,14 +67,20 @@ export const FileUploadBox = ({
 			role='group'
 		>
 			<div className={styles.body}>
-				<label className={styles.label} htmlFor={inputId} id={labelId}>
-					{label}
-					{required && (
-						<span aria-hidden className={styles.required}>
-							*
-						</span>
-					)}
-				</label>
+				{label && (
+					<label
+						className={styles.label}
+						htmlFor={inputId}
+						id={labelId}
+					>
+						{label}
+						{required && (
+							<span aria-hidden className={styles.required}>
+								*
+							</span>
+						)}
+					</label>
+				)}
 				{requirements && (
 					<p className={styles.requirements} id={requirementsId}>
 						{requirements}
@@ -96,11 +91,7 @@ export const FileUploadBox = ({
 
 			<div className={styles.actions}>
 				<Button
-					aria-describedby={cx(
-						labelId,
-						Boolean(requirements) && requirementsId,
-						hasError && errorId,
-					)}
+					aria-describedby={cx(nameId, describes)}
 					disabled={disabled}
 					icon='upload'
 					onClick={onChoose}
@@ -119,26 +110,32 @@ export const FileUploadBox = ({
 };
 
 interface FileUploadBoxProps {
-	/** The id of that input: the other ids come from it. */
+	/** The id of the hidden input: its label points to it. */
 	inputId: string;
+	/** The id of the label of the box. */
+	labelId: string;
+	/** The id of what names the box: its label, or the one of its Field. */
+	nameId?: string;
+	/** The id of its requirements. */
+	requirementsId: string;
 	/** The button that opens the picker: the focus goes back to it. */
 	action: RefObject<HTMLButtonElement | null>;
 	/** The text of that button. */
 	actionLabel: ReactNode;
 	/** The hidden `<input type='file'>`. */
 	input: ReactNode;
-	/** Which document it is. */
-	label: ReactNode;
 	/** The look of the box. */
 	state: ReturnType<typeof fileUploadState>;
 	/** The files chosen and what is wrong with them. */
 	children?: ReactNode;
 	className?: string;
+	/** The ids of what describes the button after the name: requirements, error, the Field's texts. */
+	describes?: string;
 	disabled?: boolean;
 	/** Another action beside the button (taking the file away). */
 	extraAction?: ReactNode;
-	/** Whether an error is shown: the button is described by it. */
-	hasError?: boolean;
+	/** Which document it is. Without it the box is named by `nameId` alone. */
+	label?: ReactNode;
 	required?: boolean;
 	/** What the file must be, said before the attempt. */
 	requirements?: ReactNode;

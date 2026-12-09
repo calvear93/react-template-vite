@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
-import { ageOf, isStuckAtTop } from './patient-banner.model.ts';
+import {
+	ageOf,
+	countFitting,
+	isStuckAtTop,
+	type PatientFlag,
+	sortFlags,
+} from './patient-banner.model.ts';
 
 inChile();
 
@@ -47,5 +53,64 @@ describe(isStuckAtTop, () => {
 
 	test('is not stuck when only its bottom is out of sight (under the fold)', () => {
 		expect(isStuckAtTop(entry(0.5, 600, 600))).toBe(false);
+	});
+});
+
+describe(sortFlags, () => {
+	const flag = (
+		label: string,
+		kind: PatientFlag['kind'],
+		severity?: PatientFlag['severity'],
+	): PatientFlag => ({ kind, label, severity });
+
+	test('puts a deceased first, then by severity, then by kind, then as given', () => {
+		const flags = [
+			flag('Otra', 'other'),
+			flag('Riesgo social', 'risk', 'moderate'),
+			flag('Caída', 'fall', 'high'),
+			flag('Látex', 'allergy', 'low'),
+			flag('Aislamiento', 'isolation', 'high'),
+			flag('Penicilina', 'allergy', 'high'),
+			flag('Fallecido', 'deceased'),
+			flag('AINES', 'allergy', 'high'),
+			flag('Riesgo vital', 'risk'),
+		];
+
+		expect(sortFlags(flags).map(({ label }) => label)).toStrictEqual([
+			'Fallecido',
+			'Penicilina',
+			'AINES',
+			'Aislamiento',
+			'Caída',
+			'Riesgo social',
+			'Látex',
+			'Riesgo vital',
+			'Otra',
+		]);
+		// the list given is left as it was
+		expect(flags[0].label).toBe('Otra');
+	});
+
+	test('is an empty list for no flags', () => {
+		expect(sortFlags([])).toStrictEqual([]);
+	});
+});
+
+describe(countFitting, () => {
+	test.each([
+		{ expected: 3, room: 320, why: 'all of them, with no count' },
+		{ expected: 3, room: 316, why: 'all of them, to the pixel' },
+		{ expected: 2, room: 300, why: 'two and the count' },
+		{ expected: 1, room: 200, why: 'one and the count' },
+		{ expected: 1, room: 60, why: 'the first one, even cut' },
+		{ expected: 1, room: 0, why: 'the first one, with no room at all' },
+	])('keeps $expected of three in $room px: $why', ({ expected, room }) => {
+		expect(
+			countFitting({ gap: 8, more: 40, room, widths: [100, 100, 100] }),
+		).toBe(expected);
+	});
+
+	test('is nothing for no flags', () => {
+		expect(countFitting({ gap: 8, more: 40, room: 0, widths: [] })).toBe(0);
 	});
 });

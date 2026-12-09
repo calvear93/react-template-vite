@@ -201,6 +201,15 @@ describe(NumberInput, () => {
 		expect(input()).not.toHaveAttribute(INVALID);
 	});
 
+	test('asks for a number, as usted, when its text is not one', async () => {
+		renderNumber({ min: -5 });
+
+		await userEvent.type(input(), '-');
+		await userEvent.tab();
+
+		expect(input()).toHaveAccessibleDescription('Escriba un número');
+	});
+
 	test('says a sign alone is not a number, and takes the texts given', async () => {
 		renderNumber({
 			messages: { invalid: 'Falta el número' },

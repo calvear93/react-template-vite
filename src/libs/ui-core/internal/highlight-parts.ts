@@ -1,4 +1,5 @@
 import { fold } from './fold.ts';
+import { searchWords } from './search.ts';
 
 /** A stretch of a text: one that matched what was searched, or one that did not. */
 export interface HighlightPart {
@@ -18,9 +19,7 @@ const wordsOf = (query: string) => {
 	if (last.query !== query)
 		last = {
 			query,
-			words: fold(query)
-				.split(/\s+/u)
-				.filter((word) => word.length > 1),
+			words: searchWords(query).filter((word) => word.length > 1),
 		};
 
 	return last.words;

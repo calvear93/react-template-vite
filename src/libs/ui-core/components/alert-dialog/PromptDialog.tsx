@@ -1,5 +1,4 @@
 import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
-import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
@@ -8,8 +7,8 @@ import { Button } from '../button/Button.tsx';
 import { Field } from '../field/Field.tsx';
 import { Input } from '../input/Input.tsx';
 import { Textarea } from '../textarea/Textarea.tsx';
-import { DialogToneIcon } from './AlertDialog.tsx';
-import { type DialogTone } from './dialogs.context.ts';
+import { DialogToneIcon } from './AlertDialog.icon.tsx';
+import { type DialogTone, type PromptOptions } from './dialogs.context.ts';
 import styles from './AlertDialog.module.css';
 
 /**
@@ -33,7 +32,6 @@ import styles from './AlertDialog.module.css';
  * @returns prompt dialog
  */
 export const PromptDialog = ({
-	cancelLabel,
 	children,
 	className,
 	confirmLabel,
@@ -47,12 +45,13 @@ export const PromptDialog = ({
 	placeholder,
 	required = false,
 	title,
-	tone = 'default',
+	tone = 'neutral',
 	validate,
 	...props
 }: PromptDialogProps) => {
 	const id = useId();
-	const texts = { ...useTexts().promptDialog, ...defined(labels) };
+	const kit = useTexts().promptDialog;
+	const texts = { ...kit, ...defined(labels) };
 	const [text, setText] = useState(defaultValue);
 	const [error, setError] = useState<string>();
 	const [wasOpen, setWasOpen] = useState(props.open);
@@ -124,13 +123,13 @@ export const PromptDialog = ({
 
 				<div className={styles.actions}>
 					<Button onClick={() => onOpenChange(false)} variant='ghost'>
-						{cancelLabel ?? texts.cancel}
+						{texts.cancel}
 					</Button>
 					<Button
 						type='submit'
 						variant={tone === 'danger' ? 'destructive' : 'solid'}
 					>
-						{confirmLabel ?? texts.confirm}
+						{confirmLabel ?? kit.confirm}
 					</Button>
 				</div>
 			</form>
@@ -146,12 +145,13 @@ export interface PromptDialogProps extends Omit<
 	label: string;
 	/** What is asked: the name of the dialog. */
 	title: ReactNode;
-	cancelLabel?: string;
+	/** The effect of accepting («Reject»). Default: «OK». */
 	confirmLabel?: string;
 	defaultValue?: string;
 	/** A hint under the field. */
 	hint?: ReactNode;
-	labels?: Partial<UiTexts['promptDialog']>;
+	/** The other texts of the dialog: `cancel`, `required`. */
+	labels?: PromptOptions['labels'];
 	/** Several lines: a reason, a note. */
 	multiline?: boolean;
 	placeholder?: string;

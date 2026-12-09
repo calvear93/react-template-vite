@@ -6,6 +6,7 @@
 @layer ui.components {
 	.root {
 		--ui-rating-star: 28px;
+		--ui-rating-target: var(--ui-size-touch-min);
 		--ui-rating-fill: var(--ui-color-warning-base);
 		--ui-rating-line: var(--ui-color-input);
 
@@ -17,6 +18,16 @@
 
 		&:disabled {
 			opacity: var(--ui-opacity-disabled);
+		}
+
+		&[data-size='sm'] {
+			--ui-rating-star: var(--ui-space-20);
+			--ui-rating-target: var(--ui-size-control-xs);
+		}
+
+		&[data-size='lg'] {
+			--ui-rating-star: 36px;
+			--ui-rating-target: var(--ui-size-control-lg);
 		}
 	}
 
@@ -46,8 +57,8 @@
 		display: inline-grid;
 		place-items: center;
 		cursor: pointer;
-		inline-size: var(--ui-size-touch-min);
-		block-size: var(--ui-size-touch-min);
+		inline-size: var(--ui-rating-target);
+		block-size: var(--ui-rating-target);
 
 		:disabled & {
 			cursor: not-allowed;
@@ -86,6 +97,14 @@
 		}
 
 		/* the override of forced colours sits in the block it corrects: a later rule wins */
+		[aria-invalid='true'] & {
+			stroke: var(--ui-color-danger-line);
+
+			@media (forced-colors: active) {
+				stroke: CanvasText;
+			}
+		}
+
 		[data-filled] > & {
 			fill: var(--ui-rating-fill);
 			stroke: var(--ui-color-warning-strong);

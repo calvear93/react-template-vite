@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { Field } from '../field/Field.tsx';
 import { Checkbox } from './Checkbox.tsx';
 
 describe(Checkbox, () => {
@@ -24,6 +25,24 @@ describe(Checkbox, () => {
 			'Puede revocarlo cuando quiera',
 		);
 		expect(checkbox).not.toBeChecked();
+	});
+
+	test('adds its description to the one its caller gives', () => {
+		render(
+			<>
+				<span id='legal'>Ley 19.628</span>
+				<Checkbox
+					aria-describedby='legal'
+					description='Puede revocarlo cuando quiera'
+				>
+					Autorizo el uso de mis datos
+				</Checkbox>
+			</>,
+		);
+
+		expect(screen.getByRole('checkbox')).toHaveAccessibleDescription(
+			'Ley 19.628 Puede revocarlo cuando quiera',
+		);
 	});
 
 	test('toggles from its text, uncontrolled, and with the keyboard', async () => {
@@ -70,5 +89,48 @@ describe(Checkbox, () => {
 		expect(
 			screen.getByRole('checkbox', { name: 'Bloqueado' }),
 		).toBeChecked();
+	});
+
+	test('takes its hint, error and required from its Field, and keeps its own name', async () => {
+		render(
+			<Field
+				error='Debe aceptar para continuar'
+				hint='Ley 19.628'
+				label='Datos personales'
+				required
+			>
+				<Checkbox description='Puede revocarlo'>Autorizo</Checkbox>
+			</Field>,
+		);
+
+		const checkbox = screen.getByRole('checkbox', { name: 'Autorizo' });
+
+		expect(checkbox).toHaveAccessibleDescription(
+			'Puede revocarlo Ley 19.628 Debe aceptar para continuar',
+		);
+		expect(checkbox).toBeInvalid();
+		expect(checkbox).toBeRequired();
+
+		await userEvent.click(screen.getByText('Datos personales'));
+
+		expect(checkbox).toBeChecked();
+	});
+
+	test('is named by its Field when it has no text of its own', () => {
+		render(
+			<Field label='Enviar copia'>
+				<Checkbox />
+			</Field>,
+		);
+
+		expect(
+			screen.getByRole('checkbox', { name: 'Enviar copia' }),
+		).toBeInTheDocument();
+	});
+
+	test('takes a size', () => {
+		render(<Checkbox size='lg'>Grande</Checkbox>);
+
+		expect(screen.getByRole('checkbox')).toBeInTheDocument();
 	});
 });

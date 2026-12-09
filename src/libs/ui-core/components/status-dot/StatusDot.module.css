@@ -15,12 +15,20 @@
 		flex: none;
 		inline-size: 8px;
 		block-size: 8px;
-		background-color: var(--ui-color-success-strong);
+		background-color: var(--ui-color-foreground-faint);
 		border-radius: var(--ui-radius-full);
 
 		@media (forced-colors: active) {
 			background-color: CanvasText;
 		}
+	}
+
+	.success {
+		background-color: var(--ui-color-success-strong);
+	}
+
+	.info {
+		background-color: var(--ui-color-info-strong);
 	}
 
 	.warning {
@@ -33,10 +41,6 @@
 
 	.danger {
 		background-color: var(--ui-color-danger-line);
-	}
-
-	.neutral {
-		background-color: var(--ui-color-foreground-faint);
 	}
 
 	.pulse {

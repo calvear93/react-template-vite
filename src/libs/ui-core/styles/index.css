@@ -5,7 +5,7 @@
  * specificity fight. Components add their rules to `ui.components` from their own CSS Modules.
  */
 
-@layer reset, ui.tokens, ui.base, ui.components;
+@layer reset, ui.tokens, ui.base, ui.components, ui.print;
 
 @import url('./tokens/scale.css');
 @import url('./tokens/color.css');
@@ -15,3 +15,4 @@
 @import url('./themes/dark.css');
 @import url('./themes/contrast.css');
 @import url('./base.css');
+@import url('./print.css');

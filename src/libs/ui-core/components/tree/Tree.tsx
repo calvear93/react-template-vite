@@ -4,14 +4,17 @@ import {
 	memo,
 	type ReactNode,
 	useId,
+	useRef,
 } from 'react';
 import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
+import { mergeRefs } from '../../internal/merge-refs.ts';
 import { Spinner } from '../spinner/Spinner.tsx';
-import { retryKey, useTree, type UseTreeOptions } from './tree.hook.ts';
+import { useTreeWindow } from './tree-window.hook.ts';
+import { type TreeRow, useTree, type UseTreeOptions } from './tree.hook.ts';
 import { type CheckState, type TreeNode } from './tree.model.ts';
 import styles from './Tree.module.css';
 
@@ -22,22 +25,11 @@ const indent = (level: number) =>
 	({ '--ui-tree-level': level }) as CSSProperties;
 
 /** The chevron of a parent (a press on it only opens or closes), or its room on a leaf. */
-const Chevron = ({
-	expanded,
-	texts,
-}: {
-	expanded: boolean | undefined;
-	texts: UiTexts['tree'];
-}) =>
-	expanded === undefined ? (
+const Chevron = ({ title }: { title: string | undefined }) =>
+	title === undefined ? (
 		<span aria-hidden className={styles.toggle} />
 	) : (
-		<span
-			aria-hidden
-			className={styles.toggle}
-			data-toggle
-			title={expanded ? texts.collapse : texts.expand}
-		>
+		<span aria-hidden className={styles.toggle} data-toggle title={title}>
 			<Icon name='chevron-right' size='sm' />
 		</span>
 	);
@@ -54,22 +46,28 @@ const registerIn =
 	};
 
 /** The row under a node whose children failed to load: Enter or a press loads them again (the tree hears them). */
-const RetryItem = ({
+const RetryRow = ({
 	labelId,
+	nodeId,
 	depth,
+	failed,
 	isTabStop,
+	itemKey,
 	items,
-	node,
+	retry,
 	selectable,
-	texts,
 }: {
 	labelId: string;
+	/** The node whose children failed. */
+	nodeId: string;
 	depth: number;
+	failed: string;
 	isTabStop: boolean;
+	/** What the tree knows the row by. */
+	itemKey: string;
 	items: Map<string, HTMLElement>;
-	node: TreeNode;
+	retry: string;
 	selectable: boolean | undefined;
-	texts: UiTexts['tree'];
 }) => (
 	<li
 		aria-labelledby={labelId}
@@ -78,8 +76,8 @@ const RetryItem = ({
 		aria-selected={selectable ? false : undefined}
 		aria-setsize={1}
 		className={styles.item}
-		data-retry={node.id}
-		ref={registerIn(items, retryKey(node.id))}
+		data-retry={nodeId}
+		ref={registerIn(items, itemKey)}
 		role='treeitem'
 		tabIndex={isTabStop ? 0 : -1}
 	>
@@ -87,57 +85,49 @@ const RetryItem = ({
 			className={cx(styles.row, styles.failed)}
 			style={indent(depth - 1)}
 		>
-			<Chevron expanded={undefined} texts={texts} />
+			<Chevron title={undefined} />
 			<span id={labelId}>
-				{texts.failed}{' '}
-				<span className={styles.retry}>{texts.retry}</span>
+				{failed} <span className={styles.retry}>{retry}</span>
 			</span>
 		</div>
 	</li>
 );
 
-/** A node of the tree as a row, with the group of its children under it when it is open. */
+/** A node of the tree as a row: its level says what it hangs from, the rows under it are its children. */
 const Row = ({
 	checked,
 	depth,
 	expanded,
-	group,
-	hasFailed,
-	isLoading,
-	isRetryTabStop,
 	isTabStop,
 	itemKey,
 	items,
+	loading,
 	node,
 	position,
 	renderLabel,
-	selectable,
 	selected,
 	setSize,
-	texts,
+	toggle,
 }: {
 	checked: CheckState | undefined;
 	depth: number;
 	expanded: boolean | undefined;
-	/** The rows of its children, drawn by the tree (nothing while it is closed). */
-	group: ReactNode;
-	hasFailed: boolean;
-	isLoading: boolean;
-	isRetryTabStop: boolean;
 	isTabStop: boolean;
 	/** The prefix of the ids of its label and its description. */
 	itemKey: string;
 	items: Map<string, HTMLElement>;
+	/** The name of its spinner while its children load; none when they do not. */
+	loading: string | undefined;
 	node: TreeNode;
 	position: number;
 	renderLabel: ((node: TreeNode) => ReactNode) | undefined;
-	selectable: boolean | undefined;
 	selected: boolean | undefined;
 	setSize: number;
-	texts: UiTexts['tree'];
+	/** What its chevron does, said on hover; none on a leaf. */
+	toggle: string | undefined;
 }) => (
 	<li
-		aria-busy={isLoading || undefined}
+		aria-busy={loading !== undefined || undefined}
 		aria-checked={checked}
 		aria-describedby={node.description && `${itemKey}-description`}
 		aria-disabled={node.disabled}
@@ -154,7 +144,7 @@ const Row = ({
 		tabIndex={isTabStop ? 0 : -1}
 	>
 		<div className={styles.row} style={indent(depth - 1)}>
-			<Chevron expanded={expanded} texts={texts} />
+			<Chevron title={toggle} />
 			{checked && (
 				<span
 					aria-hidden
@@ -175,40 +165,26 @@ const Row = ({
 					</span>
 				)}
 			</span>
-			{isLoading && (
-				<Spinner className={styles.spinner} label={texts.loading} />
+			{loading !== undefined && (
+				<Spinner className={styles.spinner} label={loading} />
 			)}
 		</div>
-
-		{hasFailed && (
-			<ul className={styles.group} role='group'>
-				<RetryItem
-					depth={depth + 1}
-					isTabStop={isRetryTabStop}
-					items={items}
-					labelId={`${itemKey}-retry`}
-					node={node}
-					selectable={selectable}
-					texts={texts}
-				/>
-			</ul>
-		)}
-
-		{group && (
-			<ul className={styles.group} role='group'>
-				{group}
-			</ul>
-		)}
 	</li>
 );
 
 /**
- * A row of the tree. Memoized by hand, the one exception to the React Compiler doing
- * it: the compiler keeps a `.map` as a whole, not each of its elements, and every
- * move of the focus drew each row of a big tree again. Its props are values and
- * things that stay; the tree hears the presses and the keys of all of them.
+ * The rows of the tree. Memoized by hand, the one exception to the React Compiler
+ * doing it: the compiler keeps a `.map` as a whole, not each of its elements, and
+ * every move of the focus drew each row of a big tree again. Their props are values
+ * and things that stay (texts, not the object of them; no element); the tree hears
+ * the presses and the keys of all of them.
  */
 const TreeItem = memo(Row);
+const RetryItem = memo(RetryRow);
+
+/** Whether a row is a tall one: a node with a description under its label. */
+const isTall = (row: TreeRow) =>
+	!row.isRetry && Boolean(row.entry.node.description);
 
 /**
  * A hierarchy to browse: the chapters of CIE-10, the units of an organization. Each
@@ -224,9 +200,13 @@ const TreeItem = memo(Row);
  * the first time it opens: busy while they come, with a row to try again if they
  * fail; a checked node brings them checked.
  *
+ * Its rows are one flat list, each saying its level, its place and its set. With
+ * more than a hundred in sight it draws those around the scroll (of the box that
+ * scrolls it, or of the page) and the one with the focus; the keys reach them all.
+ *
  * @example
  * ```tsx
- * <Tree label='Capítulos CIE-10' nodes={chapters} selectable value={code} onValueChange={setCode} />
+ * <Tree label='ICD-10 chapters' nodes={chapters} selectable value={code} onValueChange={setCode} />
  * <Tree label='Unidades' nodes={units} checkable loadChildren={(node, signal) => api.units(node.id, signal)} />
  * ```
  *
@@ -247,12 +227,14 @@ export const Tree = ({
 	onCheckedChange,
 	onExpandedChange,
 	onValueChange,
+	ref,
 	renderLabel,
 	selectable,
 	value,
 	...props
 }: TreeProps) => {
 	const id = useId();
+	const list = useRef<HTMLUListElement>(null);
 	const texts = { ...useTexts().tree, ...defined(labels) };
 	const tree = useTree({
 		checkable,
@@ -269,42 +251,50 @@ export const Tree = ({
 		selectable,
 		value,
 	});
+	const pieces = useTreeWindow(list, tree.rows.map(isTall), tree.pinned);
 
-	const renderLevel = (
-		level: readonly TreeNode[],
-		depth: number,
-	): ReactNode =>
-		level.map((node, index) => {
-			const state = tree.stateOf(node);
-			const children = tree.childrenOf(node) ?? [];
+	const draw = (at: number) => {
+		const { entry, isRetry, key } = tree.rows[at]!;
+		const { level, node, position, siblings } = entry;
 
+		if (isRetry)
 			return (
-				<TreeItem
-					checked={state.checked}
-					depth={depth}
-					expanded={state.expanded}
-					group={
-						state.expanded && children.length > 0
-							? renderLevel(children, depth + 1)
-							: undefined
-					}
-					hasFailed={state.hasFailed}
-					isLoading={state.isLoading}
-					isRetryTabStop={tree.tabStop === retryKey(node.id)}
-					isTabStop={tree.tabStop === node.id}
-					itemKey={`${id}-${depth}-${index}`}
+				<RetryItem
+					depth={level + 1}
+					failed={texts.failed}
+					isTabStop={tree.tabStop === key}
+					itemKey={key}
 					items={tree.items}
-					key={node.id}
-					node={node}
-					position={index + 1}
-					renderLabel={renderLabel}
+					key={key}
+					labelId={`${id}-${at}-retry`}
+					nodeId={node.id}
+					retry={texts.retry}
 					selectable={selectable}
-					selected={state.selected}
-					setSize={level.length}
-					texts={texts}
 				/>
 			);
-		});
+
+		const state = tree.stateOf(node);
+		const toggle = state.expanded ? texts.collapse : texts.expand;
+
+		return (
+			<TreeItem
+				checked={state.checked}
+				depth={level}
+				expanded={state.expanded}
+				isTabStop={tree.tabStop === key}
+				itemKey={`${id}-${at}`}
+				items={tree.items}
+				key={key}
+				loading={state.isLoading ? texts.loading : undefined}
+				node={node}
+				position={position}
+				renderLabel={renderLabel}
+				selected={state.selected}
+				setSize={siblings}
+				toggle={state.expanded === undefined ? undefined : toggle}
+			/>
+		);
+	};
 
 	return (
 		<ul
@@ -314,10 +304,23 @@ export const Tree = ({
 			onClick={tree.handleClick}
 			onFocus={tree.handleFocus}
 			onKeyDown={tree.handleKeyDown}
+			ref={mergeRefs(list, ref)}
 			role='tree'
 			{...props}
 		>
-			{renderLevel(nodes, 1)}
+			{pieces.map((piece, order) =>
+				piece.gap === undefined ? (
+					draw(piece.row)
+				) : (
+					<li
+						aria-hidden
+						className={styles.gap}
+						key={`gap-${order}`}
+						role='presentation'
+						style={{ blockSize: piece.gap }}
+					/>
+				),
+			)}
 		</ul>
 	);
 };

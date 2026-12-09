@@ -1,8 +1,13 @@
 import { createContext, type ReactNode } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { type IconName } from '../../icon/icon.registry.ts';
+import { type Tone } from '../../internal/tone.ts';
 
-/** What a dialog is about, said by its icon too: nothing in particular, or one of the states. */
-export type DialogTone = 'danger' | 'default' | 'info' | 'success' | 'warning';
+/**
+ * What a dialog is about, said by its icon too: every tone of the kit. `neutral`,
+ * the default, is nothing in particular and draws no icon.
+ */
+export type DialogTone = Tone;
 
 /** What every question of `useDialogs()` takes. */
 interface QuestionOptions {
@@ -14,16 +19,17 @@ interface QuestionOptions {
 }
 
 export interface AlertOptions extends QuestionOptions {
-	/** The text of its only button. */
-	closeLabel?: string;
+	/** The text of its only button. Default: «Got it». */
+	confirmLabel?: string;
 }
 
 export interface ConfirmOptions extends QuestionOptions {
-	cancelLabel?: string;
-	/** The effect of confirming («Remove access», not «OK»). */
+	/** The effect of confirming («Remove access», not «OK»). Default: «Confirm». */
 	confirmLabel?: string;
 	/** The focus starts on the button that confirms, so Enter confirms. */
 	focus?: 'confirm';
+	/** The other texts of the dialog: `cancel` («Keep editing»), `requireText`. */
+	labels?: Partial<Pick<UiTexts['alertDialog'], 'cancel' | 'requireText'>>;
 	/**
 	 * What cannot be undone asks for this text (a folio, a name) to be typed before it
 	 * can be confirmed.
@@ -38,8 +44,8 @@ export interface ChoiceOption<Value extends string = string> {
 	/** What choosing it does: makes the options a list instead of a row of buttons. */
 	description?: ReactNode;
 	icon?: IconName;
-	/** `danger` for the answer that destroys something. */
-	tone?: 'danger' | 'default';
+	/** `danger` for the answer that destroys something; no other tone is drawn. */
+	tone?: Extract<Tone, 'danger' | 'neutral'>;
 }
 
 export interface ChoiceOptions<
@@ -47,17 +53,19 @@ export interface ChoiceOptions<
 > extends QuestionOptions {
 	/** The answers: the last one is the main action of a row of buttons. */
 	options: readonly ChoiceOption<Value>[];
-	cancelLabel?: string;
+	labels?: Partial<UiTexts['choiceDialog']>;
 }
 
 export interface PromptOptions extends QuestionOptions {
 	/** The label of the field. */
 	label: string;
-	cancelLabel?: string;
+	/** The effect of accepting («Reject»). Default: «OK». */
 	confirmLabel?: string;
 	defaultValue?: string;
 	/** A hint under the field. */
 	hint?: ReactNode;
+	/** The other texts of the dialog: `cancel`, `required`. */
+	labels?: Partial<Pick<UiTexts['promptDialog'], 'cancel' | 'required'>>;
 	/** Several lines: a reason, a note. */
 	multiline?: boolean;
 	placeholder?: string;

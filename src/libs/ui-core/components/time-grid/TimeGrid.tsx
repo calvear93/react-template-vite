@@ -1,8 +1,12 @@
-import { type ComponentProps, type ReactNode, useId, useRef } from 'react';
+import { type ComponentProps, useId, useRef } from 'react';
 import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
+import {
+	type FieldGroupProps,
+	useFieldGroup,
+} from '../../internal/field/use-field-group.hook.ts';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { gridSlots } from './time-grid.model.ts';
@@ -18,9 +22,9 @@ import styles from './TimeGrid.module.css';
  * («08:20, taken»); it cannot be chosen.
  *
  * The times come from `start`, `end` (left out: when the last one is over) and
- * `interval`, or as `slots`. Its value is `HH:mm` (`''` for none). Like RadioGroup it
- * names, describes and marks itself (`legend`, `hint`, `error`, `required`): a group
- * is not a control a Field can label.
+ * `interval`, or as `slots`. Its value is `HH:mm` (`''` for none). As every group it
+ * names, describes and marks itself (`legend`, `hint`, `error`, `required`); inside a
+ * Field, what it was not given comes from the Field, whose label names it.
  *
  * @example
  * ```tsx
@@ -38,6 +42,11 @@ import styles from './TimeGrid.module.css';
  * @returns grid of times
  */
 export const TimeGrid = ({
+	'aria-invalid': ariaInvalid,
+	id: givenId,
+	'aria-describedby': describedBy,
+	'aria-label': ariaLabel,
+	'aria-labelledby': labelledBy,
 	className,
 	defaultValue = '',
 	disabled = false,
@@ -49,7 +58,7 @@ export const TimeGrid = ({
 	legend,
 	name,
 	onValueChange,
-	required = false,
+	required,
 	slots,
 	start = '00:00',
 	unavailable = [],
@@ -60,8 +69,17 @@ export const TimeGrid = ({
 	const texts = { ...useTexts().timeGrid, ...defined(labels) };
 	const first = useRef<HTMLInputElement>(null);
 	const times = slots ?? gridSlots(start, end, interval);
-	const hintId = hint ? `${id}-hint` : undefined;
-	const errorId = error ? `${id}-error` : undefined;
+	const group = useFieldGroup({
+		'aria-invalid': ariaInvalid,
+		id: givenId,
+		'aria-describedby': describedBy,
+		'aria-label': ariaLabel,
+		'aria-labelledby': labelledBy,
+		error,
+		hint,
+		legend,
+		required,
+	});
 	const [selected, select] = useControllableState({
 		defaultValue,
 		onChange: onValueChange,
@@ -73,20 +91,23 @@ export const TimeGrid = ({
 
 	return (
 		<fieldset
-			aria-describedby={cx(hintId, errorId)}
-			className={cx(styles.root, className)}
-			data-invalid={error ? true : undefined}
-			disabled={disabled}
 			{...props}
+			aria-label={ariaLabel}
+			className={cx(styles.root, className)}
+			disabled={disabled}
+			{...group.fieldset}
+			role='radiogroup'
 		>
-			<legend className={styles.legend}>
-				{legend}
-				{required && (
-					<span aria-hidden className={styles.mark}>
-						*
-					</span>
-				)}
-			</legend>
+			{group.hasLegend && (
+				<legend className={styles.legend} id={group.legendId}>
+					{legend}
+					{group.required && (
+						<span aria-hidden className={styles.mark}>
+							*
+						</span>
+					)}
+				</legend>
+			)}
 
 			{times.length === 0 ? (
 				<p className={styles.empty}>{texts.empty}</p>
@@ -110,7 +131,7 @@ export const TimeGrid = ({
 									name={name ?? id}
 									onChange={() => select(time)}
 									ref={index === 0 ? first : undefined}
-									required={required}
+									required={group.required}
 									type='radio'
 									value={time}
 								/>
@@ -126,39 +147,38 @@ export const TimeGrid = ({
 				</div>
 			)}
 
-			{hint && (
-				<span className={control.hint} id={hintId}>
+			{group.hasHint && (
+				<span className={control.hint} id={group.hintId}>
 					{hint}
 				</span>
 			)}
-			<span aria-live='polite' className={control.error} id={errorId}>
+			<span
+				aria-live='polite'
+				className={control.error}
+				id={group.errorId}
+			>
 				{error}
 			</span>
 		</fieldset>
 	);
 };
 
-export interface TimeGridProps extends Omit<
-	ComponentProps<'fieldset'>,
-	'children' | 'defaultValue' | 'onChange'
-> {
-	/** What is being chosen: the name of the group («Horas disponibles»). */
-	legend: ReactNode;
+export interface TimeGridProps
+	extends
+		FieldGroupProps,
+		Omit<
+			ComponentProps<'fieldset'>,
+			'children' | 'defaultValue' | 'onChange' | 'role'
+		> {
 	/** The time chosen at first, uncontrolled, and what a reset of its form puts back. */
 	defaultValue?: string;
 	/** When the agenda ends, `HH:mm` (`24:00` for midnight): the last time is before it. */
 	end?: string;
-	/** What is wrong with the choice; marks the group. */
-	error?: ReactNode;
-	/** What the choice expects, said with the group. */
-	hint?: ReactNode;
 	/** Minutes between one time and the next. */
 	interval?: number;
 	labels?: Partial<UiTexts['timeGrid']>;
 	/** The name the chosen time is sent with. */
 	name?: string;
-	/** A time must be chosen to send the form. */
-	required?: boolean;
 	/** The times to choose from, `HH:mm`, instead of `start` / `end` / `interval`. */
 	slots?: readonly string[];
 	/** The first time of the agenda, `HH:mm`. */

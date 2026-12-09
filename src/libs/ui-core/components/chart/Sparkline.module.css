@@ -1,0 +1,49 @@
+/* A line with no axes, at a fixed size that sits in a line of text or a table cell. It takes the
+   colour of the text around it; a tone sets one custom property. In forced colours it is drawn
+   in the colour of the text, whatever its tone. */
+@layer ui.components {
+	.root {
+		--ui-sparkline-color: currentcolor;
+
+		display: inline-block;
+		flex: none;
+		overflow: visible;
+		vertical-align: middle;
+
+		&[data-tone='brand'] {
+			--ui-sparkline-color: var(--ui-color-control-checked);
+		}
+
+		&[data-tone='success'] {
+			--ui-sparkline-color: var(--ui-color-success-strong);
+		}
+
+		&[data-tone='warning'] {
+			--ui-sparkline-color: var(--ui-color-warning-strong);
+		}
+
+		&[data-tone='danger'] {
+			--ui-sparkline-color: var(--ui-color-danger-line);
+		}
+	}
+
+	.line {
+		fill: none;
+		stroke: var(--ui-sparkline-color);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+
+		@media (forced-colors: active) {
+			stroke: CanvasText;
+		}
+	}
+
+	.dot {
+		fill: var(--ui-sparkline-color);
+
+		@media (forced-colors: active) {
+			fill: CanvasText;
+		}
+	}
+}

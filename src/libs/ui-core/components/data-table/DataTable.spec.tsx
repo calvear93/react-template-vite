@@ -144,8 +144,8 @@ describe(DataTable, () => {
 
 	test('draws its sortable headers as links when it has a sort href', () => {
 		renderTable({
+			labels: { sort: (title) => `Orden: ${title}` },
 			sortHref: (column) => `/reports?sort=${column}`,
-			sortLabel: (title) => `Orden: ${title}`,
 		});
 
 		const link = within(header('Folio')).getByRole('link', {
@@ -200,7 +200,7 @@ describe(DataTable, () => {
 
 	test('marks a row that needs work and says it in words', () => {
 		renderTable({
-			attentionLabel: 'Fuera de plazo',
+			labels: { attention: 'Fuera de plazo' },
 			isRowAttention: (report) => report.isLate,
 		});
 
@@ -219,7 +219,7 @@ describe(DataTable, () => {
 	});
 
 	test('introduces its sortable headers, the bar that sorts its cards', () => {
-		renderTable({ sortByLabel: 'Orden' });
+		renderTable({ labels: { sortBy: 'Orden' } });
 
 		const [titles] = screen.getAllByRole('row');
 
@@ -375,7 +375,7 @@ describe(DataTable, () => {
 			{
 				...COLUMNS[0],
 				filter: {
-					onChange: onFolio,
+					onValueChange: onFolio,
 					options: ['ACH-001', 'ACH-002'],
 					value: [],
 				},
@@ -384,7 +384,7 @@ describe(DataTable, () => {
 				...COLUMNS[1],
 				filter: {
 					label: 'Persona',
-					onChange: onWorker,
+					onValueChange: onWorker,
 					options: ['Ana Pérez', 'Juan Soto'],
 					value: ['Juan Soto'],
 				},
@@ -419,7 +419,7 @@ describe(DataTable, () => {
 			{
 				...COLUMNS[1],
 				filter: {
-					onChange: vi.fn(),
+					onValueChange: vi.fn(),
 					options: ['Ana Pérez', 'Juan Soto'],
 					value: ['Ana Pérez'],
 				},
@@ -456,7 +456,7 @@ describe(DataTable, () => {
 			columns: [
 				{
 					...COLUMNS[1],
-					filter: { onChange: vi.fn(), options: [], value: [] },
+					filter: { onValueChange: vi.fn(), options: [], value: [] },
 				},
 			],
 		});

@@ -94,4 +94,12 @@ describe(searchOptions, () => {
 	test('gives them all for an empty search', () => {
 		expect(searchOptions(options, '  ')).toBe(options);
 	});
+
+	test('finds every word of the search, in any order', () => {
+		const people = toColumnFilterOptions(['Juan Pérez', 'Ana Pérez']);
+
+		expect(
+			searchOptions(people, 'perez juan').map((option) => option.value),
+		).toStrictEqual(['Juan Pérez']);
+	});
 });

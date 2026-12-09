@@ -94,14 +94,65 @@ const paint = (
 	for (const stroke of strokes) traceStroke(pen, stroke, look.width / 2);
 };
 
+/** The middle of two points: where a curve of a stroke ends and the next one starts. */
+const middleOf = (a: Point, b: Point): Point => ({
+	x: (a.x + b.x) / 2,
+	y: (a.y + b.y) / 2,
+});
+
+/**
+ * Draws the curves of a stroke that its new points settled, over what the canvas
+ * shows: the same ones `traceStroke` draws for the whole stroke. The curve through
+ * a point ends in the middle of the way to the next one, so the last point of the
+ * stroke settles none: the ink follows the pen half a step behind, and the stroke
+ * is drawn whole once it ends. The pen keeps the look of the last `paint`.
+ *
+ * @param node - the canvas
+ * @param stroke - the points of the stroke so far
+ * @param settled - how many of its curves are drawn already
+ *
+ * @returns how many are drawn now
+ */
+const paintSettled = (
+	node: HTMLCanvasElement,
+	stroke: Stroke,
+	settled: number,
+) => {
+	// the curve through the point `index` needs the next one
+	const last = stroke.length - 2;
+	const pen = node.getContext('2d');
+
+	if (!pen || last <= settled) return settled;
+
+	const start =
+		settled === 0
+			? stroke[0]
+			: middleOf(stroke[settled], stroke[settled + 1]);
+
+	pen.beginPath();
+	pen.moveTo(start.x, start.y);
+
+	for (let index = settled + 1; index <= last; index += 1) {
+		const end = middleOf(stroke[index], stroke[index + 1]);
+
+		pen.quadraticCurveTo(stroke[index].x, stroke[index].y, end.x, end.y);
+	}
+
+	pen.stroke();
+
+	return last;
+};
+
 /**
  * The state of a SignaturePad: its strokes (in CSS pixels of the size the pad had
  * when the first one was drawn), the typed name, and the mode. A pen, a finger or
  * a mouse draws through Pointer Events, captured to the canvas while pressed; each
- * stroke that ends, an undo, a clear or a name typed sends `onChange` the PNG of
+ * stroke that ends, an undo, a clear or a name typed sends `onValueChange` the PNG of
  * the signature (dark ink on a transparent ground), or `null` when there is none.
  * The canvas is drawn at the pixel ratio of the screen and drawn again whenever it
- * changes size, the drawing scaled to fit.
+ * changes size, the drawing scaled to fit. While the pen moves only what it adds
+ * is drawn; the whole pad is drawn again when a stroke starts or ends, on an undo,
+ * a clear and a change of size.
  *
  * @param options - whether it takes strokes, the width of a stroke and who hears the changes
  *
@@ -110,15 +161,17 @@ const paint = (
 export const useSignaturePad = ({
 	disabled,
 	inkWidth,
-	onChange,
+	onValueChange,
 }: {
 	disabled: boolean;
 	inkWidth: number;
-	onChange?: (dataUrl: string | null) => void;
+	onValueChange?: (dataUrl: string | null) => void;
 }) => {
 	const canvas = useRef<HTMLCanvasElement>(null);
 	// the stroke being drawn: in a ref, so a move draws without a render
 	const current = useRef<Point[] | undefined>(undefined);
+	// how many curves of that stroke are on the canvas already
+	const settled = useRef(0);
 	const [drawing, setDrawing] = useState<Drawing>({
 		drawn: undefined,
 		mode: 'draw',
@@ -184,7 +237,7 @@ export const useSignaturePad = ({
 		setDrawing(next);
 		setDataUrl(image);
 		repaint(next);
-		onChange?.(image);
+		onValueChange?.(image);
 	};
 
 	// the backing store follows the size of the canvas and the pixel ratio of the screen
@@ -226,6 +279,9 @@ export const useSignaturePad = ({
 		event.preventDefault();
 		event.currentTarget.setPointerCapture?.(event.pointerId);
 		current.current = [pointOf(event)];
+		settled.current = 0;
+		// the whole pad, once per stroke: it takes the ink of the theme of now, and
+		// leaves the pen ready for what the moves add
 		repaint();
 	};
 
@@ -247,7 +303,12 @@ export const useSignaturePad = ({
 				});
 		} else stroke.push(pointOf(event));
 
-		repaint();
+		// only what these points add: a long signature costs the same at every move
+		settled.current = paintSettled(
+			event.currentTarget,
+			stroke,
+			settled.current,
+		);
 	};
 
 	const handlePointerEnd = () => {

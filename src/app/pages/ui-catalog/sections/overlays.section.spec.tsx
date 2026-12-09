@@ -202,4 +202,21 @@ describe(OverlaysSection, () => {
 			'Company deleted',
 		);
 	});
+
+	test('asks before leaving a form with changes', async () => {
+		await userEvent.type(
+			screen.getByRole('textbox', {
+				name: 'Notes on the accident',
+			}),
+			'Fall in the warehouse',
+		);
+		await click('Back to the list');
+		await userEvent.click(
+			await screen.findByRole('button', { name: 'Keep editing' }),
+		);
+
+		await expect(
+			screen.findByText('Kept editing'),
+		).resolves.toBeInTheDocument();
+	});
 });

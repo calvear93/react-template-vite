@@ -17,8 +17,8 @@ import styles from './Spoiler.module.css';
  * note, a description, the detail of a claim. While the content fits there is no
  * toggle and nothing is clipped. What is clipped stays in the page (assistive
  * technology reads it all, find-in-page finds it), faded at the fold; a keyboard
- * focus that lands under the fold opens it. Controlled with `expanded`, or
- * uncontrolled from `defaultExpanded`.
+ * focus that lands under the fold opens it. Controlled with `open`, or
+ * uncontrolled from `defaultOpen`.
  *
  * @example
  * ```tsx
@@ -32,11 +32,11 @@ import styles from './Spoiler.module.css';
 export const Spoiler = ({
 	children,
 	className,
-	defaultExpanded = false,
-	expanded,
+	defaultOpen = false,
 	labels,
 	maxHeight = 120,
-	onExpandedChange,
+	onOpenChange,
+	open,
 	style,
 	...props
 }: SpoilerProps) => {
@@ -47,20 +47,20 @@ export const Spoiler = ({
 		content,
 		fullHeight,
 		handleFocus,
-		isExpanded,
+		isOpen,
 		isOverflowing,
-		setIsExpanded,
+		setIsOpen,
 	} = useSpoiler({
-		defaultExpanded,
-		expanded,
+		defaultOpen,
 		maxHeight,
-		onExpandedChange,
+		onOpenChange,
+		open,
 	});
 
 	return (
 		<div
 			className={cx(styles.root, className)}
-			data-expanded={isExpanded}
+			data-open={isOpen}
 			data-overflowing={isOverflowing ? '' : undefined}
 			style={
 				{
@@ -83,14 +83,14 @@ export const Spoiler = ({
 			{isOverflowing && (
 				<Button
 					aria-controls={boxId}
-					aria-expanded={isExpanded}
+					aria-expanded={isOpen}
 					className={styles.toggle}
-					iconEnd={isExpanded ? 'chevron-up' : 'chevron-down'}
-					onClick={() => setIsExpanded(!isExpanded)}
+					iconEnd={isOpen ? 'chevron-up' : 'chevron-down'}
+					onClick={() => setIsOpen(!isOpen)}
 					size='sm'
 					variant='link'
 				>
-					{isExpanded ? texts.less : texts.more}
+					{isOpen ? texts.less : texts.more}
 				</Button>
 			)}
 		</div>
@@ -100,12 +100,12 @@ export const Spoiler = ({
 export interface SpoilerProps extends Omit<ComponentProps<'div'>, 'children'> {
 	children: ReactNode;
 	/** Open at first, uncontrolled. */
-	defaultExpanded?: boolean;
-	/** Open or clipped, controlled. */
-	expanded?: boolean;
+	defaultOpen?: boolean;
 	/** The texts of the toggle. */
 	labels?: Partial<UiTexts['spoiler']>;
 	/** The height shown while clipped, in pixels. */
 	maxHeight?: number;
-	onExpandedChange?: (expanded: boolean) => void;
+	/** Open or clipped, controlled. */
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
 }

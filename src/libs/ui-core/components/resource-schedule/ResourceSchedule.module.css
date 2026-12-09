@@ -250,3 +250,17 @@
 		font-size: var(--ui-font-size-14);
 	}
 }
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.scroll {
+			overflow-x: visible;
+		}
+
+		.corner,
+		.axis {
+			position: static;
+		}
+	}
+}

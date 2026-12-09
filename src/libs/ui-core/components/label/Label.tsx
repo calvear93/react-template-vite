@@ -1,6 +1,8 @@
 import { type ComponentProps } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import styles from './Label.module.css';
 
 /**
@@ -19,12 +21,12 @@ import styles from './Label.module.css';
 export const Label = ({
 	children,
 	className,
+	labels,
 	optional = false,
-	optionalLabel,
 	required = false,
 	...props
 }: LabelProps) => {
-	const texts = useTexts().label;
+	const texts = { ...useTexts().label, ...defined(labels) };
 
 	return (
 		<label className={cx(styles.root, className)} {...props}>
@@ -35,19 +37,17 @@ export const Label = ({
 				</span>
 			)}
 			{optional && !required && (
-				<span className={styles.optional}>
-					{' '}
-					{optionalLabel ?? texts.optional}
-				</span>
+				<span className={styles.optional}> {texts.optional}</span>
 			)}
 		</label>
 	);
 };
 
 export interface LabelProps extends ComponentProps<'label'> {
+	/** Its texts: `optional` follows the name of a control that may be left empty. */
+	labels?: Partial<UiTexts['label']>;
 	/** Says the control may be left empty. */
 	optional?: boolean;
-	optionalLabel?: string;
 	/** Adds the mark of a required control. */
 	required?: boolean;
 }

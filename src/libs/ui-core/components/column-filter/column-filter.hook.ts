@@ -16,13 +16,13 @@ import {
  * @returns the state of the panel and its actions
  */
 export const useColumnFilter = ({
-	onChange,
+	onValueChange,
 	options,
 	value,
 }: {
 	options: readonly (ColumnFilterOption | string)[];
 	value: readonly string[];
-	onChange: (values: string[]) => void;
+	onValueChange: (values: string[]) => void;
 }) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [query, setQuery] = useState('');
@@ -77,12 +77,12 @@ export const useColumnFilter = ({
 
 	/** Every value checked is no filter at all. */
 	const apply = () => {
-		onChange(chosen.length === all.length ? [] : chosen);
+		onValueChange(chosen.length === all.length ? [] : chosen);
 		setIsOpen(false);
 	};
 
 	const clear = () => {
-		onChange([]);
+		onValueChange([]);
 		setIsOpen(false);
 	};
 

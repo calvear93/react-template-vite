@@ -514,3 +514,26 @@
 		}
 	}
 }
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.root {
+			display: block;
+			overflow: visible;
+			block-size: auto;
+		}
+
+		.skip,
+		.header,
+		.sidebar,
+		.veil {
+			display: none;
+		}
+
+		.content {
+			padding: 0;
+			overflow: visible;
+		}
+	}
+}

@@ -10,7 +10,6 @@ import {
 	type GridColumn,
 	type GridRow,
 	inheritedValues,
-	isSameSource,
 	placeRows,
 	readRows,
 	toGridColumns,
@@ -114,6 +113,47 @@ const NO_LOOKUP: GridLookupView = { state: 'none', text: '', value: '' };
 
 const isSameList = (a: readonly string[], b: readonly string[]) =>
 	a.length === b.length && a.every((item, index) => item === b[index]);
+
+/**
+ * Finds the row an error names by where it came from, as `isSameSource` matches
+ * them: the same text in every key the error gives, the first such row. The rows
+ * are read once per set of keys (one, as a rule), not once per error.
+ *
+ * @param rows - the rows of the grid
+ *
+ * @returns what finds the row of a source, if any
+ */
+const sourceFinder = (rows: readonly GridRow[]) => {
+	// by the keys the errors give: the first row of each of their values
+	const indexes = new Map<string, Map<string, GridRow>>();
+
+	return (wanted: EditableGridSource) => {
+		const keys = Object.keys(wanted);
+		const shape = JSON.stringify(keys);
+		let index = indexes.get(shape);
+
+		if (!index) {
+			index = new Map();
+			indexes.set(shape, index);
+
+			for (const row of rows) {
+				const { source } = row;
+
+				if (!source) continue;
+
+				const values = JSON.stringify(
+					keys.map((key) => String(source[key] ?? '')),
+				);
+
+				if (!index.has(values)) index.set(values, row);
+			}
+		}
+
+		return index.get(
+			JSON.stringify(keys.map((key) => String(wanted[key]))),
+		);
+	};
+};
 
 const isSameLookup = (a: GridLookupView, b: GridLookupView) =>
 	a.state === b.state &&
@@ -579,12 +619,11 @@ export const createGridStore = (
 		 */
 		markErrors: (errors: readonly EditableGridError[]) => {
 			const marks = new Map<number, string>();
+			const bySource = sourceFinder(state.rows);
 
 			for (const error of errors) {
 				const target = error.source
-					? state.rows.find((row) =>
-							isSameSource(row.source, error.source),
-						)
+					? bySource(error.source)
 					: state.rows[Number(error.row) - 1];
 
 				if (target) marks.set(target.id, error.message);

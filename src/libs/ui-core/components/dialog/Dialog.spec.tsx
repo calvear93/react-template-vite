@@ -459,4 +459,25 @@ describe(Dialog, () => {
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Abrir' })).toHaveFocus();
 	});
+
+	test.each([
+		{ expected: 'Cerrar', labels: undefined },
+		{ expected: 'Cerrar', labels: { close: undefined } },
+		{ expected: 'Cerrar detalle', labels: { close: 'Cerrar detalle' } },
+	])('names its close button «$expected»', async ({ expected, labels }) => {
+		const onOpenChange = vi.fn();
+
+		render(
+			<Dialog
+				labels={labels}
+				onOpenChange={onOpenChange}
+				open
+				title='Detalle'
+			/>,
+		);
+
+		await userEvent.click(screen.getByRole('button', { name: expected }));
+
+		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+	});
 });

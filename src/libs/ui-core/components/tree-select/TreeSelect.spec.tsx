@@ -172,6 +172,18 @@ describe(TreeSelect, () => {
 		expect(item(TRAUMA)).toHaveFocus();
 	});
 
+	test('searches by words, in any order', async () => {
+		renderSelect({ searchable: true });
+
+		await userEvent.click(field());
+		await userEvent.type(
+			screen.getByRole('searchbox', { name: 'Buscar' }),
+			'lumbar region',
+		);
+
+		expect(items()).toStrictEqual(['S00', 'S30']);
+	});
+
 	test('says so when the search leaves nothing', async () => {
 		renderSelect({ searchable: true });
 

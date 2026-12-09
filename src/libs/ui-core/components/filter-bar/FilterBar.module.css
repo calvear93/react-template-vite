@@ -1,3 +1,6 @@
+/* The fields are drawn in a host element that changes place (the bar, or the drawer where the
+   bar is narrow). In the bar neither the host nor its place is a box, so the fields are laid
+   out by the form as if they were its children. */
 @layer ui.components {
 	.root {
 		gap: var(--ui-space-12) var(--ui-space-16);
@@ -15,13 +18,42 @@
 		flex-wrap: wrap;
 		align-items: flex-end;
 
-		& > * {
+		& > .fields > .host > * {
 			flex: 0 1 auto;
 			min-inline-size: 0;
 		}
 
-		& > :first-child {
+		& > .fields > .host > :first-child {
 			flex: 1 1 260px;
+		}
+	}
+
+	/* folded: only the button that opens the fields */
+	.folded {
+		display: flex;
+	}
+
+	.fields {
+		display: contents;
+
+		/* out of sight while folded, whatever its display says */
+		&[hidden] {
+			display: none;
+		}
+
+		& > .host {
+			display: contents;
+		}
+	}
+
+	/* in the drawer the fields go one under the other; the submit and reset buttons that came
+	   among them are left out: the drawer has its own */
+	.sheet > .host {
+		display: grid;
+		gap: var(--ui-space-16);
+
+		& > :is(button[type='submit'], button[type='reset']) {
+			display: none;
 		}
 	}
 }

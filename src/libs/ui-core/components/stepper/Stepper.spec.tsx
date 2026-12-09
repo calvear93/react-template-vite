@@ -71,6 +71,42 @@ describe(Stepper, () => {
 		expect(screen.queryByRole('list')).not.toBeInTheDocument();
 	});
 
+	test('adapts by itself when horizontal: its summary once and its list, both there for the stylesheet to choose', () => {
+		render(<Stepper current={1} data-testid='stepper' steps={STEPS} />);
+
+		// a narrow container hides the list (a container query): the summary alone says the progress
+		expect(screen.getByTestId('stepper')).toHaveAttribute(
+			'data-compact',
+			'auto',
+		);
+		expect(screen.getAllByText(/^Paso 2 de 4/u)).toHaveLength(1);
+		expect(screen.getAllByRole('list')).toHaveLength(1);
+	});
+
+	test('never hides the list of a vertical one, and says when it is compact because it was asked', () => {
+		const { rerender } = render(
+			<Stepper
+				current={1}
+				data-testid='stepper'
+				orientation='vertical'
+				steps={STEPS}
+			/>,
+		);
+
+		expect(screen.getByTestId('stepper')).not.toHaveAttribute(
+			'data-compact',
+		);
+
+		rerender(
+			<Stepper compact current={1} data-testid='stepper' steps={STEPS} />,
+		);
+
+		expect(screen.getByTestId('stepper')).toHaveAttribute(
+			'data-compact',
+			'always',
+		);
+	});
+
 	test('says the progress and the states with the words given', () => {
 		render(
 			<Stepper

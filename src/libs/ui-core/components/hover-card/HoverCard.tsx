@@ -21,7 +21,9 @@ import styles from './HoverCard.module.css';
  * and the card follows the link in the page.
  *
  * A preview only: touch screens have no hover, so what the card shows must be
- * reachable another way (the page the link goes to). For a hint of a few words
+ * reachable another way (the page the link goes to). Around a button that goes
+ * nowhere, `openOnTap` lets a tap of a touch screen or a pen open the card and put
+ * it away (a press outside does too); a mouse press stays as it is. For a hint of a few words
  * use Tooltip; for a panel opened by a press, Popover.
  *
  * @example
@@ -41,6 +43,7 @@ export const HoverCard = ({
 	content,
 	disabled = false,
 	openDelay = 500,
+	openOnTap = false,
 	side = 'bottom',
 }: HoverCardProps) => {
 	const id = useId();
@@ -49,6 +52,7 @@ export const HoverCard = ({
 		closeDelay,
 		disabled,
 		openDelay,
+		openOnTap,
 		root,
 	});
 
@@ -92,6 +96,11 @@ export interface HoverCardProps {
 	disabled?: boolean;
 	/** How long the pointer rests on the link before the card opens, in ms. */
 	openDelay?: number;
+	/**
+	 * A tap of a touch screen or a pen on its child opens the card, and another one
+	 * (or a press outside) puts it away: for a button, not for a link that goes to a page.
+	 */
+	openOnTap?: boolean;
 	/** The side the card prefers; it takes the opposite one when it does not fit. */
 	side?: 'bottom' | 'left' | 'right' | 'top';
 }

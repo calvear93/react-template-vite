@@ -9,11 +9,14 @@ import {
 	DataGrid,
 	EmptyState,
 	ErrorAlert,
+	Field,
 	FilterChips,
 	formatDate,
 	formatNumber,
 	GroupHeader,
+	Highlight,
 	InfoNote,
+	Input,
 	Kbd,
 	KpiRow,
 	LoadingOverlay,
@@ -21,6 +24,7 @@ import {
 	Spoiler,
 	Timeline,
 	useLocale,
+	VisuallyHidden,
 } from '#libs/ui-core';
 import { useState } from 'react';
 import { Example } from '../components/example/Example.tsx';
@@ -42,6 +46,7 @@ export const ContentSection = () => {
 	const [isWarningOpen, setIsWarningOpen] = useState(true);
 	const [state, setState] = useState('');
 	const [isRefreshing, setIsRefreshing] = useState(false);
+	const [search, setSearch] = useState('schmidt anna');
 	const reports = REPORTS.filter(
 		(report) => !state || report.state === state,
 	);
@@ -398,6 +403,29 @@ export const ContentSection = () => {
 					<Kbd keys={['mod', 'K']} /> searches a page
 				</span>
 				<Kbd keys={['mod', 'Shift', 'P']} />
+			</Example>
+
+			<Example
+				layout='stack'
+				note='Highlight marks in a text the words of a search, whatever their accents, case or order. VisuallyHidden tells a screen reader what the eye already understands.'
+				title='Highlight and VisuallyHidden'
+			>
+				<Field label='Search for a person'>
+					<Input
+						onChange={(event) => setSearch(event.target.value)}
+						value={search}
+					/>
+				</Field>
+				<ul>
+					{REPORTS.map((report) => (
+						<li key={report.id}>
+							<Highlight query={search} text={report.worker} />
+						</li>
+					))}
+				</ul>
+				<Badge tone='info'>
+					3<VisuallyHidden> open reports</VisuallyHidden>
+				</Badge>
 			</Example>
 		</>
 	);

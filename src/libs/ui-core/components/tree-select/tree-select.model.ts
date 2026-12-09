@@ -1,4 +1,5 @@
 import { fold } from '../../internal/fold.ts';
+import { hasWords, searchWords } from '../../internal/search.ts';
 import { type TreeNode } from '../tree/tree.model.ts';
 
 /** A node the field knows, and the node it hangs from. */
@@ -61,11 +62,44 @@ export const pathOf = (id: string, index: ReadonlyMap<string, IndexedNode>) => {
 	return path;
 };
 
+/** What a search compares of each node, kept with the texts it was folded from. */
+const FOLDS = new WeakMap<
+	TreeNode,
+	{ description: string | undefined; label: string; text: string }
+>();
+
+/** The label and the description of a node, folded once, and again if one of them changes. */
+const foldedText = (node: TreeNode) => {
+	const known = FOLDS.get(node);
+
+	if (known?.label === node.label && known.description === node.description)
+		return known.text;
+
+	const text = fold(`${node.label} ${node.description ?? ''}`);
+
+	FOLDS.set(node, { description: node.description, label: node.label, text });
+
+	return text;
+};
+
+/** What a search leaves of a tree: the nodes, and the ids of those to open to show the matches. */
+export interface FilteredTree {
+	expand: readonly string[];
+	nodes: readonly TreeNode[];
+}
+
+/** The last search of each tree: the field asks for it when it is typed and when it is drawn. */
+const FILTERED = new WeakMap<
+	readonly TreeNode[],
+	{ loaded: LoadedChildren; query: string; result: FilteredTree }
+>();
+
 /**
- * The tree a search leaves: a node whose label or description holds the words
- * (accents and case aside) stays whole, so it can still be opened; one that does
- * not stays only to hold a match under it, with those alone, and opens. A node
- * still to load is searched by its own words.
+ * The tree a search leaves: a node whose label and description hold every word
+ * typed (in any order, accents and case aside) stays whole, so it can still be
+ * opened; one that does not stays only to hold a match under it, with those
+ * alone, and opens. A node still to load is searched by its own words. Asked
+ * again for the same nodes and search, it gives what it gave.
  *
  * @param nodes - the roots
  * @param loaded - the children loaded on demand
@@ -77,18 +111,16 @@ export const filterTree = (
 	nodes: readonly TreeNode[],
 	loaded: LoadedChildren,
 	query: string,
-) => {
-	const words = fold(query.trim());
+): FilteredTree => {
+	const known = FILTERED.get(nodes);
 
-	if (!words) return { expand: [] as string[], nodes };
+	if (known?.loaded === loaded && known.query === query) return known.result;
 
+	const words = searchWords(query);
 	const expand: string[] = [];
-	const matches = (node: TreeNode) =>
-		fold(node.label).includes(words) ||
-		fold(node.description ?? '').includes(words);
 	const keep = (level: readonly TreeNode[]): TreeNode[] =>
 		level.flatMap((node) => {
-			if (matches(node)) return [node];
+			if (hasWords(foldedText(node), words)) return [node];
 
 			const kept = keep(childrenOf(node, loaded) ?? []);
 
@@ -98,9 +130,11 @@ export const filterTree = (
 
 			return [{ ...node, children: kept, hasChildren: false }];
 		});
-	const left = keep(nodes);
+	const result = { expand, nodes: words.length === 0 ? nodes : keep(nodes) };
 
-	return { expand, nodes: left };
+	FILTERED.set(nodes, { loaded, query, result });
+
+	return result;
 };
 
 /**

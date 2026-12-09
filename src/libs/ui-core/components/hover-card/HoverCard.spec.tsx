@@ -1,4 +1,10 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
 	afterAll,
@@ -17,9 +23,10 @@ inChile();
 
 const NAME = 'Ana Pérez Soto';
 const DETAILS = 'aria-details';
+const ROLE = 'Operaria de bodega';
 
 const link = () => screen.getByRole('link', { name: NAME });
-const card = () => screen.queryByText('Operaria de bodega');
+const card = () => screen.queryByText(ROLE);
 const pass = (time: number) => {
 	act(() => {
 		vi.advanceTimersByTime(time);
@@ -32,7 +39,7 @@ const renderCard = (props: Partial<HoverCardProps> = {}) =>
 			<HoverCard
 				content={
 					<>
-						<p>Operaria de bodega</p>
+						<p>{ROLE}</p>
 						<a href='/workers/7/history'>Ver historial</a>
 					</>
 				}
@@ -79,7 +86,7 @@ describe(HoverCard, () => {
 		expect(card()).toBeInTheDocument();
 		expect(link()).toHaveAttribute(
 			DETAILS,
-			screen.getByText('Operaria de bodega').parentElement?.id,
+			screen.getByText(ROLE).parentElement?.id,
 		);
 	});
 
@@ -91,12 +98,12 @@ describe(HoverCard, () => {
 		await userEvent.unhover(link());
 		pass(100);
 		// the pointer crosses the gap and reaches the card
-		await userEvent.hover(screen.getByText('Operaria de bodega'));
+		await userEvent.hover(screen.getByText(ROLE));
 		pass(300);
 
 		expect(card()).toBeInTheDocument();
 
-		await userEvent.unhover(screen.getByText('Operaria de bodega'));
+		await userEvent.unhover(screen.getByText(ROLE));
 		pass(200);
 
 		expect(card()).not.toBeInTheDocument();
@@ -159,7 +166,7 @@ describe(HoverCard, () => {
 
 		render(
 			<Dialog onOpenChange={onOpenChange} open title='Trabajador'>
-				<HoverCard content='Operaria de bodega'>
+				<HoverCard content={ROLE}>
 					<a href='/workers/7'>{NAME}</a>
 				</HoverCard>
 			</Dialog>,
@@ -177,6 +184,65 @@ describe(HoverCard, () => {
 		await userEvent.keyboard('{Escape}');
 
 		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+	});
+
+	test('opens and closes with a tap of a touch screen when asked to, and with a press outside', () => {
+		renderCard({ openDelay: 10_000, openOnTap: true });
+
+		const tap = (pointerType: string) => {
+			fireEvent.pointerDown(link(), { pointerType });
+			fireEvent.click(link());
+		};
+
+		tap('touch');
+
+		expect(card()).toBeInTheDocument();
+		expect(link()).toHaveAttribute(DETAILS);
+
+		tap('touch');
+
+		expect(card()).not.toBeInTheDocument();
+
+		tap('pen');
+		// a press inside the card keeps it
+		fireEvent.pointerDown(screen.getByText(ROLE), {
+			pointerType: 'touch',
+		});
+
+		expect(card()).toBeInTheDocument();
+
+		fireEvent.pointerDown(screen.getByRole('button', { name: 'Otro' }), {
+			pointerType: 'touch',
+		});
+
+		expect(card()).not.toBeInTheDocument();
+	});
+
+	test('keeps a mouse press and a key as they were, and a tap too unless asked', async () => {
+		const { rerender } = render(
+			<HoverCard content={ROLE} openDelay={10_000} openOnTap>
+				<a href='/workers/7'>{NAME}</a>
+			</HoverCard>,
+		);
+
+		await userEvent.click(link());
+
+		expect(card()).not.toBeInTheDocument();
+
+		// Enter on the link: a click no pointer made
+		fireEvent.click(link());
+
+		expect(card()).not.toBeInTheDocument();
+
+		rerender(
+			<HoverCard content={ROLE} openDelay={10_000}>
+				<a href='/workers/7'>{NAME}</a>
+			</HoverCard>,
+		);
+		fireEvent.pointerDown(link(), { pointerType: 'touch' });
+		fireEvent.click(link());
+
+		expect(card()).not.toBeInTheDocument();
 	});
 
 	test('opens for nothing while disabled', async () => {

@@ -84,6 +84,16 @@
 		background-color: var(--ui-color-warning-subtle);
 	}
 
+	.danger {
+		color: var(--ui-color-danger-text);
+		background-color: var(--ui-color-danger-subtle);
+	}
+
+	.neutral {
+		color: var(--ui-color-foreground);
+		background-color: var(--ui-color-muted);
+	}
+
 	.value {
 		display: block;
 		color: var(--ui-color-foreground);

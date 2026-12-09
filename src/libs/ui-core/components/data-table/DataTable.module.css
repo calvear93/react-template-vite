@@ -1,7 +1,8 @@
 /* The surface of a list and what DataTable adds to a Table: sortable headers, a row that
-   opens, the attention guide, and the card view below 640px of its own width (a container
-   query: the table follows its place, not the window). Each container query is nested in the
-   rule it changes, so it always comes after it. */
+   opens, the attention guide, the checkboxes and the bar of a selection, the column menu, the
+   veil of a reload, and the card view below 640px of its own width (a container query: the
+   table follows its place, not the window). Each container query is nested in the rule it
+   changes, so it always comes after it. */
 @layer ui.components {
 	.root {
 		inline-size: 100%;
@@ -33,7 +34,99 @@
 	}
 
 	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8) var(--ui-space-12);
+		align-items: center;
 		border-block-end: 1px solid var(--ui-color-line-soft);
+	}
+
+	/* the column menu, at the end of the toolbar whatever is before it */
+	.tools {
+		margin-inline-start: auto;
+	}
+
+	.menu {
+		display: grid;
+		gap: var(--ui-space-12);
+		min-inline-size: 13rem;
+	}
+
+	.choices {
+		display: grid;
+		min-inline-size: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.legend {
+		padding: 0;
+		color: var(--ui-color-foreground-soft);
+		font-weight: bold;
+		font-size: var(--ui-font-size-11);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.choices > .choice {
+		min-block-size: var(--ui-space-32);
+		padding-block: var(--ui-space-4);
+	}
+
+	/* the bar of a selection: how many, and what to do with them. Not told by its tint alone:
+	   it says the count */
+	.bulk {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8) var(--ui-space-12);
+		align-items: center;
+		padding: var(--ui-space-8) var(--ui-space-16);
+		background-color: color-mix(
+			in srgb,
+			var(--ui-color-control-checked) 8%,
+			var(--ui-color-card)
+		);
+		border-block-end: 1px solid var(--ui-color-line-soft);
+	}
+
+	.count {
+		font-weight: 600;
+		font-size: var(--ui-font-size-14);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-8);
+		margin-inline-start: auto;
+	}
+
+	/* what the veil of a reload covers: the table, not the toolbar nor the foot */
+	.body {
+		position: relative;
+
+		& tbody {
+			transition: opacity var(--ui-duration-fast) var(--ui-easing-default);
+		}
+
+		& tbody[inert] {
+			opacity: var(--ui-opacity-disabled);
+		}
+	}
+
+	/* the rows stay in place and out of reach; the head above them is still in use, so the
+	   veil takes no press. Its spinner sits near the top: a long table is taller than the
+	   window, and its middle would be out of sight */
+	.veil {
+		position: absolute;
+		z-index: var(--ui-z-raised);
+		display: grid;
+		place-items: start center;
+		padding-block-start: var(--ui-space-80);
+		color: var(--ui-color-control-checked);
+		pointer-events: none;
+		inset: 0;
 	}
 
 	.footer {
@@ -102,7 +195,7 @@
 				border: 0;
 			}
 
-			&:not(.sortable, .filterable) {
+			&:not(.sortable, .filterable, .all) {
 				@container (width < 640px) {
 					position: absolute;
 					inline-size: 1px;
@@ -111,6 +204,68 @@
 					clip-path: inset(50%);
 				}
 			}
+		}
+	}
+
+	/* the cell of a checkbox: as narrow as it, the checkbox a target of 24px without making its
+	   row taller */
+	.select {
+		inline-size: 1%;
+		padding-inline-end: 0;
+
+		@container (width < 640px) {
+			inline-size: auto;
+			padding-block-end: 0;
+		}
+
+		& > .check {
+			gap: 0;
+			align-items: center;
+			justify-content: center;
+			min-block-size: var(--ui-space-24);
+			min-inline-size: var(--ui-space-24);
+			margin-block: calc(-1 * var(--ui-space-4));
+			padding: 0;
+		}
+	}
+
+	/* «Select all»: its text is for assistive technology in the table, and in sight in
+	   the bar of the cards, where it takes the first line */
+	.head .all {
+		@container (width < 640px) {
+			flex-basis: 100%;
+			order: -1;
+			inline-size: auto;
+			color: var(--ui-color-foreground);
+			font-weight: normal;
+			letter-spacing: 0;
+			text-transform: none;
+		}
+
+		& > .check {
+			@container (width < 640px) {
+				gap: var(--ui-space-8);
+				justify-content: flex-start;
+				margin-block: 0;
+			}
+		}
+	}
+
+	.allText {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+		clip-path: inset(50%);
+
+		@container (width < 640px) {
+			position: static;
+			inline-size: auto;
+			block-size: auto;
+			overflow: visible;
+			font-size: var(--ui-font-size-14);
+			clip-path: none;
 		}
 	}
 
@@ -282,6 +437,16 @@
 			border-block-end: 0;
 		}
 
+		&[data-kind='state'] {
+			--ui-badge-min-inline-size: var(--ui-table-state-badge-min, auto);
+		}
+
+		&:where(.select) {
+			@container (width < 640px) {
+				justify-content: flex-start;
+			}
+		}
+
 		&[data-kind='actions'] {
 			@container (width < 640px) {
 				flex-direction: column;
@@ -306,6 +471,15 @@
 			border-radius: var(--ui-radius-control);
 		}
 
+		/* a selected row: its checkbox says it, the tint finds it */
+		&[data-selected] {
+			background-color: color-mix(
+				in srgb,
+				var(--ui-color-control-checked) 8%,
+				var(--ui-color-card)
+			);
+		}
+
 		&[data-attention] {
 			background-color: color-mix(
 				in srgb,
@@ -321,6 +495,16 @@
 					box-shadow: inset -3px 0 0 var(--ui-color-warning-text);
 				}
 			}
+		}
+	}
+}
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.root {
+			overflow: visible;
+			break-inside: auto;
 		}
 	}
 }

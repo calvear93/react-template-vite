@@ -76,14 +76,14 @@ describe(Spoiler, () => {
 			'aria-expanded',
 			'true',
 		);
-		expect(spoiler()).toHaveAttribute('data-expanded', 'true');
+		expect(spoiler()).toHaveAttribute('data-open', 'true');
 		expect(spoiler().style.getPropertyValue('--ui-spoiler-full')).toBe(
 			'400px',
 		);
 
 		await userEvent.click(screen.getByRole('button', { name: LESS }));
 
-		expect(spoiler()).toHaveAttribute('data-expanded', 'false');
+		expect(spoiler()).toHaveAttribute('data-open', 'false');
 	});
 
 	test('clips at the height given', () => {
@@ -102,12 +102,12 @@ describe(Spoiler, () => {
 		);
 	});
 
-	test('is controlled with expanded and onExpandedChange', async () => {
+	test('is controlled with open and onOpenChange', async () => {
 		const sizes = mockResizeObserver();
-		const onExpandedChange = vi.fn();
+		const onOpenChange = vi.fn();
 
 		render(
-			<Spoiler expanded={false} onExpandedChange={onExpandedChange}>
+			<Spoiler onOpenChange={onOpenChange} open={false}>
 				<p>{NOTE}</p>
 			</Spoiler>,
 		);
@@ -115,7 +115,7 @@ describe(Spoiler, () => {
 
 		await userEvent.click(screen.getByRole('button', { name: MORE }));
 
-		expect(onExpandedChange).toHaveBeenCalledWith(true);
+		expect(onOpenChange).toHaveBeenCalledWith(true);
 		// the parent kept it closed
 		expect(screen.getByRole('button', { name: MORE })).toHaveAttribute(
 			'aria-expanded',
@@ -123,14 +123,11 @@ describe(Spoiler, () => {
 		);
 	});
 
-	test('starts open with defaultExpanded and takes the texts given', () => {
+	test('starts open with defaultOpen and takes the texts given', () => {
 		const sizes = mockResizeObserver();
 
 		render(
-			<Spoiler
-				defaultExpanded
-				labels={{ less: 'Ocultar', more: undefined }}
-			>
+			<Spoiler defaultOpen labels={{ less: 'Ocultar', more: undefined }}>
 				<p>{NOTE}</p>
 			</Spoiler>,
 		);
@@ -165,13 +162,13 @@ describe(Spoiler, () => {
 		// in sight: nothing changes
 		act(() => screen.getByRole('link', { name: 'Arriba' }).focus());
 
-		expect(spoiler()).toHaveAttribute('data-expanded', 'false');
+		expect(spoiler()).toHaveAttribute('data-open', 'false');
 
 		// under the fold: it opens, and a focus once open changes nothing
 		act(() => screen.getByRole('link', { name: 'See the detail' }).focus());
 		act(() => screen.getByRole('link', { name: 'Arriba' }).focus());
 
-		expect(spoiler()).toHaveAttribute('data-expanded', 'true');
+		expect(spoiler()).toHaveAttribute('data-open', 'true');
 	});
 
 	test('measures once where there is no ResizeObserver', () => {

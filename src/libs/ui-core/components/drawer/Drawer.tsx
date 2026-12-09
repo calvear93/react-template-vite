@@ -1,7 +1,9 @@
 import { type ReactNode, useId } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import { Modal, type ModalProps } from '../../internal/modal/Modal.tsx';
 import { ScrollArea } from '../../internal/scroll-area/ScrollArea.tsx';
 import styles from './Drawer.module.css';
@@ -27,16 +29,16 @@ import styles from './Drawer.module.css';
 export const Drawer = ({
 	children,
 	className,
-	closeLabel,
 	footer,
+	labels,
 	onOpenChange,
 	side = 'right',
 	size = 'md',
 	title,
 	...props
 }: DrawerProps) => {
-	const texts = useTexts().drawer;
 	const titleId = useId();
+	const texts = { ...useTexts().drawer, ...defined(labels) };
 
 	return (
 		<Modal
@@ -58,7 +60,7 @@ export const Drawer = ({
 						{title}
 					</h2>
 					<button
-						aria-label={closeLabel ?? texts.close}
+						aria-label={texts.close}
 						className={styles.close}
 						onClick={() => onOpenChange(false)}
 						type='button'
@@ -80,9 +82,10 @@ export interface DrawerProps extends Omit<
 > {
 	/** Names the panel. */
 	title: ReactNode;
-	closeLabel?: string;
 	/** The actions of the panel, fixed at its bottom. */
 	footer?: ReactNode;
+	/** Its texts: `close` names the close button. */
+	labels?: Partial<UiTexts['drawer']>;
 	side?: 'left' | 'right';
 	size?: 'lg' | 'md' | 'sm' | 'xl';
 }

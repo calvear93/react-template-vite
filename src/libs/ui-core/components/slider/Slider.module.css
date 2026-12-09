@@ -3,7 +3,9 @@
    thumb travels inside the track: where a value sits is half a knob plus its share of the rest, and
    the fill and the marks follow that same line. The share comes from the root
    (`--ui-slider-share`, from 0 to 1); each mark brings its own (`--ui-slider-at`). With forced
-   colours the kit draws it in system colours itself, so the knob never vanishes into the canvas. */
+   colours the kit draws it in system colours itself, so the knob never vanishes into the canvas.
+   A range is two of those inputs over one rail: the rail draws the track, filled between the two
+   shares (`--ui-slider-start`, `--ui-slider-end`), and each input shows its thumb alone. */
 @layer ui.components {
 	.root {
 		--ui-slider-thumb: 20px;
@@ -11,6 +13,7 @@
 		--ui-slider-fill: var(--ui-color-control-checked);
 		--ui-slider-rest: var(--ui-color-input-subtle);
 		--ui-slider-knob: var(--ui-color-card);
+		--ui-slider-height: var(--ui-size-control-xs);
 
 		display: flex;
 		gap: var(--ui-space-12);
@@ -20,6 +23,17 @@
 
 		&:has(.input:disabled) {
 			opacity: var(--ui-opacity-disabled);
+		}
+
+		&[data-size='sm'] {
+			--ui-slider-thumb: var(--ui-space-16);
+			--ui-slider-track: var(--ui-space-4);
+		}
+
+		&[data-size='lg'] {
+			--ui-slider-thumb: var(--ui-space-24);
+			--ui-slider-track: var(--ui-space-8);
+			--ui-slider-height: var(--ui-size-control-sm);
 		}
 	}
 
@@ -44,7 +58,7 @@
 		cursor: pointer;
 		appearance: none;
 		inline-size: 100%;
-		block-size: var(--ui-size-control-xs);
+		block-size: var(--ui-slider-height);
 
 		@media (forced-colors: active) {
 			--ui-slider-fill: Highlight;
@@ -125,6 +139,77 @@
 		}
 	}
 
+	/* the track of a range: one line under both thumbs, filled from the first to the second */
+	.rail {
+		--ui-slider-from: calc(
+			var(--ui-slider-thumb) / 2 + (100% - var(--ui-slider-thumb)) *
+				var(--ui-slider-start)
+		);
+		--ui-slider-to: calc(
+			var(--ui-slider-thumb) / 2 + (100% - var(--ui-slider-thumb)) *
+				var(--ui-slider-end)
+		);
+		--ui-slider-toward: to right;
+
+		position: relative;
+		block-size: var(--ui-slider-height);
+
+		@media (forced-colors: active) {
+			--ui-slider-fill: Highlight;
+			--ui-slider-rest: GrayText;
+
+			forced-color-adjust: none;
+		}
+
+		&:dir(rtl) {
+			--ui-slider-toward: to left;
+		}
+
+		&:before {
+			position: absolute;
+			background: linear-gradient(
+				var(--ui-slider-toward),
+				var(--ui-slider-rest) var(--ui-slider-from),
+				var(--ui-slider-fill) var(--ui-slider-from),
+				var(--ui-slider-fill) var(--ui-slider-to),
+				var(--ui-slider-rest) var(--ui-slider-to)
+			);
+			border-radius: var(--ui-radius-full);
+			content: '';
+			inset-inline: 0;
+			inset-block-start: calc(50% - var(--ui-slider-track) / 2);
+			block-size: var(--ui-slider-track);
+		}
+	}
+
+	/* one thumb of a range: its input lies over the rail and lets the pointer through to the
+	   other one; only its knob takes it */
+	.thumb {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+
+		&[data-top] {
+			z-index: 1;
+		}
+
+		&::-webkit-slider-runnable-track {
+			background: transparent;
+		}
+
+		&::-moz-range-track {
+			background: transparent;
+		}
+
+		&::-webkit-slider-thumb {
+			pointer-events: auto;
+		}
+
+		&::-moz-range-thumb {
+			pointer-events: auto;
+		}
+	}
+
 	.marks {
 		position: relative;
 		color: var(--ui-color-foreground-soft);
@@ -168,7 +253,7 @@
 		font-size: var(--ui-font-size-14);
 		white-space: nowrap;
 		font-variant-numeric: tabular-nums;
-		block-size: var(--ui-size-control-xs);
+		block-size: var(--ui-slider-height);
 		min-inline-size: 3ch;
 	}
 }

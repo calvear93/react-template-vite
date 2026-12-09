@@ -1,5 +1,6 @@
 import { type IconName } from '../../icon/icon.registry.ts';
 import { fold } from '../../internal/fold.ts';
+import { hasWords, searchWords } from '../../internal/search.ts';
 
 /** Something a CommandPalette offers: a page to go to (`href`) or an action (`onSelect`). */
 export interface CommandAction {
@@ -65,7 +66,7 @@ export const groupActions = (
 	actions: readonly CommandAction[],
 	query: string,
 ): CommandGroup[] => {
-	const words = fold(query).split(/\s+/u).filter(Boolean);
+	const words = searchWords(query);
 	const groups = new Map<string | undefined, CommandAction[]>([
 		[undefined, []],
 	]);
@@ -73,7 +74,7 @@ export const groupActions = (
 	for (const action of actions) {
 		const text = searchedText(action);
 
-		if (!words.every((word) => text.includes(word))) continue;
+		if (!hasWords(text, words)) continue;
 
 		const group = groups.get(action.group);
 

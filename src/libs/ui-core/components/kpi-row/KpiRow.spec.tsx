@@ -57,7 +57,7 @@ describe(KpiRow, () => {
 						value: 4,
 					},
 				]}
-				linkLabel='Abrir'
+				labels={{ link: 'Abrir' }}
 			/>,
 		);
 
@@ -80,4 +80,24 @@ describe(KpiRow, () => {
 		expect(onClick).toHaveBeenCalledOnce();
 		expect(screen.getByText('Ver detalle')).toBeInTheDocument();
 	});
+
+	test.each(['danger', 'info', 'neutral', 'success', 'warning'] as const)(
+		'says its badge in words in the tone %s',
+		(badgeTone) => {
+			render(
+				<KpiRow
+					items={[
+						{
+							badge: 'Vencidas',
+							badgeTone,
+							label: 'Denuncias',
+							value: 3,
+						},
+					]}
+				/>,
+			);
+
+			expect(screen.getByText('Vencidas')).toBeVisible();
+		},
+	);
 });

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
+import { Field } from '../field/Field.tsx';
 import { TimeGrid } from './TimeGrid.tsx';
 
 const LEGEND = 'Horas disponibles';
@@ -49,7 +50,7 @@ describe(TimeGrid, () => {
 			/>,
 		);
 
-		const group = screen.getByRole('group', { name: LEGEND });
+		const group = screen.getByRole('radiogroup', { name: LEGEND });
 
 		expect(group).toHaveClass('extra');
 		expect(names()).toHaveLength(15);
@@ -161,12 +162,12 @@ describe(TimeGrid, () => {
 			/>,
 		);
 
-		const group = screen.getByRole('group', { name: LEGEND });
+		const group = screen.getByRole('radiogroup', { name: LEGEND });
 
 		expect(group).toHaveAccessibleDescription(
 			'Atención de 20 minutos Elija una hora',
 		);
-		expect(group).toHaveAttribute('data-invalid', 'true');
+		expect(group).toHaveAttribute('aria-invalid', 'true');
 	});
 
 	test('says so when there is no time to choose', () => {
@@ -187,5 +188,47 @@ describe(TimeGrid, () => {
 		render(<TimeGrid disabled legend={LEGEND} slots={['09:00']} />);
 
 		expect(slot('09:00')).toBeDisabled();
+	});
+
+	test('takes its name, hint, error and required from its Field', () => {
+		render(
+			<Field
+				error='Elija una hora'
+				hint='Atención de 20 minutos'
+				label='Hora de la atención'
+				required
+			>
+				<TimeGrid end='09:00' start='08:00' />
+			</Field>,
+		);
+
+		const group = screen.getByRole('radiogroup', {
+			name: 'Hora de la atención',
+		});
+
+		expect(group).toHaveAccessibleDescription(
+			'Atención de 20 minutos Elija una hora',
+		);
+		expect(group).toHaveAttribute('aria-invalid', 'true');
+		expect(group).toBeRequired();
+		expect(slot('08:00')).toBeRequired();
+	});
+
+	test('says it is required, and announces its error', () => {
+		render(
+			<TimeGrid
+				end='09:00'
+				error='Elija una hora'
+				legend={LEGEND}
+				required
+				start='08:00'
+			/>,
+		);
+
+		expect(screen.getByRole('radiogroup', { name: LEGEND })).toBeRequired();
+		expect(screen.getByText('Elija una hora')).toHaveAttribute(
+			'aria-live',
+			'polite',
+		);
 	});
 });

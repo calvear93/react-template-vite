@@ -137,6 +137,7 @@ export const TagsInput = ({
 						{box.tags.map((tag) => (
 							<li className={styles.tag} key={tag}>
 								<Chip
+									labels={{ remove: () => texts.remove(tag) }}
 									onRemove={
 										box.remove &&
 										(() => {
@@ -144,7 +145,6 @@ export const TagsInput = ({
 											input.current?.focus();
 										})
 									}
-									removeLabel={texts.remove(tag)}
 									size='sm'
 								>
 									{tag}

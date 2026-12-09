@@ -88,3 +88,16 @@
 		}
 	}
 }
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.pane {
+			overflow: visible;
+		}
+
+		.separator {
+			display: none;
+		}
+	}
+}

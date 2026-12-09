@@ -103,9 +103,9 @@ describe(SignaturePad, () => {
 
 	test('draws a stroke as a smooth line and sends its image', () => {
 		const pen = mockCanvas();
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
-		render(<SignaturePad onChange={onChange} />);
+		render(<SignaturePad onValueChange={onValueChange} />);
 		draw([
 			[10, 10],
 			[20, 15],
@@ -113,7 +113,7 @@ describe(SignaturePad, () => {
 			[40, 20],
 		]);
 
-		expect(onChange).toHaveBeenLastCalledWith(IMAGE);
+		expect(onValueChange).toHaveBeenLastCalledWith(IMAGE);
 		expect(canvas()).toHaveAccessibleName('Firmada');
 		expect(pen.quadraticCurveTo).toHaveBeenCalled();
 		expect(screen.getByRole('button', { name: UNDO })).toBeEnabled();
@@ -121,9 +121,9 @@ describe(SignaturePad, () => {
 
 	test('takes the last stroke back, and says when none is left', () => {
 		mockCanvas();
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
-		render(<SignaturePad onChange={onChange} />);
+		render(<SignaturePad onValueChange={onValueChange} />);
 		draw([
 			[10, 10],
 			[20, 20],
@@ -131,19 +131,19 @@ describe(SignaturePad, () => {
 		draw([[50, 50]]);
 		fireEvent.click(screen.getByRole('button', { name: UNDO }));
 
-		expect(onChange).toHaveBeenLastCalledWith(IMAGE);
+		expect(onValueChange).toHaveBeenLastCalledWith(IMAGE);
 
 		fireEvent.click(screen.getByRole('button', { name: UNDO }));
 
-		expect(onChange).toHaveBeenLastCalledWith(null);
+		expect(onValueChange).toHaveBeenLastCalledWith(null);
 		expect(canvas()).toHaveAccessibleName('Sin firma');
 	});
 
 	test('clears every stroke', () => {
 		mockCanvas();
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
-		render(<SignaturePad onChange={onChange} />);
+		render(<SignaturePad onValueChange={onValueChange} />);
 		draw([
 			[10, 10],
 			[20, 20],
@@ -154,15 +154,15 @@ describe(SignaturePad, () => {
 		]);
 		fireEvent.click(screen.getByRole('button', { name: CLEAR }));
 
-		expect(onChange).toHaveBeenLastCalledWith(null);
+		expect(onValueChange).toHaveBeenLastCalledWith(null);
 		expect(screen.getByRole('button', { name: UNDO })).toBeDisabled();
 	});
 
 	test('ends a stroke the browser cancels too', () => {
 		mockCanvas();
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
-		render(<SignaturePad onChange={onChange} />);
+		render(<SignaturePad onValueChange={onValueChange} />);
 		draw(
 			[
 				[10, 10],
@@ -171,7 +171,7 @@ describe(SignaturePad, () => {
 			{ end: 'pointerCancel' },
 		);
 
-		expect(onChange).toHaveBeenCalledWith(IMAGE);
+		expect(onValueChange).toHaveBeenCalledWith(IMAGE);
 	});
 
 	test('keeps every point the browser merged into one move', () => {
@@ -200,11 +200,87 @@ describe(SignaturePad, () => {
 		expect(pen.quadraticCurveTo).toHaveBeenLastCalledWith(10, 0, 12.5, 2.5);
 	});
 
+	describe('while the pen moves, on a pad that holds two strokes', () => {
+		const move = (clientX: number, clientY: number) =>
+			fireEvent.pointerMove(canvas(), { pointerId: 1, clientX, clientY });
+
+		/** Two strokes drawn and a third one started: what is drawn from here on is the moves'. */
+		const start = () => {
+			const pen = mockCanvas();
+
+			render(<SignaturePad />);
+			draw([
+				[10, 10],
+				[20, 15],
+				[30, 25],
+			]);
+			draw([
+				[10, 30],
+				[40, 30],
+			]);
+			fireEvent.pointerDown(canvas(), {
+				pointerId: 1,
+				clientX: 10,
+				clientY: 40,
+			});
+			vi.clearAllMocks();
+
+			return pen;
+		};
+
+		test('draws each curve once the next point settles it, from where the last one ended', () => {
+			const pen = start();
+
+			// two points: the line between them may still become a curve
+			move(20, 45);
+
+			expect(pen.stroke).not.toHaveBeenCalled();
+
+			move(30, 55);
+
+			expect(pen.moveTo).toHaveBeenLastCalledWith(10, 40);
+			expect(pen.quadraticCurveTo).toHaveBeenLastCalledWith(
+				20,
+				45,
+				25,
+				50,
+			);
+
+			move(40, 50);
+
+			expect(pen.moveTo).toHaveBeenLastCalledWith(25, 50);
+			expect(pen.quadraticCurveTo).toHaveBeenLastCalledWith(
+				30,
+				55,
+				35,
+				52.5,
+			);
+		});
+
+		test('draws nothing else again until the stroke ends, and then the whole pad', () => {
+			const pen = start();
+
+			move(20, 45);
+			move(30, 55);
+			move(40, 50);
+
+			// one curve per move that settled one: the other strokes stay as they are
+			expect(pen.quadraticCurveTo).toHaveBeenCalledTimes(2);
+			expect(pen.clearRect).not.toHaveBeenCalled();
+			expect(pen.lineTo).not.toHaveBeenCalled();
+
+			fireEvent.pointerUp(canvas(), { pointerId: 1 });
+
+			expect(pen.clearRect).toHaveBeenCalled();
+			expect(pen.lineTo).toHaveBeenLastCalledWith(40, 50);
+		});
+	});
+
 	test('draws nothing with another button of the mouse, nor disabled', () => {
 		mockCanvas();
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
-		render(<SignaturePad onChange={onChange} />);
+		render(<SignaturePad onValueChange={onValueChange} />);
 		draw(
 			[
 				[10, 10],
@@ -215,23 +291,23 @@ describe(SignaturePad, () => {
 		// a move without a press draws nothing either
 		fireEvent.pointerMove(canvas(), { clientX: 5, clientY: 5 });
 
-		expect(onChange).not.toHaveBeenCalled();
+		expect(onValueChange).not.toHaveBeenCalled();
 
 		cleanup();
-		render(<SignaturePad disabled onChange={onChange} />);
+		render(<SignaturePad disabled onValueChange={onValueChange} />);
 		draw([
 			[10, 10],
 			[20, 20],
 		]);
 
-		expect(onChange).not.toHaveBeenCalled();
+		expect(onValueChange).not.toHaveBeenCalled();
 	});
 
 	test('signs with the keyboard: the name typed is drawn as the signature', async () => {
 		const pen = mockCanvas();
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
-		render(<SignaturePad onChange={onChange} />);
+		render(<SignaturePad onValueChange={onValueChange} />);
 		await userEvent.click(screen.getByRole('radio', { name: 'Escribir' }));
 		await userEvent.type(
 			screen.getByRole('textbox', {
@@ -245,7 +321,7 @@ describe(SignaturePad, () => {
 			expect.any(Number),
 			expect.any(Number),
 		);
-		expect(onChange).toHaveBeenLastCalledWith(IMAGE);
+		expect(onValueChange).toHaveBeenLastCalledWith(IMAGE);
 		expect(
 			screen.queryByRole('button', { name: UNDO }),
 		).not.toBeInTheDocument();
@@ -253,7 +329,7 @@ describe(SignaturePad, () => {
 		await userEvent.click(screen.getByRole('button', { name: CLEAR }));
 
 		expect(screen.getByRole('textbox')).toHaveValue('');
-		expect(onChange).toHaveBeenLastCalledWith(null);
+		expect(onValueChange).toHaveBeenLastCalledWith(null);
 	});
 
 	test('fits a long typed name in the pad', async () => {
@@ -324,6 +400,45 @@ describe(SignaturePad, () => {
 		).toBe(IMAGE);
 	});
 
+	test('says it is invalid and required on the textbox of a typed signature', async () => {
+		mockCanvas();
+
+		render(
+			<Field error='Falta la firma' label='Firma' required>
+				<SignaturePad />
+			</Field>,
+		);
+
+		await userEvent.click(screen.getByRole('radio', { name: 'Escribir' }));
+
+		const typed = screen.getByRole('textbox', {
+			name: 'Escriba su nombre como firma',
+		});
+
+		expect(typed).toHaveAttribute('aria-invalid', 'true');
+		expect(typed).toBeRequired();
+		expect(typed).toHaveAccessibleDescription('Falta la firma');
+		// said, never enforced: the pad has no native control to stop its form with
+		expect(typed.matches(':required')).toBe(false);
+	});
+
+	test('is neither invalid nor required outside a Field, unless it is told', async () => {
+		mockCanvas();
+
+		const { rerender } = render(<SignaturePad />);
+		const pad = screen.getByRole('group', { name: 'Firma' });
+
+		expect(pad).not.toHaveAttribute('data-invalid');
+
+		rerender(<SignaturePad aria-describedby='why' aria-invalid required />);
+		await userEvent.click(screen.getByRole('radio', { name: 'Escribir' }));
+
+		expect(pad).toHaveAttribute('data-invalid');
+		expect(pad).toHaveAttribute('aria-describedby', 'why');
+		expect(screen.getByRole('textbox')).toBeInvalid();
+		expect(screen.getByRole('textbox')).toBeRequired();
+	});
+
 	test('takes the texts given and passes its class and ref', () => {
 		mockCanvas();
 		const ref = createRef<HTMLDivElement>();
@@ -346,18 +461,18 @@ describe(SignaturePad, () => {
 	});
 
 	test('draws nothing where the canvas has no context', () => {
-		const onChange = vi.fn();
+		const onValueChange = vi.fn();
 
 		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
 			null,
 		);
-		render(<SignaturePad onChange={onChange} />);
+		render(<SignaturePad onValueChange={onValueChange} />);
 		draw([
 			[10, 10],
 			[20, 20],
 		]);
 
-		expect(onChange).toHaveBeenCalledWith(
+		expect(onValueChange).toHaveBeenCalledWith(
 			expect.stringMatching(/^data:image\/png/u),
 		);
 	});

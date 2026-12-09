@@ -17,7 +17,7 @@ describe(StatusDot, () => {
 		expect(screen.queryByRole('img')).not.toBeInTheDocument();
 	});
 
-	test.each(['success', 'warning', 'danger', 'neutral'] as const)(
+	test.each(['success', 'warning', 'danger', 'info', 'neutral'] as const)(
 		'says its state in words when it stands alone (%s)',
 		(tone) => {
 			render(

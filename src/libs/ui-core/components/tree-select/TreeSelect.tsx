@@ -215,12 +215,12 @@ const Foot = ({
  * A node of a hierarchy, picked in a field: the chapters of CIE-10, the units of
  * an organization. Closed, the field says what is chosen in one line (its whole
  * path on hover); open, the kit's `Tree` hangs under it, with a search box
- * (`searchable`) that keeps what matches (accents and case aside) with the nodes
- * above it, opened. A press, Enter or Space on a node picks it and closes;
- * `checkable` gives each node a box instead and the tree stays open, its foot
- * counting what is checked (a checked parent stands for all it holds, and is the
- * one named). A node with `hasChildren` gets them from `loadChildren` when it
- * opens.
+ * (`searchable`) that keeps what has every word typed, in any order (accents and
+ * case aside), with the nodes above it, opened. A press, Enter or Space on a node
+ * picks it and closes; `checkable` gives each node a box instead and the tree
+ * stays open, its foot counting what is checked (a checked parent stands for all
+ * it holds, and is the one named). A node with `hasChildren` gets them from
+ * `loadChildren` when it opens.
  *
  * Inside a Field it takes its label, hint and error; with a `name` its form gets
  * the value (with `checkable`, one per checked node, parents included).

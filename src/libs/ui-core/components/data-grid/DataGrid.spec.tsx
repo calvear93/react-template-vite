@@ -75,12 +75,16 @@ describe(DataGrid, () => {
 	test('reads empty and boolean values with the labels given', () => {
 		render(
 			<DataGrid
-				booleanLabels={['Vigente', 'No vigente']}
-				emptyLabel='Sin dato'
 				entries={[
 					{ label: 'Correo', value: null },
 					{ label: 'Estado', value: true },
+					{ label: 'Afiliado', value: false },
 				]}
+				labels={{
+					empty: 'Sin dato',
+					no: 'No vigente',
+					yes: 'Vigente',
+				}}
 			/>,
 		);
 
@@ -88,6 +92,6 @@ describe(DataGrid, () => {
 			screen
 				.getAllByRole('definition')
 				.map((definition) => definition.textContent),
-		).toStrictEqual(['Sin dato', 'Vigente']);
+		).toStrictEqual(['Sin dato', 'Vigente', 'No vigente']);
 	});
 });

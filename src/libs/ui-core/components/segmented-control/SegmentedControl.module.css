@@ -1,29 +1,56 @@
 /* Joined buttons over native radios: each radio covers its segment, unseen, so the press, the
    focus and the arrows are the browser's. The chosen segment is a raised card with a border and
-   a heavier text: never a tint alone. */
+   a heavier text: never a tint alone. The group is as wide as its buttons; its hint and its
+   error go under them. */
 @layer ui.components {
 	.root {
 		--ui-segmented-height: var(--ui-size-control-sm);
 		--ui-segmented-padding: var(--ui-space-16);
+		--ui-segmented-font-size: var(--ui-font-size-14);
 
 		display: inline-flex;
-		gap: var(--ui-space-2);
-		align-items: center;
+		flex-direction: column;
 		min-inline-size: 0;
 		max-inline-size: 100%;
 		margin: 0;
-		padding: var(--ui-space-4);
+		padding: 0;
 		font-family: var(--ui-font-body);
-		background-color: var(--ui-color-muted);
 		border: 0;
+
+		&:disabled {
+			opacity: var(--ui-opacity-disabled);
+		}
+
+		&[data-size='sm'] {
+			--ui-segmented-height: 28px;
+			--ui-segmented-padding: var(--ui-space-12);
+		}
+
+		/* with the room around its buttons, as tall as a large control */
+		&[data-size='lg'] {
+			--ui-segmented-height: calc(
+				var(--ui-size-control-lg) - var(--ui-space-8)
+			);
+			--ui-segmented-padding: var(--ui-space-20);
+			--ui-segmented-font-size: var(--ui-font-size-16);
+		}
+	}
+
+	.options {
+		display: flex;
+		gap: var(--ui-space-2);
+		align-items: center;
+		min-inline-size: 0;
+		padding: var(--ui-space-4);
+		background-color: var(--ui-color-muted);
 		border-radius: var(--ui-radius-control);
 
 		@media (forced-colors: active) {
 			border: 1px solid CanvasText;
 		}
 
-		&:disabled {
-			opacity: var(--ui-opacity-disabled);
+		[aria-invalid='true'] > & {
+			box-shadow: inset 0 0 0 1px var(--ui-color-danger-line);
 		}
 	}
 
@@ -36,11 +63,6 @@
 		inline-size: 1px;
 		block-size: 1px;
 		clip-path: inset(50%);
-	}
-
-	.sm {
-		--ui-segmented-height: 28px;
-		--ui-segmented-padding: var(--ui-space-12);
 	}
 
 	/* each segment as wide as its text at least, the room left shared between them: a long
@@ -74,7 +96,7 @@
 		justify-content: center;
 		color: var(--ui-color-foreground-soft);
 		font-weight: 500;
-		font-size: var(--ui-font-size-14);
+		font-size: var(--ui-segmented-font-size);
 		line-height: 1.2;
 		white-space: nowrap;
 		border-radius: 6px;

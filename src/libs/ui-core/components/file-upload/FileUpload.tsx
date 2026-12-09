@@ -2,7 +2,6 @@ import {
 	type ChangeEvent,
 	type ComponentProps,
 	type ReactNode,
-	useId,
 	useRef,
 	useState,
 } from 'react';
@@ -13,12 +12,10 @@ import { defined } from '../../internal/defined.ts';
 import { mergeRefs } from '../../internal/merge-refs.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { Button } from '../button/Button.tsx';
-import { isAccepted } from './file-upload.model.ts';
-import {
-	FileUploadBox,
-	fileUploadIds,
-	fileUploadState,
-} from './FileUploadBox.tsx';
+import { Progress } from '../progress/Progress.tsx';
+import { useFileUploadField } from './file-upload.hook.ts';
+import { formatFileSize, isAccepted } from './file-upload.model.ts';
+import { FileUploadBox, fileUploadState } from './FileUploadBox.tsx';
 import {
 	FileUploadMultiple,
 	type FileUploadMultipleProps,
@@ -27,51 +24,80 @@ import styles from './FileUpload.module.css';
 
 export { type FileUploadMultipleProps } from './FileUploadMultiple.tsx';
 
-/** What is wrong with the file, in words: the files taken stand for `{accept}`. */
+type Problem = keyof UiTexts['fileMessages'];
+
+/** What is wrong with the file, in words: `{accept}` and `{size}` stand for what is taken. */
 const messageOf = (
-	problem: keyof UiTexts['fileMessages'] | undefined,
+	problem: Problem | undefined,
 	texts: UiTexts['fileMessages'],
-	accept = '',
-) => problem && texts[problem].replace('{accept}', accept);
+	{ accept = '', maxSize }: { accept?: string; maxSize?: number },
+) =>
+	problem &&
+	texts[problem]
+		.replace('{accept}', accept)
+		.replace(
+			'{size}',
+			maxSize === undefined ? '' : formatFileSize(maxSize),
+		);
+
+/** Why a file cannot be taken, if it cannot. */
+const problemOf = (
+	file: File,
+	accept: string | undefined,
+	maxSize: number | undefined,
+): Problem | undefined => {
+	if (!isAccepted(file, accept)) return 'type';
+
+	return maxSize !== undefined && file.size > maxSize ? 'size' : undefined;
+};
 
 /** One file asked for: the single FileUpload (see FileUpload). */
 const SingleFileUpload = ({
+	'aria-invalid': ariaInvalid,
 	id,
 	accept,
+	'aria-describedby': describedBy,
 	className,
 	disabled,
 	error,
 	label,
 	labels,
+	maxSize,
 	messages,
 	onChange,
-	onFileChange,
+	onValueChange,
+	progress,
 	ref,
-	required = false,
+	required,
 	requirements,
 	...props
 }: FileUploadProps) => {
-	const generatedId = useId();
-	const inputId = id ?? generatedId;
-	const { errorId } = fileUploadIds(inputId);
 	const texts = { ...useTexts().fileUpload, ...defined(labels) };
 	const input = useRef<HTMLInputElement>(null);
 	const action = useRef<HTMLButtonElement>(null);
 	const [file, setFile] = useState<File | null>(null);
-	const [problem, setProblem] = useState<keyof UiTexts['fileMessages']>();
+	const [problem, setProblem] = useState<Problem>();
 	const problems = { ...useTexts().fileMessages, ...defined(messages) };
-	const message = error ?? messageOf(problem, problems, accept);
+	const message = error ?? messageOf(problem, problems, { accept, maxSize });
+	const field = useFileUploadField({
+		'aria-invalid': ariaInvalid,
+		id,
+		'aria-describedby': describedBy,
+		hasLabel: Boolean(label),
+		hasMessage: Boolean(message),
+		hasRequirements: Boolean(requirements),
+		required,
+	});
 
 	const take = (next: File | null) => {
-		const isWrong = next !== null && !isAccepted(next, accept);
+		const wrong = next ? problemOf(next, accept, maxSize) : undefined;
 
 		// a file that cannot be taken is shown, with what is wrong, but never sent
-		if (input.current && (isWrong || next === null))
-			input.current.value = '';
+		if (input.current && (wrong || next === null)) input.current.value = '';
 
 		setFile(next);
-		setProblem(isWrong ? 'type' : undefined);
-		onFileChange?.(isWrong ? null : next);
+		setProblem(wrong);
+		onValueChange?.(wrong ? null : next);
 	};
 
 	// a reset form («Clear») leaves the box waiting for its file again
@@ -93,14 +119,14 @@ const SingleFileUpload = ({
 	 * listens to the form hear of it. The file is taken where a chosen one is.
 	 */
 	const put = (files: FileList | null) => {
-		const field = input.current;
+		const target = input.current;
 
-		if (!field) return;
+		if (!target) return;
 
-		if (files) field.files = files;
-		else field.value = '';
+		if (files) target.files = files;
+		else target.value = '';
 
-		field.dispatchEvent(new Event('change', { bubbles: true }));
+		target.dispatchEvent(new Event('change', { bubbles: true }));
 	};
 
 	const handleDrop = (dropped: FileList) => {
@@ -118,6 +144,7 @@ const SingleFileUpload = ({
 			action={action}
 			actionLabel={file ? texts.change : texts.choose}
 			className={className}
+			describes={field.describes}
 			disabled={disabled}
 			extraAction={
 				file && (
@@ -136,14 +163,14 @@ const SingleFileUpload = ({
 					</Button>
 				)
 			}
-			hasError={Boolean(message)}
 			input={
 				<input
 					{...props}
+					{...field.inputProps}
 					accept={accept}
 					className={styles.input}
 					disabled={disabled}
-					id={inputId}
+					id={field.inputId}
 					onChange={handleChange}
 					onInvalid={(event) => {
 						// said in the box, next to its button: the browser's own message
@@ -153,18 +180,20 @@ const SingleFileUpload = ({
 						action.current?.focus();
 					}}
 					ref={mergeRefs(input, ref)}
-					required={required}
 					tabIndex={-1}
 					type='file'
 				/>
 			}
-			inputId={inputId}
+			inputId={field.inputId}
 			label={label}
+			labelId={field.labelId}
+			nameId={field.nameId}
 			onChoose={() => input.current?.click()}
 			onDropFiles={handleDrop}
-			required={required}
+			required={field.isRequired}
 			requirements={requirements}
-			state={fileUploadState(Boolean(message), Boolean(file))}
+			requirementsId={field.requirementsId}
+			state={fileUploadState(field.isInvalid, Boolean(file))}
 		>
 			{file && (
 				<p className={styles.file}>
@@ -175,8 +204,15 @@ const SingleFileUpload = ({
 					<span>{file.name}</span>
 				</p>
 			)}
+			{file && !message && progress !== undefined && (
+				<Progress
+					className={styles.progress}
+					label={texts.uploading}
+					value={progress}
+				/>
+			)}
 			{message && (
-				<p className={styles.error} id={errorId} role='alert'>
+				<p className={styles.error} id={field.errorId} role='alert'>
 					{message}
 				</p>
 			)}
@@ -197,16 +233,27 @@ const isMultiple = (
  * the box is a shortcut; the button does it all.
  *
  * The real `<input type='file'>` stays in the form, hidden: `name` sends the
- * file, `required` and `accept` are checked here (a file that is not accepted is
- * shown with what is wrong, and not sent). `onFileChange` gets the file, or null.
- * What only the server can tell (too heavy, unreadable) comes back in `error`.
- * `className` goes to the box; every other prop and the `ref`, to the input: its
- * `onChange`, and the `change` its form hears, tell of a file chosen, dropped or
- * taken away alike.
+ * file, and `required`, `accept` and `maxSize` (bytes) are checked here (a file
+ * that is not accepted or weighs more is shown with what is wrong, and not
+ * sent). `onValueChange` gets the file, or null. It is not controlled (no
+ * `value` / `defaultValue`): as any file input, what it holds is its user's;
+ * a reset of its form empties it. What only the server can tell (unreadable, a
+ * virus) comes back in `error`. `className` goes to the box; every other prop and
+ * the `ref`, to the input: its `onChange`, and the `change` its form hears, tell
+ * of a file chosen, dropped or taken away alike.
+ *
+ * The kit uploads nothing: the file goes with its form. An app that uploads it
+ * as it is chosen says how far it is with `progress` (0 to 100), drawn as a
+ * Progress under the name of the file and left out once it is done.
  *
  * With `multiple` it asks for several: each file chosen or dropped joins a list where
  * it can be taken away, `maxFiles` and `maxSize` (bytes, each file) limit them, a file
- * refused says why, and `onFilesChange` gets the list; the input sends them all.
+ * refused says why, and `onValueChange` gets the list; the input sends them all.
+ * `getProgress(file)` says how far the upload of each one is.
+ *
+ * Inside a Field it takes its label (leave `label` out), hint, error and
+ * `required` from it; the hidden input is the control: invalid, required and
+ * described for assistive technology, as its button is.
  *
  * @example
  * ```tsx
@@ -215,6 +262,8 @@ const isMultiple = (
  *   label='Medical certificate'
  *   requirements='PDF or image, up to 5 MB'
  *   accept='.pdf,image/*'
+ *   maxSize={5 * 1024 * 1024}
+ *   progress={uploaded}
  *   required
  * />
  * <FileUpload multiple name='exams' label='Exams' maxFiles={5} maxSize={5 * 1024 * 1024} />
@@ -231,19 +280,25 @@ export const FileUpload = (props: FileUploadMultipleProps | FileUploadProps) =>
 
 export interface FileUploadProps extends Omit<
 	ComponentProps<'input'>,
-	'children' | 'multiple' | 'type' | 'value'
+	'children' | 'defaultValue' | 'multiple' | 'type' | 'value'
 > {
-	/** The document asked for («Medical certificate»). */
-	label: ReactNode;
 	/** The files that can be taken, as the `accept` of a file input (`.pdf,image/*`). */
 	accept?: string;
 	/** What is wrong with the file, when only the server can tell. */
-	error?: string;
+	error?: ReactNode;
+	/** The document asked for («Medical certificate»). Inside a Field, leave it out: the Field names the box. */
+	label?: ReactNode;
 	labels?: Partial<UiTexts['fileUpload']>;
-	/** The texts of a missing or refused file; `{accept}` stands for the files taken. */
+	/** How heavy the file may be, in bytes. */
+	maxSize?: number;
+	/** The texts of a missing or refused file; `{accept}` and `{size}` stand for what is taken. */
 	messages?: Partial<UiTexts['fileMessages']>;
+	/** One file: left out or false. It tells the two kinds of props apart, so `onValueChange` knows what it gets. */
+	multiple?: false;
+	/** How far the app's upload of the file is, from 0 to 100. Without it, no bar. */
+	progress?: number;
 	/** What the file must be, said before the attempt (format, size). */
 	requirements?: ReactNode;
 	/** The file chosen, or null when there is none or it cannot be taken. */
-	onFileChange?: (file: File | null) => void;
+	onValueChange?: (file: File | null) => void;
 }

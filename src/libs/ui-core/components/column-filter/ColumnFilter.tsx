@@ -39,7 +39,7 @@ export {
  *   label='Status'
  *   options={columnValues(reports, (report) => report.state)}
  *   value={states}
- *   onChange={setStates}
+ *   onValueChange={setStates}
  * />
  * ```
  *
@@ -50,7 +50,7 @@ export const ColumnFilter = ({
 	className,
 	label,
 	labels,
-	onChange,
+	onValueChange,
 	options,
 	value,
 	...props
@@ -61,7 +61,7 @@ export const ColumnFilter = ({
 	const listId = useId();
 	const name = `${texts.filter} ${label}`;
 	const isActive = value.length > 0;
-	const filter = useColumnFilter({ onChange, options, value });
+	const filter = useColumnFilter({ onValueChange, options, value });
 
 	/** Ends with the focus on the button: the panel it was in is gone. */
 	const finish = (action: () => void) => {
@@ -199,5 +199,5 @@ export interface ColumnFilterProps extends Omit<
 	/** The texts of the panel. */
 	labels?: Partial<UiTexts['columnFilter']>;
 	/** The filter applied: the values chosen, or none. */
-	onChange: (values: string[]) => void;
+	onValueChange: (values: string[]) => void;
 }

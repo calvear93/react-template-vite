@@ -6,6 +6,7 @@ import {
 	foldedLabel,
 	isGroup,
 	type ListItem,
+	nextEnabled,
 } from './listbox.model.ts';
 
 const ARICA = { label: 'Arica', value: 'arica' };
@@ -112,5 +113,24 @@ describe(firstEnabled, () => {
 	test('gives -1 when none can be', () => {
 		expect(firstEnabled([SAN_JOSE])).toBe(-1);
 		expect(firstEnabled([])).toBe(-1);
+	});
+});
+
+describe(nextEnabled, () => {
+	const items = [{ disabled: true }, {}, { disabled: true }, {}];
+
+	test.each([
+		[-1, 1, 1],
+		[1, 1, 3],
+		[3, 1, 3],
+		[4, -1, 3],
+		[3, -1, 1],
+		[1, -1, 1],
+	] as const)('from %d by %d it is on %d', (from, step, place) => {
+		expect(nextEnabled(items, from, step)).toBe(place);
+	});
+
+	test('has no place to be on when nothing can be picked', () => {
+		expect(nextEnabled([{ disabled: true }], -1, 1)).toBe(-1);
 	});
 });

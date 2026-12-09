@@ -14,7 +14,9 @@ import styles from './Stepper.module.css';
  *
  * A step with `onSelect` is a button that goes to it (a Wizard that lets the
  * person jump between steps); the step in progress and a `disabled` one never are.
- * `compact` shows only the summary, for a narrow area.
+ * `compact` shows only the summary, for a narrow area; a horizontal Stepper does
+ * the same by itself while its container is under 480 px wide (it takes the
+ * width it is given, so put it in a block, not in a row that shrinks to fit).
  *
  * @example
  * ```tsx
@@ -41,9 +43,15 @@ export const Stepper = ({
 	const stateLabels = { ...useTexts().stepper, ...defined(labels) };
 	const { position } = useTexts().stepperSummary;
 	const title = steps[current]?.title;
+	// `auto`: the stylesheet hides the list while the container is too narrow for it
+	const compactness = orientation === 'horizontal' ? 'auto' : undefined;
 
 	return (
-		<div className={cx(styles.root, className)} {...props}>
+		<div
+			className={cx(styles.root, className)}
+			{...props}
+			data-compact={compact ? 'always' : compactness}
+		>
 			<p className={styles.summary}>
 				{summary ? (
 					summary(current + 1, steps.length, title)
@@ -139,7 +147,10 @@ export interface StepperProps extends Omit<
 	/** The index of the step in progress, from 0. */
 	current: number;
 	steps: readonly Step[];
-	/** Only the summary in words. */
+	/**
+	 * Only the summary in words. Without it, a horizontal Stepper shows only the
+	 * summary by itself while its container is under 480 px wide.
+	 */
 	compact?: boolean;
 	/** The words of each state, for assistive technology. */
 	labels?: Partial<Record<keyof UiTexts['stepper'], string>>;

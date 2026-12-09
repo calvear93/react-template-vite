@@ -106,7 +106,7 @@ const Row = ({
  * contacts of a worker, the witnesses of an accident, the diagnoses of a visit.
  * Each item is drawn by `renderItem`, in a group named by its place («Contact 2»)
  * with its «Remove» button; «Add» adds one made by `createItem`. Controlled:
- * it shows `items` and asks to change them through `onChange`.
+ * its value is `items`, and it asks to change them through `onValueChange`.
  *
  * `min` keeps the first rows (their «Remove» disabled); `max` stops «Add» and
  * says why. A row added takes the focus in its first field; one removed leaves it
@@ -120,7 +120,7 @@ const Row = ({
  *
  * @example
  * ```tsx
- * <Repeater label='Emergency contacts' items={contacts} onChange={setContacts}
+ * <Repeater label='Emergency contacts' items={contacts} onValueChange={setContacts}
  *   createItem={() => ({ id: crypto.randomUUID(), name: '', phone: '' })}
  *   getKey={(contact) => contact.id} max={3}
  *   labels={{ add: 'Add contact', item: (n) => `Contact ${n}` }}
@@ -145,7 +145,7 @@ export const Repeater = <T,>({
 	labels,
 	max = Infinity,
 	min = 0,
-	onChange,
+	onValueChange,
 	renderItem,
 	reorderable = false,
 	...props
@@ -169,7 +169,7 @@ export const Repeater = <T,>({
 		items,
 		max,
 		min,
-		onChange,
+		onValueChange,
 		texts,
 	});
 
@@ -221,7 +221,7 @@ export const Repeater = <T,>({
 									label: name,
 									remove: () => void remove(index, name),
 									update: (next) =>
-										onChange(
+										onValueChange(
 											items.map((current, position) =>
 												position === index
 													? next
@@ -265,6 +265,7 @@ export interface RepeaterProps<T> extends Omit<
 	ComponentProps<'div'>,
 	'children' | 'onChange'
 > {
+	/** The items shown: the value of the list (controlled). */
 	items: readonly T[];
 	/** Asks before removing: every item, or those it says yes for. Needs UiProvider. */
 	confirmRemove?: boolean | ((item: T) => boolean);
@@ -284,7 +285,8 @@ export interface RepeaterProps<T> extends Omit<
 	createItem: () => T;
 	/** A key of each item that never changes (an id), never its place. */
 	getKey: (item: T) => string;
-	onChange: (items: T[]) => void;
+	/** The items after an add, a removal, a move or an update of one. */
+	onValueChange: (items: T[]) => void;
 	/** Draws the fields of one item. */
 	renderItem: (item: T, row: RepeaterRowContext<T>) => ReactNode;
 }

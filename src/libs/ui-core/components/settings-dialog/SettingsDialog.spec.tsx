@@ -73,7 +73,7 @@ const tab = (name: string) => screen.getByRole('tab', { name });
 const panel = () => screen.getByRole('tabpanel');
 // an option of a group of the panel: «Alto» of «Contraste»
 const choice = (group: string, name: RegExp | string) =>
-	within(screen.getByRole('group', { name: group })).getByRole('radio', {
+	within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', {
 		name,
 	});
 const opener = () => screen.getByRole('button', { name: 'Abrir' });

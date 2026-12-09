@@ -4,17 +4,24 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { Alert, ErrorAlert } from '../components/alert/Alert.tsx';
 import { Breadcrumb } from '../components/breadcrumb/Breadcrumb.tsx';
 import { Calendar } from '../components/calendar/Calendar.tsx';
+import { LineChart } from '../components/chart/LineChart.tsx';
+import { Sparkline } from '../components/chart/Sparkline.tsx';
 import { Chip } from '../components/chip/Chip.tsx';
 import { DataGrid } from '../components/data-grid/DataGrid.tsx';
 import { DatePicker } from '../components/date-picker/DatePicker.tsx';
 import { Dialog } from '../components/dialog/Dialog.tsx';
 import { EditableGrid } from '../components/editable-grid/EditableGrid.tsx';
+import { EventCalendar } from '../components/event-calendar/EventCalendar.tsx';
 import { FilterChips } from '../components/filter-chips/FilterChips.tsx';
 import { InputAmount } from '../components/input-amount/InputAmount.tsx';
+import { Input } from '../components/input/Input.tsx';
 import { Label } from '../components/label/Label.tsx';
 import { Pager } from '../components/pager/Pager.tsx';
+import { PasswordInput } from '../components/password-input/PasswordInput.tsx';
+import { PatientBanner } from '../components/patient-banner/PatientBanner.tsx';
 import { Progress } from '../components/progress/Progress.tsx';
 import { SettingsDialog } from '../components/settings-dialog/SettingsDialog.tsx';
+import { Slider } from '../components/slider/Slider.tsx';
 import { Spinner } from '../components/spinner/Spinner.tsx';
 import { Stepper } from '../components/stepper/Stepper.tsx';
 import { UserMenu } from '../components/user-menu/UserMenu.tsx';
@@ -95,6 +102,70 @@ describe('the kit in English', () => {
 			screen.getByRole('button', { name: 'Remove Urgent' }),
 		).toBeVisible();
 		expect(screen.getByText('Loading')).toBeInTheDocument();
+	});
+
+	test('names the fields added to it in English: a password, a range, a search to clear', () => {
+		render(
+			<>
+				<PasswordInput aria-label='Password' />
+				<Slider aria-label='Age' defaultValue={[18, 65]} range />
+				<Input aria-label='Search' clearable defaultValue='abc' />
+			</>,
+		);
+
+		expect(
+			screen.getByRole('button', { name: 'Show password' }),
+		).toBeVisible();
+		expect(screen.getByRole('slider', { name: 'From' })).toHaveValue('18');
+		expect(screen.getByRole('slider', { name: 'To' })).toHaveValue('65');
+		expect(screen.getByRole('button', { name: 'Clear' })).toBeVisible();
+	});
+
+	test('says a trend, the flags of a patient and an agenda in English', () => {
+		render(
+			<>
+				<Sparkline label='Leaves' values={[1240, 1198, 1402, 1290]} />
+				<LineChart
+					categories={['Jan', 'Feb']}
+					label='Readings'
+					series={[
+						{ label: 'High', values: [120, null] },
+						{ label: 'Low', values: [80, 82] },
+					]}
+				/>
+				<PatientBanner
+					flags={[
+						{
+							kind: 'allergy',
+							label: 'Penicillin allergy',
+							severity: 'high',
+						},
+					]}
+					name='Mary Jane Collins'
+				/>
+				<EventCalendar
+					aria-label='Agenda'
+					defaultDate={DAY}
+					events={[]}
+				/>
+			</>,
+		);
+
+		expect(
+			screen.getByRole('img', {
+				name: 'Leaves: from 1,240 to 1,290; lowest 1,198, highest 1,402',
+			}),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole('row', { name: 'Feb No data 82' }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole('list', { name: 'Clinical alerts' }),
+		).toHaveTextContent('Penicillin allergy (High severity)');
+		expect(
+			screen.getByRole('grid', { name: 'November 2026' }),
+		).toBeInTheDocument();
+		expect(screen.getByRole('radio', { name: 'Week' })).toBeInTheDocument();
 	});
 
 	test('says yes, no, all and optional in English', async () => {

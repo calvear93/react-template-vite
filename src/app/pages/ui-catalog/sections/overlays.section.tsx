@@ -19,6 +19,7 @@ import {
 	useConfirm,
 	useDialogs,
 	useLocale,
+	useUnsavedChanges,
 } from '#libs/ui-core';
 import { useState } from 'react';
 import { DEMO_STATES, REPORT_STATES } from '../catalog.fixture.ts';
@@ -163,6 +164,40 @@ const wait = (ms: number) =>
  * @returns section
  */
 /** The palette of the catalog: its pages, and an action that only says it ran. */
+const UnsavedExample = () => {
+	const [note, setNote] = useState('');
+	const [answer, setAnswer] = useState('Not asked yet');
+	const { confirmLeave } = useUnsavedChanges(note !== '');
+
+	return (
+		<Example
+			layout='stack'
+			note='Before leaving a form with changes it asks what FormDialog asks; on closing or reloading the tab the browser asks. In a page: useUnsavedChangesGuard(isDirty).'
+			title='useUnsavedChanges'
+		>
+			<Field label='Notes on the accident'>
+				<Input
+					onChange={(event) => setNote(event.target.value)}
+					value={note}
+				/>
+			</Field>
+			<Button
+				onClick={async () =>
+					setAnswer(
+						(await confirmLeave())
+							? 'Left without saving'
+							: 'Kept editing',
+					)
+				}
+				variant='outlined'
+			>
+				Back to the list
+			</Button>
+			<p role='status'>{answer}</p>
+		</Example>
+	);
+};
+
 const PaletteExample = () => {
 	const [isOpen, setIsOpen] = useState(false);
 
@@ -329,8 +364,8 @@ export const OverlaysSection = () => {
 				<Button
 					onClick={async () => {
 						const isSure = await confirm({
-							cancelLabel: 'Keep editing',
 							confirmLabel: 'Leave without saving',
+							labels: { cancel: 'Keep editing' },
 							message: 'The changes of this form will be lost.',
 							title: 'Leave without saving?',
 						});
@@ -463,6 +498,7 @@ export const OverlaysSection = () => {
 			</Example>
 
 			<PaletteExample />
+			<UnsavedExample />
 		</>
 	);
 };

@@ -2,7 +2,7 @@ import { type ComponentProps, type ReactNode } from 'react';
 import { type IconName } from '../../icon/icon.registry.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
-import { TONE_ICONS } from '../../internal/tone.ts';
+import { type Tone, TONE_ICONS } from '../../internal/tone.ts';
 import styles from './InfoNote.module.css';
 
 /**
@@ -44,5 +44,9 @@ export const InfoNote = ({
 export interface InfoNoteProps extends Omit<ComponentProps<'div'>, 'title'> {
 	icon?: IconName;
 	title?: ReactNode;
-	tone?: 'info' | 'neutral' | 'warning';
+	/**
+	 * No `danger` nor `success`: a note asks for nothing and tells no outcome. What
+	 * failed or must be acted on is an Alert.
+	 */
+	tone?: Exclude<Tone, 'danger' | 'success'>;
 }

@@ -47,7 +47,6 @@ import styles from './FormDialog.module.css';
  * @returns dialog with a form
  */
 export const FormDialog = ({
-	cancelLabel,
 	children,
 	errorTitle,
 	formProps,
@@ -61,7 +60,12 @@ export const FormDialog = ({
 	...props
 }: FormDialogProps) => {
 	const kit = useTexts();
-	const texts = { ...kit.formDialog, ...defined(labels) };
+	const texts: FormDialogTexts = {
+		cancel: kit.dialog.cancel,
+		close: kit.dialog.close,
+		...kit.formDialog,
+		...defined(labels),
+	};
 	const dialogs = use(DialogsContext);
 	const formId = useId();
 	const [error, setError] = useState<unknown>();
@@ -81,8 +85,8 @@ export const FormDialog = ({
 			if (!dialogs) throw new UiContextException();
 
 			const isSure = await dialogs.confirm({
-				cancelLabel: texts.keepEditing,
 				confirmLabel: texts.discard,
+				labels: { cancel: texts.keepEditing },
 				message: texts.discardMessage,
 				title: texts.discardTitle,
 				tone: 'warning',
@@ -121,7 +125,7 @@ export const FormDialog = ({
 						onClick={() => void requestClose()}
 						variant='ghost'
 					>
-						{cancelLabel ?? kit.dialog.cancel}
+						{texts.cancel}
 					</Button>
 					<Button
 						disabled={!isLoaded}
@@ -134,6 +138,7 @@ export const FormDialog = ({
 					</Button>
 				</>
 			}
+			labels={{ close: texts.close }}
 			locked={isPending}
 			onOpenChange={(open) => {
 				if (open) onOpenChange(open);
@@ -166,21 +171,25 @@ export const FormDialog = ({
 	);
 };
 
+/** The texts of a FormDialog: the question before dropping changes, and the «Cancel» and «Close» of its dialog. */
+export type FormDialogTexts = Pick<UiTexts['dialog'], 'cancel' | 'close'> &
+	UiTexts['formDialog'];
+
 export interface FormDialogProps extends Omit<
 	DialogProps,
-	'footer' | 'locked' | 'onSubmit'
+	'footer' | 'labels' | 'locked' | 'onSubmit'
 > {
-	cancelLabel?: string;
 	/** The title of the error when the error thrown has none. */
 	errorTitle?: string;
 	/** Props for the `<form>` (e.g. `noValidate`, `aria-label`). */
 	formProps?: Omit<ComponentProps<'form'>, 'id' | 'onSubmit'>;
 	/** Something was changed: closing without saving asks first. Needs UiProvider. */
 	isDirty?: boolean;
-	/** The texts of the question before dropping the changes. */
-	labels?: Partial<UiTexts['formDialog']>;
+	/** Its «Cancel» and «Close», and the texts of the question before dropping the changes. */
+	labels?: Partial<FormDialogTexts>;
 	/** The data the fields need: they wait for it, and the save with them. */
 	load?: Omit<AsyncState, 'isEmpty'>;
+	/** What saving is called on its button. Default: «Save». */
 	submitLabel?: string;
 	submitVariant?: ButtonProps['variant'];
 	/** Saves the form. Resolving closes the dialog; throwing shows the error inside. */

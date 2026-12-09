@@ -1,5 +1,7 @@
 import { monthNames } from '../../format/iso-date.ts';
 import { byLocale } from '../../format/locale.ts';
+import { clamp } from '../../internal/clamp.ts';
+import { twoDigits } from '../../internal/two-digits.ts';
 import { monthLabel } from './calendar.model.ts';
 
 /** A month or a year of a grid of periods: what it shows, says and holds. */
@@ -35,7 +37,7 @@ const capitalize = (text: string, locale?: string) =>
  * @returns the ISO month
  */
 export const toIsoMonth = (year: number, month: number) =>
-	`${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`;
+	`${String(year).padStart(4, '0')}-${twoDigits(month)}`;
 
 /**
  * The parts of an ISO month.
@@ -100,10 +102,7 @@ export const isIsoYear = (value: string | null | undefined) =>
 export const addToIsoYear = (value: string, years: number) => {
 	const year = isIsoYear(value) ? Number(value) : 1970;
 
-	return String(Math.min(Math.max(year + years, 0), LAST_YEAR)).padStart(
-		4,
-		'0',
-	);
+	return String(clamp(year + years, 0, LAST_YEAR)).padStart(4, '0');
 };
 
 /**

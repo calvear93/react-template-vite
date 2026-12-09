@@ -1,4 +1,5 @@
 import { byLocale, getLocale } from '../../format/locale.ts';
+import { clamp } from '../../internal/clamp.ts';
 
 const separators = byLocale(
 	(locale) =>
@@ -131,7 +132,7 @@ export const stepNumber = (
 	{ decimals, max, min }: { decimals: number; max?: number; min?: number },
 ) => {
 	const next = current === null ? 0 : current + delta;
-	const kept = Math.min(Math.max(next, min ?? -Infinity), max ?? Infinity);
+	const kept = clamp(next, min ?? -Infinity, max ?? Infinity);
 
 	return Number(kept.toFixed(decimals));
 };

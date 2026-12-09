@@ -1,7 +1,9 @@
 import { type ComponentProps, useId } from 'react';
 import { useLocale } from '../../format/locale.hook.ts';
 import { byLocale } from '../../format/locale.ts';
+import { clamp } from '../../internal/clamp.ts';
 import { cx } from '../../internal/cx.ts';
+import { type Tone } from '../../internal/tone.ts';
 import styles from './Progress.module.css';
 
 /** A share of the whole, as the language of the kit writes a percentage. */
@@ -12,7 +14,8 @@ const percentFormat = byLocale(
 /**
  * How far something is: `value` of `max`, with its label and its percentage in
  * words. Without a `value` (or with a `max` of 0 or less) it is indeterminate:
- * something is happening, how much is not known.
+ * something is happening, how much is not known. `tone` paints a progress that
+ * is good, worrying or failed; the label says which.
  *
  * @example
  * ```tsx
@@ -33,7 +36,7 @@ export const Progress = ({
 	const labelId = useId();
 	const { locale } = useLocale();
 	const isKnown = value !== undefined && Number.isFinite(value) && max > 0;
-	const clamped = isKnown ? Math.min(max, Math.max(0, value)) : 0;
+	const clamped = isKnown ? clamp(value, 0, max) : 0;
 	const percent = isKnown ? Math.round((clamped / max) * 100) : 0;
 
 	return (
@@ -69,8 +72,11 @@ export interface ProgressProps extends Omit<ComponentProps<'div'>, 'children'> {
 	/** What is progressing: the name of the bar. */
 	label: string;
 	max?: number;
-	/** `danger` paints a progress that failed. */
-	tone?: 'brand' | 'danger';
+	/**
+	 * `success`, `warning` and `danger` say how the progress goes (`danger`: it failed);
+	 * `brand` says nothing. No `info` nor `neutral`: that is `brand`.
+	 */
+	tone?: Exclude<Tone, 'info' | 'neutral'> | 'brand';
 	/** How far, from 0 to `max`. Without it the bar is indeterminate. */
 	value?: number;
 }

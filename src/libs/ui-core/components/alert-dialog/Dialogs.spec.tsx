@@ -196,7 +196,7 @@ describe(ChoiceDialog, () => {
 		{ how: 'its cancel button', act: () => userEvent.keyboard('{Enter}') },
 	])('leaves without an answer with $how', async ({ act }) => {
 		const { onChoose, onOpenChange } = renderChoice({
-			cancelLabel: 'Seguir editando',
+			labels: { cancel: 'Seguir editando' },
 		});
 
 		await act();
@@ -433,7 +433,7 @@ describe(useDialogs, () => {
 	test('shows a notice and resolves once it was read', async () => {
 		await ask(({ alert }) =>
 			alert({
-				closeLabel: 'Cerrar',
+				confirmLabel: 'Cerrar',
 				message: 'Vuelva a intentarlo más tarde.',
 				title: 'No se pudo enviar',
 				tone: 'danger',
@@ -607,5 +607,36 @@ describe(useDialogs, () => {
 		await userEvent.click(button('Entendido'));
 
 		expect(answers).toStrictEqual([[undefined, undefined, true]]);
+	});
+
+	test('takes the texts of a prompt and of a choice from their labels', async () => {
+		await ask(({ prompt }) =>
+			prompt({
+				label: 'Motivo',
+				labels: { cancel: 'Volver', required: 'Falta el motivo' },
+				required: true,
+				title: 'Rechazar la denuncia',
+			}),
+		);
+
+		await userEvent.click(button('Aceptar'));
+
+		expect(screen.getByRole('textbox', { name: /Motivo/u })).toBeInvalid();
+		expect(screen.getByText('Falta el motivo')).toBeVisible();
+
+		await userEvent.click(button('Volver'));
+
+		expect(answers).toStrictEqual([undefined]);
+
+		cleanup();
+		await ask(({ choose }) =>
+			choose({
+				labels: { cancel: 'Seguir editando' },
+				options: [{ label: 'Descartar', value: 'discard' }],
+				title: 'Hay cambios sin guardar',
+			}),
+		);
+
+		expect(button('Seguir editando')).toHaveFocus();
 	});
 });

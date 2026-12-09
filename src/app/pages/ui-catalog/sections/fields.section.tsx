@@ -8,7 +8,9 @@ import {
 	InputAmount,
 	InputPhone,
 	InputRut,
+	Label,
 	NumberInput,
+	PasswordInput,
 	PinInput,
 	RadioGroup,
 	Rating,
@@ -132,9 +134,18 @@ const DemoForm = () => {
  *
  * @returns section
  */
+const KINDS = [
+	{ label: 'Scheduled', value: 'scheduled' },
+	{ label: 'Walk-in', value: 'walk-in' },
+	{ label: 'Emergency', value: 'emergency' },
+];
+
 export const FieldsSection = () => {
 	const { currency, locale } = useLocale();
 	const [email, setEmail] = useState('anna@');
+	const [query, setQuery] = useState('');
+	const [kind, setKind] = useState<string>();
+	const [score, setScore] = useState<number | null>(null);
 	const [rut, setRut] = useState<{ status: RutStatus; value: string }>({
 		status: 'empty',
 		value: '',
@@ -175,6 +186,35 @@ export const FieldsSection = () => {
 				<Field label='Reference (read only)'>
 					<Input defaultValue='INC-2026-001482' disabled />
 				</Field>
+				<Field hint='By number, ID or name' label='Search a report'>
+					<Input
+						clearable
+						name='q'
+						onChange={(event) => setQuery(event.target.value)}
+						placeholder='Number, ID or name'
+						type='search'
+						value={query}
+					/>
+				</Field>
+			</Example>
+
+			<Example
+				layout='columns'
+				note='Field already draws the label. Label alone is for a control that is not inside a Field: it is tied with htmlFor, and the required mark goes with the required of the control.'
+				title='Label'
+			>
+				<div>
+					<Label htmlFor='catalog-label-folio' required>
+						Number
+					</Label>
+					<Input id='catalog-label-folio' required />
+				</div>
+				<div>
+					<Label htmlFor='catalog-label-note' optional>
+						Note
+					</Label>
+					<Input id='catalog-label-note' />
+				</div>
 			</Example>
 
 			<Example
@@ -481,6 +521,73 @@ export const FieldsSection = () => {
 				<Switch disabled size='sm'>
 					Automatic sync (not available)
 				</Switch>
+			</Example>
+
+			<Example
+				layout='columns'
+				note='Two thumbs for a range of a scale: they never cross, and each end travels with its name in the form.'
+				title='Slider with a range'
+			>
+				<Field hint='In completed years' label='Age range'>
+					<Slider
+						defaultValue={[18, 65]}
+						endName='ageTo'
+						formatValue={(value) => `${value} years`}
+						max={90}
+						minDistance={5}
+						range
+						showValue
+						startName='ageFrom'
+					/>
+				</Field>
+			</Example>
+
+			<Example
+				layout='columns'
+				note='A group of options inside a Field takes from it its name, its hint, its error and whether it is required: it needs no legend.'
+				title='Groups inside a Field'
+			>
+				<Field
+					error={kind ? undefined : 'Choose a kind of visit'}
+					hint='It can be changed later'
+					label='Kind of visit'
+					required
+				>
+					<RadioGroup
+						name='kind'
+						onValueChange={setKind}
+						options={KINDS}
+						value={kind}
+					/>
+				</Field>
+				<Field
+					error={score === null ? 'Rate the visit' : undefined}
+					label='Care received'
+					required
+				>
+					<Rating
+						name='score'
+						onValueChange={setScore}
+						value={score}
+					/>
+				</Field>
+			</Example>
+
+			<Example
+				layout='columns'
+				note='A password: the button of the field shows it and hides it again; it warns when Caps Lock is on.'
+				title='PasswordInput'
+			>
+				<Field label='Password' required>
+					<PasswordInput name='password' />
+				</Field>
+				<Field hint='At least 12 characters' label='New password'>
+					<PasswordInput
+						autoComplete='new-password'
+						minLength={12}
+						name='newPassword'
+					/>
+				</Field>
 			</Example>
 
 			<Example

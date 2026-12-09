@@ -60,7 +60,7 @@ describe(AlertDialog, () => {
 		).toHaveFocus();
 	});
 
-	test.each(['default', 'danger'] as const)(
+	test.each(['neutral', 'danger'] as const)(
 		'confirms from its button and asks to close (%s)',
 		async (tone) => {
 			const { onCancel, onConfirm, onOpenChange } = renderDialog({
@@ -82,7 +82,7 @@ describe(AlertDialog, () => {
 		{ how: 'Escape', act: () => userEvent.keyboard('{Escape}') },
 	])('cancels with $how', async ({ act }) => {
 		const { onCancel, onConfirm, onOpenChange } = renderDialog({
-			cancelLabel: 'No quitar',
+			labels: { cancel: 'No quitar' },
 		});
 
 		await act();
@@ -187,7 +187,10 @@ describe(useConfirm, () => {
 		{ how: 'the cancel button', key: '{Enter}' },
 		{ how: 'Escape', key: '{Escape}' },
 	])('resolves false with $how', async ({ key }) => {
-		await ask({ cancelLabel: 'Volver', title: '¿Salir sin guardar?' });
+		await ask({
+			labels: { cancel: 'Volver' },
+			title: '¿Salir sin guardar?',
+		});
 
 		expect(screen.getByRole('button', { name: 'Volver' })).toHaveFocus();
 

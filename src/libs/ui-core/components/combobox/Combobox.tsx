@@ -2,6 +2,7 @@ import {
 	type ComponentProps,
 	memo,
 	type ReactNode,
+	type RefObject,
 	useId,
 	useRef,
 } from 'react';
@@ -14,6 +15,7 @@ import { useFieldControl } from '../../internal/field/use-field-control.hook.ts'
 import { HiddenInput } from '../../internal/hidden-input/HiddenInput.tsx';
 import { mergeRefs } from '../../internal/merge-refs.ts';
 import { Popup } from '../../internal/popup/Popup.tsx';
+import { writeInput } from '../../internal/write-input.ts';
 import { Highlight } from '../highlight/Highlight.tsx';
 import {
 	type ComboboxNote,
@@ -21,6 +23,7 @@ import {
 	useCombobox,
 } from './combobox.hook.ts';
 import control from '../../internal/control/control.module.css';
+import picker from '../../internal/listbox/ListPicker.module.css';
 import styles from './Combobox.module.css';
 
 /** What the line under the box says, and whether it is something wrong. */
@@ -37,6 +40,37 @@ const noteOf = (
 		searching: texts.searching,
 	}[note],
 });
+
+/** Whether the box offers to empty it: asked for, with text, and free to change. */
+const canClearBox = (
+	clearable: boolean | undefined,
+	text: string,
+	{ disabled, readOnly }: { disabled?: boolean; readOnly?: boolean },
+) => Boolean(clearable) && text !== '' && !disabled && !readOnly;
+
+/** The cross that empties the box, the one of the selects. */
+const ClearButton = ({
+	input,
+	label,
+}: {
+	input: RefObject<HTMLInputElement | null>;
+	label: string;
+}) => (
+	<button
+		aria-label={label}
+		className={picker.clear}
+		onClick={() => {
+			if (!input.current) return;
+
+			// as a key that leaves the box empty: what was picked goes with it
+			writeInput(input.current, '');
+			input.current.focus();
+		}}
+		type='button'
+	>
+		<Icon name='close' size='xs' />
+	</button>
+);
 
 const Indicator = ({ isSearching }: { isSearching: boolean }) => (
 	<span
@@ -105,6 +139,11 @@ const ComboboxResult = memo(Result) as typeof Result;
  * input. Its `onChange` is the one of that input: it hears what is typed in the
  * box, not a result that is picked, which `onValueChange` hears.
  *
+ * `clearable` adds a «Clear» button inside the box while it has text (never
+ * while it is disabled or read-only): it empties the box as a key would, so what
+ * was picked is dropped (`onValueChange(null)`), `onChange` hears it and the
+ * focus goes back to the box.
+ *
  * @example
  * ```tsx
  * <Field label='City'>
@@ -122,6 +161,7 @@ const ComboboxResult = memo(Result) as typeof Result;
  */
 export const Combobox = <T,>({
 	className,
+	clearable,
 	clearOnPick,
 	defaultValue,
 	delay,
@@ -161,6 +201,7 @@ export const Combobox = <T,>({
 	});
 	const texts = { ...useTexts().combobox, ...defined(labels) };
 	const { isWrong, message } = noteOf(box.note, box.isChecked, texts);
+	const canClear = canClearBox(clearable, box.text, props);
 
 	return (
 		<div className={cx(styles.root, className)}>
@@ -184,6 +225,7 @@ export const Combobox = <T,>({
 						clearOnPick && required ? true : field['aria-required']
 					}
 					className={cx(control.control, control[size], styles.input)}
+					data-clearable={canClear || undefined}
 					onBlur={(event) => {
 						box.handleBlur();
 						onBlur?.(event);
@@ -201,6 +243,7 @@ export const Combobox = <T,>({
 					role='combobox'
 					value={box.text}
 				/>
+				{canClear && <ClearButton input={input} label={texts.clear} />}
 				<Indicator isSearching={box.note === 'searching'} />
 			</span>
 
@@ -262,6 +305,8 @@ export interface ComboboxProps<T>
 			ComponentProps<'input'>,
 			'defaultValue' | 'role' | 'size' | 'type' | 'value'
 		> {
+	/** A button inside the box empties it and drops what was picked, while it has text. */
+	clearable?: boolean;
 	labels?: Partial<UiTexts['combobox']>;
 	/** The name the key of the item picked is sent with. */
 	name?: string;

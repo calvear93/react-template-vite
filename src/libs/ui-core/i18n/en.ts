@@ -12,6 +12,8 @@ export type CountedText = readonly [one: string, other: string];
 
 export const UI_TEXTS_EN = {
 	dataGrid: {
+		/** What an empty value shows. */
+		empty: '—',
 		no: 'No',
 		yes: 'Yes',
 	},
@@ -145,8 +147,8 @@ export const UI_TEXTS_EN = {
 		year: 'Year',
 	},
 	chip: {
-		remove: 'Remove',
-		removeItem: (name: string) => `Remove ${name}`,
+		/** The name of the remove button, from the text of the chip ('' when it is not a text). */
+		remove: (text: string) => (text ? `Remove ${text}` : 'Remove'),
 	},
 	choiceDialog: {
 		cancel: 'Cancel',
@@ -168,6 +170,8 @@ export const UI_TEXTS_EN = {
 		] as CountedText,
 	},
 	combobox: {
+		/** The name of the button that empties a `clearable` box. */
+		clear: 'Clear',
 		empty: 'No results',
 		error: 'The search failed. Try again.',
 		list: 'Results',
@@ -201,9 +205,27 @@ export const UI_TEXTS_EN = {
 		label: 'Export CSV',
 	},
 	dataTable: {
+		/** What the icon of a row that needs work reads as, before its first cell. */
 		attention: 'Needs attention',
+		clearSelection: 'Clear selection',
+		/** The button of the column menu, and the title of its list of columns. */
+		columns: 'Columns',
+		comfortable: 'Comfortable',
+		compact: 'Compact',
+		density: 'Density',
+		/** The title of the error. */
+		error: 'The data could not be loaded',
+		/** What introduces the filters in the card view when no column sorts. */
 		filterBy: 'Filter by',
+		loading: 'Loading',
+		retry: 'Retry',
+		selectAll: 'Select all',
+		/** How many rows are selected: the bar says it, and it is announced. */
+		selected: ['{count} selected', '{count} selected'] as CountedText,
+		/** What introduces the sortable headers in the card view, and their tooltip. */
 		sortBy: 'Sort by',
+		/** The name of the checkbox of a row, from what the row is. */
+		selectRow: (label: string) => `Select ${label}`,
 	},
 	dateMessages: {
 		invalid: 'Not a valid date: use {format}, for example {example}',
@@ -298,21 +320,66 @@ export const UI_TEXTS_EN = {
 	drawer: {
 		close: 'Close the panel',
 	},
+	eventCalendar: {
+		/** Said of an event that takes its day whole, and the head of their row in a week. */
+		allDay: 'all day',
+		/** How many events a day has, said after its date. */
+		count: ['{count} event', '{count} events'] as CountedText,
+		/** Said after the date of a day with no events. */
+		countNone: 'no events',
+		/** The button that asks for a new event in the day shown under a month. */
+		create: 'New event',
+		month: 'Month',
+		nextMonth: 'Next month',
+		nextWeek: 'Next week',
+		/** Said of a day with no events, in its list. */
+		noEvents: 'No events',
+		previousMonth: 'Previous month',
+		previousWeek: 'Previous week',
+		today: 'Today',
+		/** The name of the month / week switch. */
+		view: 'View',
+		week: 'Week',
+		/** The name of what asks for a new event: in a day, or at an hour of one. */
+		createOn: (when: string) => `New event, ${when}`,
+		/** The name of a day: its date and its events. */
+		day: (date: string, count: string) => `${date}, ${count}`,
+		/** The name of the list of the events of a day. */
+		dayEvents: (date: string) => `Events of ${date}`,
+		/** The name of an event: its title and when it is. */
+		event: (title: string, when: string) => `${title}, ${when}`,
+		/** The events of a day that do not fit in its cell. */
+		more: (count: number) => `+${count} more`,
+		/** The name of that button and of the panel it opens. */
+		moreOn: (count: number, date: string) => `${count} more, ${date}`,
+		/** An event of several days: its first and its last. */
+		range: (from: string, to: string) => `${from} – ${to}`,
+		/** When a timed event happens. */
+		time: (start: string, end: string) => `${start} – ${end}`,
+		/** The week shown, by its first and its last day. */
+		weekOf: (from: string, to: string) => `Week of ${from} to ${to}`,
+	},
 	fileMessages: {
 		required: 'Choose a file',
 		single: 'Drop a single file',
+		/** `{size}` stands for `maxSize`, written («5 MB»). */
+		size: 'The file weighs more than {size}',
 		type: 'The file must be {accept}',
 	},
 	fileUpload: {
 		change: 'Change the file',
 		choose: 'Choose a file',
 		remove: 'Remove the file',
+		/** The name of the bar of its `progress`. */
+		uploading: 'Uploading file',
 	},
 	fileUploadMultiple: {
 		add: 'Add files',
 		choose: 'Choose files',
 		list: 'Files chosen',
 		remove: (name: string) => `Remove ${name}`,
+		/** The name of the bar of a file whose upload `getProgress` tells of. */
+		uploading: (name: string) => `Uploading ${name}`,
 	},
 	fileUploadMultipleMessages: {
 		required: 'Choose at least one file',
@@ -324,6 +391,20 @@ export const UI_TEXTS_EN = {
 		type: (name: string, accept: string) => `“${name}” must be ${accept}`,
 		size: (name: string, size: string) =>
 			`“${name}” weighs more than ${size}`,
+	},
+	filterBar: {
+		apply: 'Apply',
+		clear: 'Clear',
+		/** The title of the drawer that holds the fields. */
+		title: 'Filters',
+		/** What the button says of the active filters, for assistive technology. */
+		active: [
+			'{count} active filter',
+			'{count} active filters',
+		] as CountedText,
+		/** The button that opens the fields: it counts the active filters (`written`, as the locale writes the count). */
+		open: (count: number, written: string) =>
+			count > 0 ? `Filters (${written})` : 'Filters',
 	},
 	filterChips: {
 		all: 'All',
@@ -367,6 +448,10 @@ export const UI_TEXTS_EN = {
 			'First {shown} of {count} rows',
 		] as CountedText,
 	},
+	input: {
+		/** The name of the button that empties a `clearable` input. */
+		clear: 'Clear',
+	},
 	kbd: {
 		/** The name of ⌘, read instead of the sign. */
 		command: 'Command',
@@ -377,6 +462,17 @@ export const UI_TEXTS_EN = {
 	},
 	label: {
 		optional: '(optional)',
+	},
+	lineChart: {
+		/** The title of the column of categories in the table of its data. */
+		category: 'Category',
+		legend: 'Legend',
+		/** A value that is missing, in the table of its data. */
+		missing: 'No data',
+		/** The name of a reference given without one. */
+		reference: 'Reference',
+		/** The limits of a reference range, as its key writes them. */
+		range: (from: string, to: string) => `${from} to ${to}`,
 	},
 	loading: {
 		label: 'Loading',
@@ -451,16 +547,27 @@ export const UI_TEXTS_EN = {
 		page: (page: number) => `Page ${page}`,
 		position: (page: number, pages: number) => `Page ${page} of ${pages}`,
 	},
+	passwordInput: {
+		capsLock: 'Caps Lock is on',
+		hide: 'Hide password',
+		show: 'Show password',
+	},
 	patientBanner: {
 		age: 'Age',
 		alerts: 'Alerts',
 		copyDocument: 'Copy ID',
 		document: 'ID',
 		episode: 'Episode',
+		flags: 'Clinical alerts',
 		insurance: 'Coverage',
 		/** The age of a baby, under a year. */
 		months: ['{count} month', '{count} months'] as CountedText,
+		/** What follows the count of the flags that do not fit («+2 more alerts»). */
+		moreFlags: ['more alert', 'more alerts'] as CountedText,
 		region: 'Patient',
+		severityHigh: 'High severity',
+		severityLow: 'Low severity',
+		severityModerate: 'Moderate severity',
 		sex: 'Sex',
 		years: ['{count} year', '{count} years'] as CountedText,
 	},
@@ -601,6 +708,30 @@ export const UI_TEXTS_EN = {
 		typed: 'Type your name as the signature',
 		undo: 'Undo',
 	},
+	slider: {
+		/** The name of the thumb of the higher end of a range. */
+		end: 'To',
+		/** The name of the thumb of the lower end of a range. */
+		start: 'From',
+		/** Both ends written, as `showValue` shows them. */
+		range: (start: string, end: string) => `${start} – ${end}`,
+	},
+	sparkline: {
+		/** What it says after its label when it has no value. */
+		empty: 'No data',
+		/** What it says after its label: its ends and extremes, already written. */
+		summary: ({
+			first,
+			last,
+			max,
+			min,
+		}: {
+			first: string;
+			last: string;
+			max: string;
+			min: string;
+		}) => `from ${first} to ${last}; lowest ${min}, highest ${max}`,
+	},
 	spinner: {
 		label: 'Loading',
 	},
@@ -656,8 +787,10 @@ export const UI_TEXTS_EN = {
 		times: 'Times',
 	},
 	toaster: {
+		/** The name of the close button of each toast. */
 		close: 'Close the notice',
-		label: 'Notices',
+		/** The name of the region, for assistive technology. */
+		region: 'Notices',
 	},
 	tree: {
 		collapse: 'Collapse',

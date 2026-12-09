@@ -39,9 +39,9 @@ export const IdleWarning = ({
 
 	return (
 		<AlertDialog
-			cancelLabel={texts.signOut}
 			confirmLabel={texts.stay}
 			focus='confirm'
+			labels={{ cancel: texts.signOut }}
 			onCancel={() => {
 				idle.end();
 				(onSignOut ?? onTimeout)();

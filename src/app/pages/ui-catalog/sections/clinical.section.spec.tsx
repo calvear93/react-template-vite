@@ -7,6 +7,7 @@ import {
 	screen,
 	within,
 } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { ClinicalSection } from './clinical.section.tsx';
 
@@ -53,8 +54,17 @@ describe(ClinicalSection, () => {
 			within(banner).getByRole('button', { name: 'Copy ID' }),
 		).toBeInTheDocument();
 		expect(
-			within(banner).getByRole('group', { name: 'Alerts' }),
-		).toHaveTextContent('Fall risk');
+			within(
+				within(banner).getByRole('list', { name: 'Clinical alerts' }),
+			)
+				.getAllByRole('listitem')
+				.map((item) => item.textContent),
+		).toStrictEqual([
+			'Penicillin allergy (High severity)',
+			'Contact isolation (Moderate severity)',
+			'Fall risk (Moderate severity)',
+			'Organ donor',
+		]);
 	});
 
 	test('asks for the signature before saving the consent', () => {
@@ -145,6 +155,40 @@ describe(ClinicalSection, () => {
 		).toBeInTheDocument();
 		expect(
 			screen.getByRole('button', { name: 'Start the demonstration' }),
+		).toBeInTheDocument();
+	});
+
+	test('says why a worker has no periods instead of an empty line', () => {
+		const example = within(
+			screen.getByRole('region', { name: 'PeriodTimeline' }),
+		);
+
+		expect(
+			example.getByRole('heading', { name: 'No sick leaves on record' }),
+		).toBeInTheDocument();
+	});
+
+	test('opens an event of the agenda and changes to the week', async () => {
+		const example = within(
+			screen.getByRole('region', { name: 'EventCalendar' }),
+		);
+
+		await userEvent.click(
+			within(
+				example.getByRole('grid', { name: 'December 2026' }),
+			).getByRole('button', {
+				name: 'Trauma follow-up, Tuesday, December 8, 2026, 09:30 – 10:00',
+			}),
+		);
+
+		expect(example.getByText('Open: Trauma follow-up')).toBeInTheDocument();
+
+		await userEvent.click(example.getByRole('radio', { name: 'Week' }));
+
+		expect(
+			example.getByRole('grid', {
+				name: 'Week of December 6 to December 12, 2026',
+			}),
 		).toBeInTheDocument();
 	});
 });

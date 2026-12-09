@@ -1,9 +1,11 @@
 import { type ReactNode } from 'react';
 import { useLocale } from '../../format/locale.hook.ts';
 import { shortName } from '../../format/name.ts';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import { Avatar } from '../avatar/Avatar.tsx';
 import { DropdownMenu } from '../dropdown-menu/DropdownMenu.tsx';
 import styles from './UserMenu.module.css';
@@ -30,12 +32,13 @@ export const UserMenu = ({
 	className,
 	detail,
 	label,
+	labels,
 	name,
 	photo,
 	roleLabel,
 }: UserMenuProps) => {
 	const { locale } = useLocale();
-	const texts = useTexts().userMenu;
+	const texts = { ...useTexts().userMenu, ...defined(labels) };
 	const short = shortName(name, {}, locale) || name;
 
 	return (
@@ -91,6 +94,8 @@ export interface UserMenuProps {
 	detail?: ReactNode;
 	/** The name of the button and of its menu. Default: «Menu of Jane Cooper». */
 	label?: string;
+	/** Its texts: `menu` names the menu from the short name of the person. */
+	labels?: Partial<UiTexts['userMenu']>;
 	/** The URL of the person's photo. */
 	photo?: string;
 	/** What the person is in the application («Administrator»), under their name. */

@@ -164,9 +164,7 @@ const OrderGrid = () => {
 				help='Copy cells in a spreadsheet and paste them here (Ctrl+V). A right click opens the actions of the selection.'
 				label='Items of the order'
 				lookup={LOOKUP}
-				onChange={() => {
-					setCount(grid.count());
-				}}
+				onRowsChange={setCount}
 			/>
 		</div>
 	);

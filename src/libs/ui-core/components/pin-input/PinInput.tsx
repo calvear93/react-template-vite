@@ -1,10 +1,10 @@
-import { type AriaAttributes, use, useId } from 'react';
+import { type AriaAttributes, useId } from 'react';
 import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
-import { FieldContext } from '../../internal/field/field.context.ts';
 import { useFieldControl } from '../../internal/field/use-field-control.hook.ts';
+import { useFieldGroup } from '../../internal/field/use-field-group.hook.ts';
 import { HiddenInput } from '../../internal/hidden-input/HiddenInput.tsx';
 import { type PinInputMessages, usePinInput } from './pin-input.hook.ts';
 import control from '../../internal/control/control.module.css';
@@ -22,8 +22,9 @@ export type PinInputLabels = UiTexts['pinInput'];
  * with a code it read from a message (`autocomplete='one-time-code'`). A box past
  * the first empty one sends the focus to it: the code has no gaps.
  *
- * Inside a Field the group takes its label and its hint; each box says which one it
- * is («Digit 2 of 6»). `type='alphanumeric'` takes letters too (in capitals),
+ * Inside a Field the group takes its label, and each box its hint, its error and
+ * whether it is invalid; each box says which one it is («Digit 2 of 6»).
+ * `type='alphanumeric'` takes letters too (in capitals),
  * `mask` hides what is typed. `name` sends the code; a code half typed, or none
  * when `required`, stops the form with what is missing. `onComplete` hears the code
  * once its last box is filled.
@@ -55,6 +56,7 @@ export const PinInput = ({
 	onComplete,
 	onValueChange,
 	required,
+	size = 'md',
 	type = 'numeric',
 	value,
 }: PinInputProps) => {
@@ -82,16 +84,18 @@ export const PinInput = ({
 	const nameOf = type === 'numeric' ? texts.digit : texts.character;
 
 	// inside a Field the group is named by its label
-	const fieldLabel = use(FieldContext)?.labelId;
+	const group = useFieldGroup({
+		'aria-label': ariaLabel,
+		'aria-labelledby': labelledBy,
+	});
 
 	return (
 		<>
 			<div
 				aria-label={ariaLabel}
-				aria-labelledby={
-					labelledBy ?? (ariaLabel ? undefined : fieldLabel)
-				}
+				aria-labelledby={group.labelledBy}
 				className={cx(styles.root, className)}
+				data-size={size}
 				onBlur={pin.handleBlur}
 				role='group'
 			>
@@ -169,11 +173,13 @@ export interface PinInputProps {
 	length?: number;
 	/** Hides what is typed, as a password. */
 	mask?: boolean;
-	/** Replaces some of `PIN_INPUT_MESSAGES`. */
+	/** Replaces some of its messages (`required`, `incomplete`). */
 	messages?: Partial<PinInputMessages>;
 	/** The name the code is sent with. */
 	name?: string;
 	required?: boolean;
+	/** The size of the boxes: the height of a control of that size. */
+	size?: 'lg' | 'md' | 'sm';
 	/** `numeric` takes digits; `alphanumeric` letters too, in capitals. */
 	type?: 'alphanumeric' | 'numeric';
 	/** The code, controlled. */

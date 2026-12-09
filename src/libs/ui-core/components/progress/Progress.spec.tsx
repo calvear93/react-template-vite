@@ -56,4 +56,16 @@ describe(Progress, () => {
 		expect(bar).toHaveAttribute('data-indeterminate');
 		expect(screen.queryByText(/%$/u)).not.toBeInTheDocument();
 	});
+
+	test.each(['brand', 'success', 'warning', 'danger'] as const)(
+		'keeps its name and its value in the tone %s',
+		(tone) => {
+			render(<Progress label='Cupos usados' tone={tone} value={40} />);
+
+			expect(
+				screen.getByRole('progressbar', { name: 'Cupos usados' }),
+			).toHaveValue(40);
+			expect(screen.getByText(/^40.?%$/u)).toBeInTheDocument();
+		},
+	);
 });

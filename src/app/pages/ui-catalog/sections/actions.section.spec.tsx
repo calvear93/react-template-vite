@@ -30,6 +30,7 @@ describe(ActionsSection, () => {
 		'Spinner: variants',
 		'Loading',
 		'RingProgress',
+		'PermissionGate',
 	])('has the example “%s”', (title) => {
 		expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
 	});
@@ -119,5 +120,23 @@ describe(ActionsSection, () => {
 		await userEvent.click(example.getByRole('radio', { name: 'Cards' }));
 
 		expect(example.getByText('Shown as cards')).toBeInTheDocument();
+	});
+
+	test('shows the action only to who has the permission', async () => {
+		const example = within(
+			screen.getByRole('region', { name: 'PermissionGate' }),
+		);
+
+		expect(
+			example.queryByRole('button', { name: 'Approve report' }),
+		).not.toBeInTheDocument();
+
+		await userEvent.click(
+			example.getByRole('radio', { name: 'Supervisor' }),
+		);
+
+		expect(
+			example.getByRole('button', { name: 'Approve report' }),
+		).toBeInTheDocument();
 	});
 });

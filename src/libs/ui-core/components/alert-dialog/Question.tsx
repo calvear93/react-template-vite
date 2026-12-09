@@ -20,11 +20,11 @@ const alertProps = (
 	request: Extract<Request, { kind: 'alert' | 'confirm' }>,
 ) => {
 	if (request.kind === 'alert')
-		return { confirmLabel: request.options.closeLabel, notice: true };
+		return { confirmLabel: request.options.confirmLabel, notice: true };
 
-	const { cancelLabel, confirmLabel, focus, requireText } = request.options;
+	const { confirmLabel, focus, labels, requireText } = request.options;
 
-	return { cancelLabel, confirmLabel, focus, requireText };
+	return { confirmLabel, focus, labels, requireText };
 };
 
 /**

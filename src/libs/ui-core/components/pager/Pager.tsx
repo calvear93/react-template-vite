@@ -3,6 +3,7 @@ import { useLocale } from '../../format/locale.hook.ts';
 import { formatNumber } from '../../format/number.ts';
 import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
+import { clamp } from '../../internal/clamp.ts';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
 import { plural } from '../../internal/plural.ts';
@@ -142,7 +143,7 @@ export const Pager = ({
 	const figure = (value: number) => formatNumber(value, locale);
 	const count = Math.max(Math.trunc(pages) || 1, 1);
 	// a page past the last (its last row just removed) counts as the last one
-	const current = Math.min(Math.max(page, 1), count);
+	const current = clamp(page, 1, count);
 	const counted = `${figure(total)} ${plural(total, noun[0], noun[1], locale)}`;
 	const summary = size
 		? texts.range(

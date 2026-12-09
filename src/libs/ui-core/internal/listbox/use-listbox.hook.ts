@@ -1,6 +1,11 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { fold } from '../fold.ts';
-import { firstEnabled, foldedLabel, type ListOption } from './listbox.model.ts';
+import {
+	firstEnabled,
+	foldedLabel,
+	type ListOption,
+	nextEnabled,
+} from './listbox.model.ts';
 import { revealOption } from './use-list-window.hook.ts';
 
 /** Letters typed with less than this between them are one word to jump to. */
@@ -55,21 +60,8 @@ export const useListbox = ({
 		revealOption(document.getElementById(optionId(listId, active)));
 	}, [active, listId]);
 
-	/**
-	 * The next option that can be picked from one, forwards or backwards; itself at the
-	 * end. From outside the list (before its first option, after its last) with none
-	 * to pick, there is no option to be on: -1, never a place the list does not have.
-	 */
-	const next = (from: number, step: -1 | 1) => {
-		for (
-			let index = from + step;
-			index >= 0 && index < options.length;
-			index += step
-		)
-			if (!options[index]?.disabled) return index;
-
-		return from >= 0 && from < options.length ? from : -1;
-	};
+	const next = (from: number, step: -1 | 1) =>
+		nextEnabled(options, from, step);
 
 	const jump = (letter: string, at: number) => {
 		const text =

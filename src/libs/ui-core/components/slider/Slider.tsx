@@ -1,4 +1,4 @@
-import { type ComponentProps, type CSSProperties, useRef } from 'react';
+import { type CSSProperties, useRef } from 'react';
 import { useLocale } from '../../format/locale.hook.ts';
 import { formatNumber } from '../../format/number.ts';
 import { cx } from '../../internal/cx.ts';
@@ -6,46 +6,16 @@ import { useFieldControl } from '../../internal/field/use-field-control.hook.ts'
 import { mergeRefs } from '../../internal/merge-refs.ts';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
+import { shareOf } from './slider.model.ts';
+import { type SliderProps, type SliderSingleProps } from './slider.types.ts';
+import { SliderMarks } from './SliderMarks.tsx';
+import { SliderRange } from './SliderRange.tsx';
 import styles from './Slider.module.css';
 
-/** A value of a Slider with its name under the track; without `label`, the value written. */
-export interface SliderMark {
-	value: number;
-	label?: string;
-}
+export { type SliderMark, type SliderRangeValue } from './slider.model.ts';
+export type { SliderProps } from './slider.types.ts';
 
-/** Where a value sits between the ends of the track, from 0 to 1. */
-const shareOf = (value: number, min: number, max: number) =>
-	max > min ? (Math.min(Math.max(value, min), max) - min) / (max - min) : 0;
-
-/** Which end of the track a mark is at, so its name does not go past it. */
-const edgeOf = (share: number) => {
-	if (share <= 0) return 'start';
-	if (share >= 1) return 'end';
-
-	return 'middle';
-};
-
-/**
- * A value on a scale, moved with the pointer or the keys: the pain of a patient (EVA 0
- * to 10), a score, a share. The native range input, drawn by the kit: the part of the
- * track up to the value filled, `marks` named under it. `formatValue` writes the value
- * (as a number of the locale by default): it is what assistive technology says, and
- * what `showValue` shows at its end.
- *
- * Starts at `min` when it has no value. Inside a Field it takes its label and hint; its
- * form gets the value under `name`. For an exact figure, a `NumberInput`.
- *
- * @example
- * ```tsx
- * <Field label='Pain (VAS)'>
- *   <Slider name='pain' max={10} marks={[{ value: 0, label: 'No pain' }, { value: 10, label: 'Worst' }]} showValue />
- * </Field>
- * ```
- *
- * @returns slider
- */
-export const Slider = ({
+const SliderSingle = ({
 	className,
 	defaultValue,
 	formatValue,
@@ -56,10 +26,11 @@ export const Slider = ({
 	onValueChange,
 	ref,
 	showValue = false,
+	size = 'md',
 	step = 1,
 	value,
 	...props
-}: SliderProps) => {
+}: Omit<SliderSingleProps, 'range'>) => {
 	const { locale } = useLocale();
 	const write =
 		formatValue ?? ((value: number) => formatNumber(value, locale));
@@ -79,6 +50,7 @@ export const Slider = ({
 	return (
 		<div
 			className={cx(styles.root, className)}
+			data-size={size}
 			style={
 				{
 					'--ui-slider-share': shareOf(current, min, max),
@@ -102,27 +74,12 @@ export const Slider = ({
 					value={current}
 				/>
 				{marks && marks.length > 0 && (
-					<div className={styles.marks}>
-						{marks.map((mark) => {
-							const share = shareOf(mark.value, min, max);
-
-							return (
-								<span
-									aria-hidden
-									className={styles.mark}
-									data-edge={edgeOf(share)}
-									key={mark.value}
-									style={
-										{
-											'--ui-slider-at': share,
-										} as CSSProperties
-									}
-								>
-									{mark.label ?? write(mark.value)}
-								</span>
-							);
-						})}
-					</div>
+					<SliderMarks
+						formatValue={write}
+						marks={marks}
+						max={max}
+						min={min}
+					/>
 				)}
 			</div>
 			{showValue && (
@@ -134,26 +91,44 @@ export const Slider = ({
 	);
 };
 
-export interface SliderProps extends Omit<
-	ComponentProps<'input'>,
-	'defaultValue' | 'max' | 'min' | 'step' | 'type' | 'value'
-> {
-	/** The value it starts with, and goes back to when its form is reset; `min` by default. */
-	defaultValue?: number;
-	/** Values named under the track. */
-	marks?: readonly SliderMark[];
-	/** The end of the scale (100 by default). */
-	max?: number;
-	/** The start of the scale (0 by default). */
-	min?: number;
-	/** Shows the value, written, at the end of the track. */
-	showValue?: boolean;
-	/** What a key moves it by (1 by default). */
-	step?: number;
-	/** The value. Makes it controlled. */
-	value?: number;
-	/** Writes a value: said by assistive technology, shown by `showValue` and the marks without a label. */
-	formatValue?: (value: number) => string;
-	/** The value chosen. */
-	onValueChange?: (value: number) => void;
-}
+/**
+ * A value on a scale, moved with the pointer or the keys: the pain of a patient (EVA 0
+ * to 10), a score, a share. The native range input, drawn by the kit: the part of the
+ * track up to the value filled, `marks` named under it. `formatValue` writes the value
+ * (as a number of the locale by default): it is what assistive technology says, and
+ * what `showValue` shows at its end.
+ *
+ * Starts at `min` when it has no value. Inside a Field it takes its label and hint; its
+ * form gets the value under `name`. For an exact figure, a `NumberInput`.
+ *
+ * `range` gives it two thumbs, for a range of the scale (an age from 18 to 65): its
+ * value is `[start, end]`, each thumb a native range input of its own («From»,
+ * «To», in `labels`) that never crosses the other (`minDistance` keeps them
+ * apart), the track filled between them. Its form gets the ends under `startName`
+ * and `endName`; it starts with the whole scale. Inside a Field its label names the
+ * pair.
+ *
+ * @example
+ * ```tsx
+ * <Field label='Pain (VAS)'>
+ *   <Slider name='pain' max={10} marks={[{ value: 0, label: 'No pain' }, { value: 10, label: 'Worst' }]} showValue />
+ * </Field>
+ *
+ * <Field label='Age range'>
+ *   <Slider range startName='ageFrom' endName='ageTo' max={90} defaultValue={[18, 65]} showValue />
+ * </Field>
+ * ```
+ *
+ * @returns slider
+ */
+export const Slider = (props: SliderProps) => {
+	if (props.range) {
+		const { range: _range, ...rest } = props;
+
+		return <SliderRange {...rest} />;
+	}
+
+	const { range: _range, ...rest } = props;
+
+	return <SliderSingle {...rest} />;
+};

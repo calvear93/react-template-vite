@@ -1,4 +1,9 @@
-import { addDays, isoDateParts, utcDate } from '../../format/iso-date.ts';
+import {
+	addDays,
+	isoDateParts,
+	utcDate,
+	weekdayOf,
+} from '../../format/iso-date.ts';
 import { byLocale } from '../../format/locale.ts';
 
 const DAY = 86_400_000;
@@ -186,7 +191,7 @@ export const axisTicks = (axis: TimelineAxis, locale?: string): AxisTick[] => {
 		return ticks;
 	}
 
-	const weekday = (new Date(timeOf(axis.start)).getUTCDay() + 6) % 7;
+	const weekday = weekdayOf(axis.start);
 
 	for (
 		let date = addDays(axis.start, weekday === 0 ? 0 : 7 - weekday);

@@ -176,8 +176,8 @@ describe('EditableGrid suggestions', () => {
 	});
 
 	test('walks with the arrows and takes the option with Enter, as a confirmed edit', async () => {
-		const onChange = vi.fn();
-		const { grid, cell, onPick } = build({}, { onChange });
+		const onRowsChange = vi.fn();
+		const { grid, cell, onPick } = build({}, { onRowsChange });
 		const code = cell(1, 'Código');
 
 		typeIn(code, 'ga');
@@ -197,7 +197,7 @@ describe('EditableGrid suggestions', () => {
 		expect(code).toHaveValue('200327');
 		expect(grid.getRows()[0].code).toBe('200327');
 		expect(onPick).toHaveBeenCalledWith(ITEMS[1]);
-		expect(onChange).toHaveBeenCalledOnce();
+		expect(onRowsChange).toHaveBeenCalledOnce();
 	});
 
 	test('closes its list once an option is taken, and undoes it as one step', async () => {

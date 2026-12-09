@@ -13,7 +13,7 @@ import {
 } from './ui-core.plugin.ts';
 
 const KIT = dirname(UI_BARREL);
-const LAYERS = '@layer reset, ui.tokens, ui.base, ui.components;';
+const LAYERS = '@layer reset, ui.tokens, ui.base, ui.components, ui.print;';
 
 const QUESTION = `${KIT}/components/alert-dialog/Question.tsx`;
 const PROVIDER = `${KIT}/components/alert-dialog/Dialogs.provider.tsx`;

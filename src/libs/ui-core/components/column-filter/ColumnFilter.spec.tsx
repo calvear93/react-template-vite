@@ -16,20 +16,20 @@ const box = (name: string) => screen.getByRole('checkbox', { name });
 const button = (name: string) => within(panel()).getByRole('button', { name });
 
 const renderFilter = (props: Partial<ColumnFilterProps> = {}) => {
-	const onChange = vi.fn();
+	const onValueChange = vi.fn();
 
 	render(
 		<ColumnFilter
 			data-testid='column-filter'
 			label='Estado'
-			onChange={onChange}
+			onValueChange={onValueChange}
 			options={STATES}
 			value={[]}
 			{...props}
 		/>,
 	);
 
-	return onChange;
+	return onValueChange;
 };
 
 /** A filter whose parent keeps what it applies. */
@@ -40,7 +40,7 @@ const Controlled = () => {
 		<>
 			<ColumnFilter
 				label='Estado'
-				onChange={setValue}
+				onValueChange={setValue}
 				options={STATES}
 				value={value}
 			/>
@@ -75,7 +75,7 @@ describe(ColumnFilter, () => {
 	});
 
 	test('applies the values left checked, and closes', async () => {
-		const onChange = renderFilter();
+		const onValueChange = renderFilter();
 
 		await userEvent.click(trigger());
 		await userEvent.click(box('Cerrada'));
@@ -84,7 +84,7 @@ describe(ColumnFilter, () => {
 
 		await userEvent.click(button('Aplicar'));
 
-		expect(onChange).toHaveBeenCalledExactlyOnceWith([
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith([
 			'Abierta',
 			'En revisión',
 		]);
@@ -113,13 +113,13 @@ describe(ColumnFilter, () => {
 	});
 
 	test('applies every value as no filter at all', async () => {
-		const onChange = renderFilter({ value: ['Cerrada'] });
+		const onValueChange = renderFilter({ value: ['Cerrada'] });
 
 		await userEvent.click(trigger());
 		await userEvent.click(box(SELECT_ALL));
 		await userEvent.click(button('Aplicar'));
 
-		expect(onChange).toHaveBeenCalledExactlyOnceWith([]);
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith([]);
 	});
 
 	test('cannot apply with nothing checked', async () => {
@@ -133,17 +133,17 @@ describe(ColumnFilter, () => {
 	});
 
 	test('clears the filter at once from «Limpiar»', async () => {
-		const onChange = renderFilter({ value: ['Cerrada'] });
+		const onValueChange = renderFilter({ value: ['Cerrada'] });
 
 		await userEvent.click(trigger());
 		await userEvent.click(button('Limpiar'));
 
-		expect(onChange).toHaveBeenCalledExactlyOnceWith([]);
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith([]);
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
 	test('searches the values, accents aside; «Seleccionar todo» takes the matches', async () => {
-		const onChange = renderFilter();
+		const onValueChange = renderFilter();
 
 		await userEvent.click(trigger());
 		await userEvent.type(
@@ -159,7 +159,7 @@ describe(ColumnFilter, () => {
 		await userEvent.click(button('Aplicar'));
 
 		// the matches were taken off; the rest stays as it was
-		expect(onChange).toHaveBeenCalledExactlyOnceWith([
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith([
 			'Abierta',
 			'Cerrada',
 		]);
@@ -181,7 +181,7 @@ describe(ColumnFilter, () => {
 	});
 
 	test('applies with Enter in the search', async () => {
-		const onChange = renderFilter();
+		const onValueChange = renderFilter();
 
 		await userEvent.click(trigger());
 		await userEvent.click(box('Abierta'));
@@ -190,14 +190,14 @@ describe(ColumnFilter, () => {
 			'{Enter}',
 		);
 
-		expect(onChange).toHaveBeenCalledExactlyOnceWith([
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith([
 			'Cerrada',
 			'En revisión',
 		]);
 	});
 
 	test('forgets what was not applied when it closes', async () => {
-		const onChange = renderFilter();
+		const onValueChange = renderFilter();
 
 		await userEvent.click(trigger());
 		await userEvent.click(box('Abierta'));
@@ -205,7 +205,7 @@ describe(ColumnFilter, () => {
 		await userEvent.click(trigger());
 
 		expect(box('Abierta')).toBeChecked();
-		expect(onChange).not.toHaveBeenCalled();
+		expect(onValueChange).not.toHaveBeenCalled();
 	});
 
 	test('follows the value its parent keeps', async () => {

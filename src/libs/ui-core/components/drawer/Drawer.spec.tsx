@@ -69,7 +69,7 @@ describe(Drawer, () => {
 
 		render(
 			<Drawer
-				closeLabel='Cerrar'
+				labels={{ close: 'Cerrar' }}
 				onOpenChange={onOpenChange}
 				open
 				title='Filtros'
@@ -97,6 +97,33 @@ describe(Drawer, () => {
 		expect(onOpenChange).not.toHaveBeenCalled();
 		expect(
 			screen.getByRole('button', { name: 'Cerrar panel' }),
+		).toBeInTheDocument();
+	});
+
+	test('names its close button «Cerrar panel», or with the text given', () => {
+		const { rerender } = render(
+			<Drawer onOpenChange={vi.fn()} open title='Filtros'>
+				Contenido
+			</Drawer>,
+		);
+
+		expect(
+			screen.getByRole('button', { name: 'Cerrar panel' }),
+		).toBeInTheDocument();
+
+		rerender(
+			<Drawer
+				labels={{ close: 'Cerrar filtros' }}
+				onOpenChange={vi.fn()}
+				open
+				title='Filtros'
+			>
+				Contenido
+			</Drawer>,
+		);
+
+		expect(
+			screen.getByRole('button', { name: 'Cerrar filtros' }),
 		).toBeInTheDocument();
 	});
 });

@@ -18,8 +18,9 @@ const LABEL = 'Pabellones del 7 de diciembre';
 const SPOKEN = 'lunes, 7 de diciembre de 2026';
 // 10:30 in Chile, summer time (UTC-3)
 const NOW = Date.parse('2026-12-07T13:30:00Z');
+const FIRST = 'Pabellón 1';
 const RESOURCES = [
-	{ id: 'p1', detail: 'Piso 2', label: 'Pabellón 1' },
+	{ id: 'p1', detail: 'Piso 2', label: FIRST },
 	{ id: 'p2', label: 'Pabellón 2' },
 ];
 const CATEGORIES = [
@@ -99,7 +100,7 @@ describe(ResourceSchedule, () => {
 
 		expect(screen.getByRole('region', { name: LABEL })).toBeInTheDocument();
 		expect(
-			within(column('Pabellón 1'))
+			within(column(FIRST))
 				.getAllByRole('button')
 				.map((block) => block.textContent),
 		).toStrictEqual([
@@ -114,9 +115,7 @@ describe(ResourceSchedule, () => {
 	test('places each block by its times, overlapping ones side by side', () => {
 		renderSchedule();
 
-		const [first, second] = within(column('Pabellón 1')).getAllByRole(
-			'listitem',
-		);
+		const [first, second] = within(column(FIRST)).getAllByRole('listitem');
 
 		// 08:30 of 08:00 to 14:00
 		expect(
@@ -138,7 +137,7 @@ describe(ResourceSchedule, () => {
 				.map((item) => item.textContent),
 		).toStrictEqual(['Traumatología', 'Cirugía general']);
 		expect(
-			within(column('Pabellón 1'))
+			within(column(FIRST))
 				.getAllByRole('listitem')[1]
 				.style.getPropertyValue('--ui-block-color'),
 		).toBe('var(--ui-color-info-strong)');
@@ -172,6 +171,66 @@ describe(ResourceSchedule, () => {
 		);
 
 		expect(screen.getByText(`Pabellón 1, ${SPOKEN}`)).toBeInTheDocument();
+	});
+
+	test('shows a block whole in its card with a tap, which opens it too; a mouse press only opens it', () => {
+		const onBlockOpen = vi.fn();
+
+		renderSchedule({ onBlockOpen });
+
+		const block = screen.getByRole('button', { name: /Osteosíntesis/u });
+
+		fireEvent.pointerDown(block, { pointerType: 'mouse' });
+		fireEvent.click(block);
+
+		expect(
+			screen.queryByText(`Pabellón 1, ${SPOKEN}`),
+		).not.toBeInTheDocument();
+
+		fireEvent.pointerDown(block, { pointerType: 'touch' });
+		fireEvent.click(block);
+
+		expect(screen.getByText(`Pabellón 1, ${SPOKEN}`)).toBeInTheDocument();
+		expect(onBlockOpen).toHaveBeenCalledTimes(2);
+
+		// a second tap puts it away
+		fireEvent.pointerDown(block, { pointerType: 'touch' });
+		fireEvent.click(block);
+
+		expect(
+			screen.queryByText(`Pabellón 1, ${SPOKEN}`),
+		).not.toBeInTheDocument();
+	});
+
+	test.each([
+		{ props: { resources: [] }, without: 'resources' },
+		{ props: { blocks: [] }, without: 'blocks' },
+		// its only block is on another day
+		{ props: { blocks: [BLOCKS[3]] }, without: 'a block in the day shown' },
+	])(
+		'shows what it is given instead of an empty grid, without $without',
+		({ props }) => {
+			renderSchedule({ ...props, empty: <p>Sin cirugías este día</p> });
+
+			expect(
+				screen.getByRole('region', { name: LABEL }),
+			).toHaveTextContent('Sin cirugías este día');
+			expect(screen.queryByRole('list')).not.toBeInTheDocument();
+		},
+	);
+
+	test('keeps its grid, empty or not, when it is given nothing to show instead', () => {
+		renderSchedule({ blocks: [] });
+
+		expect(column(FIRST)).toBeInTheDocument();
+
+		cleanup();
+		renderSchedule({ empty: <p>Sin cirugías este día</p> });
+
+		expect(column(FIRST)).toBeInTheDocument();
+		expect(
+			screen.queryByText('Sin cirugías este día'),
+		).not.toBeInTheDocument();
 	});
 
 	test('shows the card given instead', () => {

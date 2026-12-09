@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -22,6 +29,9 @@ const LABEL = 'Capítulos CIE-10';
 const EXPANDED = 'aria-expanded';
 const CHECKED = 'aria-checked';
 const SELECTED = 'aria-selected';
+const LEVEL = 'aria-level';
+/** Where a row is: what a flat list of rows says of each, in the place of nesting them. */
+const PLACE = [LEVEL, 'aria-posinset', 'aria-setsize'];
 
 const NODES: TreeNode[] = [
 	{
@@ -103,9 +113,7 @@ describe(Tree, () => {
 		const first = item(TRAUMA);
 
 		expect(
-			['aria-level', 'aria-posinset', 'aria-setsize', EXPANDED].map(
-				(name) => first.getAttribute(name),
-			),
+			[...PLACE, EXPANDED].map((name) => first.getAttribute(name)),
 		).toStrictEqual(['1', '1', '3', 'false']);
 		expect(first).toHaveAccessibleDescription('S00-T98');
 		// a node to load opens too; a leaf does not
@@ -121,24 +129,45 @@ describe(Tree, () => {
 		).toStrictEqual([0, -1, -1]);
 	});
 
-	test('opens and closes a parent with a press, its children in a group', async () => {
+	test('opens and closes a parent with a press, its children the rows under it', async () => {
 		const onExpandedChange = vi.fn();
 
 		renderTree({ onExpandedChange });
 		await pressOn(TRAUMA);
 
 		expect(item(TRAUMA)).toHaveAttribute(EXPANDED, 'true');
+		// one flat list: the level, the place and the set of a row say whose child it is
+		expect(screen.getAllByRole('treeitem')).toStrictEqual([
+			item(TRAUMA),
+			item(ABDOMEN),
+			item(HAND),
+			item(MUSCLE),
+			item(FACTORS),
+		]);
 		expect(
-			within(within(item(TRAUMA)).getByRole('group')).getAllByRole(
-				'treeitem',
+			[ABDOMEN, HAND].map((name) =>
+				PLACE.map((attribute) => item(name).getAttribute(attribute)),
 			),
-		).toHaveLength(2);
-		expect(item(ABDOMEN)).toHaveAttribute('aria-level', '2');
+		).toStrictEqual([
+			['2', '1', '2'],
+			['2', '2', '2'],
+		]);
 		expect(onExpandedChange).toHaveBeenLastCalledWith(['S00-T98']);
 
 		await pressOn(TRAUMA);
 
-		expect(screen.queryByRole('group')).not.toBeInTheDocument();
+		expect(screen.getAllByRole('treeitem')).toHaveLength(3);
+	});
+
+	test('names each node by its own label, whatever its place', () => {
+		renderTree({ defaultExpanded: ['S00-T98', 'S30-S39'] });
+
+		expect(
+			screen
+				.getAllByRole('treeitem')
+				.map((element) => element.getAttribute('aria-labelledby')),
+		).toSatisfy((ids: string[]) => new Set(ids).size === ids.length);
+		expect(item(SPRAIN)).toHaveAttribute(LEVEL, '3');
 	});
 
 	test('moves down and up through what is in sight, and to the ends', async () => {
@@ -445,7 +474,7 @@ describe(Tree, () => {
 		await act(() => answer.promise);
 
 		expect(item(MUSCLE)).not.toHaveAttribute('aria-busy');
-		expect(item(BACK_PAIN)).toHaveAttribute('aria-level', '2');
+		expect(item(BACK_PAIN)).toHaveAttribute(LEVEL, '2');
 
 		// closed and open again: loaded once
 		await pressOn(MUSCLE);
@@ -466,7 +495,7 @@ describe(Tree, () => {
 
 		await expect(
 			screen.findByRole('treeitem', { name: RETRY }),
-		).resolves.toHaveAttribute('aria-level', '2');
+		).resolves.toHaveAttribute(LEVEL, '2');
 
 		await userEvent.click(screen.getByRole('treeitem', { name: RETRY }));
 		await screen.findByRole('treeitem', { name: RETRY });
@@ -558,7 +587,7 @@ describe(Tree, () => {
 		await pressOn(MUSCLE);
 
 		expect(item(MUSCLE)).not.toHaveAttribute('aria-busy');
-		expect(screen.queryByRole('group')).not.toBeInTheDocument();
+		expect(screen.getAllByRole('treeitem')).toHaveLength(3);
 	});
 
 	test('draws the label it is given and takes the texts given', async () => {
@@ -574,5 +603,175 @@ describe(Tree, () => {
 		expect(screen.getByRole('status')).toHaveTextContent(
 			'Buscando códigos',
 		);
+	});
+});
+
+describe('a long Tree', () => {
+	const SECTIONS = 3;
+	const EACH = 100;
+	const section = (at: number, size: number): TreeNode => ({
+		id: `s${at}`,
+		label: `Sección ${at + 1}`,
+		children: Array.from({ length: size }, (_, child) => ({
+			id: `s${at}-${child}`,
+			label: `Diagnóstico ${at + 1}.${child + 1}`,
+		})),
+	});
+	const LONG = Array.from({ length: SECTIONS }, (_, at) => section(at, EACH));
+	const OPEN = LONG.map((node) => node.id);
+	const ROWS = SECTIONS * (EACH + 1);
+	const LAST = 'Diagnóstico 3.100';
+
+	const renderLong = (props: Partial<TreeProps> = {}) =>
+		render(
+			<Tree
+				defaultExpanded={OPEN}
+				label={LABEL}
+				nodes={LONG}
+				selectable
+				{...props}
+			/>,
+		);
+
+	const drawn = () => screen.getAllByRole('treeitem').length;
+	const gaps = () => screen.queryAllByRole('presentation', { hidden: true });
+
+	// hooks
+	afterEach(() => {
+		cleanup();
+		vi.restoreAllMocks();
+	});
+
+	// tests
+	test('draws a part of its rows, with the room of the rest', () => {
+		renderLong();
+
+		expect(drawn()).toBeLessThan(ROWS / 2);
+		expect(item('Sección 1')).toHaveAttribute('tabindex', '0');
+		// the room of the rows left out is not a row, and says nothing
+		expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
+		expect(gaps()).toHaveLength(1);
+	});
+
+	test('draws every row up to a hundred', () => {
+		renderLong({ nodes: [section(0, 99)] });
+
+		expect(drawn()).toBe(100);
+		expect(gaps()).toHaveLength(0);
+	});
+
+	test('reaches the last row with End, and comes back with Home', async () => {
+		renderLong();
+
+		expect(
+			screen.queryByRole('treeitem', { name: LAST }),
+		).not.toBeInTheDocument();
+
+		await userEvent.tab();
+		await press('{End}');
+
+		expect(isFocused(LAST)).toBe(true);
+		expect(
+			PLACE.map((name) => item(LAST).getAttribute(name)),
+		).toStrictEqual(['2', '100', '100']);
+		expect(drawn()).toBeLessThan(ROWS / 2);
+
+		await press('{Home}');
+
+		expect(isFocused('Sección 1')).toBe(true);
+	});
+
+	test('draws the rows the scroll of its box reaches, the Tab stop kept', async () => {
+		const ROW = 36;
+		let scrolled = 0;
+
+		// a box 10 rows high that scrolls the tree: happy-dom lays nothing out
+		vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(
+			10 * ROW,
+		);
+		vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+			function rect(this: Element) {
+				const role = this.getAttribute('role');
+
+				return {
+					height: role === 'treeitem' ? ROW : 0,
+					top: role === 'tree' ? -scrolled : 0,
+				} as DOMRect;
+			},
+		);
+		render(
+			<div data-testid='box' style={{ overflowY: 'auto' }}>
+				<Tree defaultExpanded={OPEN} label={LABEL} nodes={LONG} />
+			</div>,
+		);
+
+		// the 10 in sight and those around them, by steps of 8
+		expect(drawn()).toBe(24);
+
+		scrolled = 200 * ROW;
+		fireEvent.scroll(screen.getByTestId('box'));
+
+		// the row 200 of the tree: 101 of the first section, then 99 of the second
+		await expect(
+			screen.findByRole('treeitem', { name: 'Diagnóstico 2.99' }),
+		).resolves.toBeVisible();
+		expect(
+			screen.queryByRole('treeitem', { name: 'Diagnóstico 1.2' }),
+		).not.toBeInTheDocument();
+		expect(item('Sección 1')).toHaveAttribute('tabindex', '0');
+		// the room between the Tab stop and the rows in sight, and that of the rows after them
+		expect(gaps()).toHaveLength(2);
+	});
+
+	test('goes up from a row out of the rows first drawn', async () => {
+		renderLong();
+		await userEvent.tab();
+		await press('{End}{ArrowUp}');
+
+		expect(isFocused('Diagnóstico 3.99')).toBe(true);
+	});
+
+	test('walks past the rows drawn with the arrows', async () => {
+		renderLong();
+		await userEvent.tab();
+
+		const steps = 60;
+
+		await press('{ArrowDown}'.repeat(steps));
+
+		expect(isFocused(`Diagnóstico 1.${steps}`)).toBe(true);
+	});
+
+	test('goes to a row that is not drawn by its first letters, and up to its parent', async () => {
+		renderLong();
+		await userEvent.tab();
+		await press('{End}');
+		await press('s');
+
+		expect(isFocused('Sección 1')).toBe(true);
+
+		await press('{End}{ArrowLeft}');
+
+		expect(isFocused('Sección 3')).toBe(true);
+	});
+
+	test('keeps the selected row in the page: it is the Tab stop', async () => {
+		renderLong({ value: 's2-99' });
+
+		expect(item(LAST)).toHaveAttribute(SELECTED, 'true');
+
+		await userEvent.tab();
+
+		expect(isFocused(LAST)).toBe(true);
+	});
+
+	test('picks a row reached out of the rows first drawn', async () => {
+		const onValueChange = vi.fn();
+
+		renderLong({ onValueChange });
+		await userEvent.tab();
+		await press('{End}{Enter}');
+
+		expect(onValueChange).toHaveBeenCalledWith('s2-99');
 	});
 });

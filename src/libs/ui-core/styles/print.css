@@ -1,0 +1,133 @@
+/*
+ * Print styles of the kit: a page printed from the app comes out as a document. Global rules only
+ * (elements, tokens and the two `data-print` utilities); what a component must change on paper
+ * (the shell that leaves, a bar that stops being sticky) is said in its own CSS Module.
+ *
+ * In `ui.print`, the last layer of the kit: it wins over the tokens of any theme, brand or
+ * contrast and over every component, and still yields to an unlayered rule of the app. The two
+ * utilities are the exception: they are `!important`, so no rule of the app shows what was marked
+ * to hide.
+ *
+ *   <Button data-print='hide'>Exportar</Button>        never on paper
+ *   <p data-print='only'>Impreso el 08-12-2026</p>     on paper only
+ */
+
+@page {
+	margin: 15mm;
+}
+
+@layer ui.print {
+	@media print {
+		/* paper is white and ink is black, whatever the theme, the brand or the contrast: the
+		   surfaces lose their tint, the inks go dark (a dark theme has light ones) and nothing
+		   casts a shadow. The status texts are those of the light theme (tokens/color.css) */
+		:root,
+		[data-brand] {
+			--ui-color-background: #ffffff;
+			--ui-color-page: #ffffff;
+			--ui-color-card: #ffffff;
+			--ui-color-popover: #ffffff;
+			--ui-color-surface-2: #ffffff;
+			--ui-color-muted: #ffffff;
+			--ui-color-table-head: #ffffff;
+			--ui-color-secondary: #ffffff;
+			--ui-color-info-subtle: #ffffff;
+			--ui-color-success-subtle: #ffffff;
+			--ui-color-warning-subtle: #ffffff;
+			--ui-color-danger-subtle: #ffffff;
+			--ui-color-foreground: #000000;
+			--ui-color-foreground-soft: #333333;
+			--ui-color-foreground-faint: #555555;
+			--ui-color-muted-foreground: #333333;
+			--ui-color-card-foreground: #000000;
+			--ui-color-popover-foreground: #000000;
+			--ui-color-secondary-foreground: #000000;
+			--ui-color-heading: #000000;
+			--ui-color-link: #000000;
+			--ui-color-placeholder: #555555;
+			--ui-color-info-text: #2761c9;
+			--ui-color-success-text: #1f7531;
+			--ui-color-warning-text: #746217;
+			--ui-color-danger-text: #9b463e;
+			--ui-color-danger-line: #d63f32;
+			--ui-color-border: #999999;
+			--ui-color-line: #999999;
+			--ui-color-line-soft: #bbbbbb;
+			--ui-color-input: #666666;
+			--ui-color-input-subtle: #999999;
+			--ui-shadow-xs: none;
+			--ui-shadow-sm: none;
+			--ui-shadow-md: none;
+			--ui-shadow-lg: none;
+			--ui-shadow-xl: none;
+			--ui-shadow-side-end: none;
+			--ui-shadow-side-start: none;
+			--ui-shadow-side-bottom: none;
+
+			color-scheme: light;
+		}
+
+		/* the document flows over as many sheets as it needs: nothing of the page clips it */
+		html,
+		body {
+			block-size: auto;
+			overflow: visible;
+			color: #000000;
+			background: #ffffff;
+		}
+
+		/* a link in a text reads as the text and keeps its underline: paper has no pointer */
+		a:not([class]) {
+			text-decoration-line: underline;
+		}
+
+		/* a table takes the width of the sheet and says its head again on each one */
+		table {
+			inline-size: 100%;
+		}
+
+		thead {
+			display: table-header-group;
+		}
+
+		tfoot {
+			display: table-footer-group;
+		}
+
+		/* what reads as one piece is not cut between two sheets */
+		tr,
+		figure,
+		img,
+		svg,
+		pre,
+		blockquote {
+			break-inside: avoid;
+		}
+
+		/* a heading stays with what it heads */
+		h1,
+		h2,
+		h3,
+		h4,
+		caption,
+		legend {
+			break-after: avoid;
+		}
+
+		p,
+		li {
+			orphans: 3;
+			widows: 3;
+		}
+
+		[data-print='hide'] {
+			display: none !important;
+		}
+	}
+
+	@media not print {
+		[data-print='only'] {
+			display: none !important;
+		}
+	}
+}

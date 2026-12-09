@@ -17,6 +17,7 @@ import {
 	vi,
 } from 'vitest';
 import { mockPopover } from '../../__mocks__/popover.mock.ts';
+import { Dialog } from '../dialog/Dialog.tsx';
 import { Tooltip } from './Tooltip.tsx';
 
 const HINT = 'Se descarga como PDF';
@@ -357,5 +358,32 @@ describe(Tooltip, () => {
 		fireEvent.mouseLeave(control());
 
 		expect(bubbles()).toBe(1);
+	});
+
+	test('takes the Escape that closes it: the dialog around it needs a second one', async () => {
+		const onOpenChange = vi.fn();
+
+		render(
+			<Dialog onOpenChange={onOpenChange} open title='Certificado'>
+				<Tooltip content={HINT}>
+					<button type='button'>Descargar</button>
+				</Tooltip>
+			</Dialog>,
+		);
+
+		await userEvent.tab();
+
+		expect(control()).toHaveFocus();
+		expect(bubbles()).toBe(1);
+
+		await userEvent.keyboard('{Escape}');
+
+		expect(bubbles()).toBe(0);
+		expect(onOpenChange).not.toHaveBeenCalled();
+
+		// no hint in sight: this one is the dialog's
+		await userEvent.keyboard('{Escape}');
+
+		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 	});
 });

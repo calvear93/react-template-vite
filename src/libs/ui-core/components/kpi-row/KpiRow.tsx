@@ -1,8 +1,11 @@
 import { type ComponentProps, type ReactNode } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { Anchor } from '../../internal/anchor/Anchor.tsx';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
+import { type Tone } from '../../internal/tone.ts';
 import styles from './KpiRow.module.css';
 
 const Kpi = ({ item, linkLabel }: { item: KpiItem; linkLabel: string }) => {
@@ -71,13 +74,8 @@ const Kpi = ({ item, linkLabel }: { item: KpiItem; linkLabel: string }) => {
  *
  * @returns row of figures
  */
-export const KpiRow = ({
-	className,
-	items,
-	linkLabel,
-	...props
-}: KpiRowProps) => {
-	const texts = useTexts().kpiRow;
+export const KpiRow = ({ className, items, labels, ...props }: KpiRowProps) => {
+	const texts = { ...useTexts().kpiRow, ...defined(labels) };
 
 	return (
 		<div className={cx(styles.root, className)} {...props}>
@@ -85,11 +83,7 @@ export const KpiRow = ({
 				.filter((item) => !!item)
 				.map((item, index) => (
 					// figures are a fixed set: the index is a stable key
-					<Kpi
-						item={item}
-						key={index}
-						linkLabel={linkLabel ?? texts.link}
-					/>
+					<Kpi item={item} key={index} linkLabel={texts.link} />
 				))}
 		</div>
 	);
@@ -100,10 +94,11 @@ export interface KpiItem {
 	value: ReactNode;
 	/** A short word next to the label. */
 	badge?: ReactNode;
-	badgeTone?: 'info' | 'success' | 'warning';
+	/** The tone of the badge. Default: `info`. */
+	badgeTone?: Tone;
 	/** Where the figure leads. */
 	href?: string;
-	/** The text of this figure's link. Default: the one of the row. */
+	/** The text of this figure's link, when it is not the one of the row («See the reports»). */
 	linkLabel?: string;
 	/** A second line under the value. */
 	sub?: ReactNode;
@@ -113,6 +108,6 @@ export interface KpiItem {
 export interface KpiRowProps extends Omit<ComponentProps<'div'>, 'children'> {
 	/** The figures; a falsy item is skipped. */
 	items: readonly (KpiItem | false | null | undefined)[];
-	/** The text that says an actionable figure leads somewhere. */
-	linkLabel?: string;
+	/** Its texts: `link` says an actionable figure leads somewhere. */
+	labels?: Partial<UiTexts['kpiRow']>;
 }

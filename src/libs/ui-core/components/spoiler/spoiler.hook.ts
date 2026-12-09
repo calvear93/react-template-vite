@@ -13,23 +13,23 @@ import { useControllableState } from '../../internal/use-controllable-state.hook
  * @returns the refs of the box and its content, the measures and the open state
  */
 export const useSpoiler = ({
-	defaultExpanded,
-	expanded,
+	defaultOpen,
 	maxHeight,
-	onExpandedChange,
+	onOpenChange,
+	open,
 }: {
-	defaultExpanded: boolean;
-	expanded: boolean | undefined;
+	defaultOpen: boolean;
 	maxHeight: number;
-	onExpandedChange?: (expanded: boolean) => void;
+	open: boolean | undefined;
+	onOpenChange?: (open: boolean) => void;
 }) => {
 	const box = useRef<HTMLDivElement>(null);
 	const content = useRef<HTMLDivElement>(null);
 	const [fullHeight, setFullHeight] = useState(0);
-	const [isExpanded, setIsExpanded] = useControllableState({
-		defaultValue: defaultExpanded,
-		onChange: onExpandedChange,
-		value: expanded,
+	const [isOpen, setIsOpen] = useControllableState({
+		defaultValue: defaultOpen,
+		onChange: onOpenChange,
+		value: open,
 	});
 	// a pixel of slack: fractional sizes round to either side
 	const isOverflowing = fullHeight > maxHeight + 1;
@@ -56,13 +56,12 @@ export const useSpoiler = ({
 
 	/** A focus under the fold opens the content: what has the focus is in sight. */
 	const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
-		if (isExpanded || !isOverflowing) return;
+		if (isOpen || !isOverflowing) return;
 
 		const fold =
 			event.currentTarget.getBoundingClientRect().top + maxHeight;
 
-		if (event.target.getBoundingClientRect().bottom > fold)
-			setIsExpanded(true);
+		if (event.target.getBoundingClientRect().bottom > fold) setIsOpen(true);
 	};
 
 	return {
@@ -70,8 +69,8 @@ export const useSpoiler = ({
 		content,
 		fullHeight,
 		handleFocus,
-		isExpanded,
+		isOpen,
 		isOverflowing,
-		setIsExpanded,
+		setIsOpen,
 	};
 };

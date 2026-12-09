@@ -46,7 +46,10 @@ describe(Chip, () => {
 
 	test('names its remove button with the label given', () => {
 		render(
-			<Chip onRemove={vi.fn()} removeLabel='Quitar a Ana del equipo'>
+			<Chip
+				labels={{ remove: (text) => `Quitar a ${text} del equipo` }}
+				onRemove={vi.fn()}
+			>
 				Ana
 			</Chip>,
 		);

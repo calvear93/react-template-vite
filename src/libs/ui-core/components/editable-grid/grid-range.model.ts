@@ -1,3 +1,5 @@
+import { clamp } from '../../internal/clamp.ts';
+
 /** A cell: its row by index, its column by its place among the columns. */
 export interface GridCell {
 	col: number;
@@ -111,8 +113,8 @@ export const clampCell = (
 	rows: number,
 	columns: number,
 ): GridCell => ({
-	col: Math.min(Math.max(col, 0), columns - 1),
-	row: Math.min(Math.max(row, 0), rows - 1),
+	col: clamp(col, 0, columns - 1),
+	row: clamp(row, 0, rows - 1),
 });
 
 /**

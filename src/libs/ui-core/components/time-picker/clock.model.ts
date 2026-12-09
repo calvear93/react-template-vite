@@ -1,3 +1,7 @@
+import { isTimeWithin, toTime } from '../../format/time.ts';
+import { clamp } from '../../internal/clamp.ts';
+import { twoDigits } from '../../internal/two-digits.ts';
+
 /** Where the numbers of a ring sit, as a share of the radius of the dial. */
 export const RINGS = { inner: 0.52, outer: 0.82 } as const;
 
@@ -17,7 +21,34 @@ export interface ClockMark {
 	value: number;
 }
 
-const pad = (value: number) => String(value).padStart(2, '0');
+/**
+ * The step of the minutes a panel offers: a whole number of them, one at least
+ * and half an hour at most.
+ *
+ * @param step - the minutes asked for between one option and the next
+ *
+ * @returns the step, from 1 to 30
+ */
+export const minuteStepOf = (step: number) => clamp(Math.trunc(step), 1, 30);
+
+/**
+ * Whether an hour can be picked: one of its minutes within the limits is enough.
+ *
+ * @example
+ * ```ts
+ * isHourWithin(8, '08:45'); // true: 08:45 to 08:59
+ * isHourWithin(7, '08:45'); // false
+ * ```
+ *
+ * @param hour - the hour, 0 to 23
+ * @param min - the earliest time allowed, as `HH:mm`
+ * @param max - the latest time allowed, as `HH:mm`
+ *
+ * @returns whether any time of that hour can be chosen
+ */
+export const isHourWithin = (hour: number, min?: string, max?: string) =>
+	isTimeWithin(toTime(hour, 59), min) &&
+	isTimeWithin(toTime(hour, 0), undefined, max);
 
 /**
  * The 24 hours of a clock face, in order: 1 to 12 on the outer ring (12 on top)
@@ -29,7 +60,7 @@ export const hourMarks = (): ClockMark[] =>
 	Array.from({ length: 24 }, (_, hour) => ({
 		angle: (hour % 12) * 30,
 		isNumbered: true,
-		label: pad(hour),
+		label: twoDigits(hour),
 		ring: hour >= 1 && hour <= 12 ? 'outer' : 'inner',
 		value: hour,
 	}));
@@ -48,7 +79,7 @@ export const minuteMarks = (step: number): ClockMark[] => {
 	return Array.from({ length: Math.ceil(60 / every) }, (_, index) => ({
 		angle: index * every * 6,
 		isNumbered: (index * every) % 5 === 0,
-		label: pad(index * every),
+		label: twoDigits(index * every),
 		ring: 'outer' as const,
 		value: index * every,
 	}));

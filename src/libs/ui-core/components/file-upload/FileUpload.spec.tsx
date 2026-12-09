@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
+import { Field } from '../field/Field.tsx';
 import { FileUpload, type FileUploadProps } from './FileUpload.tsx';
 
 inChile();
@@ -15,14 +16,14 @@ const PHOTO = new File(['…'], 'Foto.JPG', { type: 'image/jpeg' });
 const SHEET = new File(['a;b'], 'datos.csv', { type: 'text/csv' });
 
 const renderUpload = (props: Partial<FileUploadProps> = {}) => {
-	const onFileChange = vi.fn();
+	const onValueChange = vi.fn();
 
 	render(
 		<form aria-label='Trámite'>
 			<FileUpload
 				label='Licencia médica'
 				name='license'
-				onFileChange={onFileChange}
+				onValueChange={onValueChange}
 				requirements='PDF o imagen, hasta 5 MB'
 				{...props}
 			/>
@@ -30,7 +31,7 @@ const renderUpload = (props: Partial<FileUploadProps> = {}) => {
 		</form>,
 	);
 
-	return onFileChange;
+	return onValueChange;
 };
 
 const box = () => screen.getByRole('group', { name: 'Licencia médica' });
@@ -79,14 +80,14 @@ describe(FileUpload, () => {
 
 	test('shows the file chosen, and offers to change it', async () => {
 		const onChange = vi.fn();
-		const onFileChange = renderUpload({ onChange });
+		const onValueChange = renderUpload({ onChange });
 
 		await user.upload(input(), PDF);
 
 		expect(screen.getByText(PDF_NAME)).toBeVisible();
 		expect(box()).toHaveAttribute(STATE, 'chosen');
 		expect(change()).toBeVisible();
-		expect(onFileChange).toHaveBeenCalledExactlyOnceWith(PDF);
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(PDF);
 		expect(onChange).toHaveBeenCalledOnce();
 	});
 
@@ -97,12 +98,12 @@ describe(FileUpload, () => {
 		['application/pdf,text/csv', SHEET],
 		[undefined, SHEET],
 	])('takes with accept=%j a file that fits', async (accept, file) => {
-		const onFileChange = renderUpload({ accept });
+		const onValueChange = renderUpload({ accept });
 
 		await user.upload(input(), file);
 
 		expect(box()).toHaveAttribute(STATE, 'chosen');
-		expect(onFileChange).toHaveBeenCalledExactlyOnceWith(file);
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(file);
 	});
 
 	test.each([
@@ -112,7 +113,7 @@ describe(FileUpload, () => {
 	])(
 		'refuses with accept=%j a file that does not fit: shown, said, not sent',
 		async (accept, file) => {
-			const onFileChange = renderUpload({ accept });
+			const onValueChange = renderUpload({ accept });
 
 			await user.upload(input(), file);
 
@@ -122,7 +123,7 @@ describe(FileUpload, () => {
 			expect(screen.getByText(file.name)).toBeVisible();
 			expect(box()).toHaveAttribute(STATE, 'error');
 			expect(input().files).toHaveLength(0);
-			expect(onFileChange).toHaveBeenCalledExactlyOnceWith(null);
+			expect(onValueChange).toHaveBeenCalledExactlyOnceWith(null);
 		},
 	);
 
@@ -137,7 +138,7 @@ describe(FileUpload, () => {
 	});
 
 	test('takes the file away, the focus back on its button', async () => {
-		const onFileChange = renderUpload();
+		const onValueChange = renderUpload();
 
 		await user.upload(input(), PDF);
 		await user.click(
@@ -147,7 +148,7 @@ describe(FileUpload, () => {
 		expect(screen.queryByText(PDF_NAME)).not.toBeInTheDocument();
 		expect(box()).toHaveAttribute(STATE, 'waiting');
 		expect(input().files).toHaveLength(0);
-		expect(onFileChange).toHaveBeenLastCalledWith(null);
+		expect(onValueChange).toHaveBeenLastCalledWith(null);
 		expect(choose()).toHaveFocus();
 	});
 
@@ -168,7 +169,7 @@ describe(FileUpload, () => {
 	});
 
 	test('takes a file dropped on it', () => {
-		const onFileChange = renderUpload({ accept: '.pdf' });
+		const onValueChange = renderUpload({ accept: '.pdf' });
 
 		fireEvent.dragOver(box());
 
@@ -178,7 +179,7 @@ describe(FileUpload, () => {
 
 		expect(box()).not.toHaveAttribute('data-dragging');
 		expect(screen.getByText(PDF_NAME)).toBeVisible();
-		expect(onFileChange).toHaveBeenCalledExactlyOnceWith(PDF);
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(PDF);
 	});
 
 	test('tells of a file dropped on it as of one that is chosen: a change of its input', () => {
@@ -199,7 +200,7 @@ describe(FileUpload, () => {
 	test('tells of a file taken away too', async () => {
 		const onChange = vi.fn();
 		const onFormChange = vi.fn();
-		const onFileChange = renderUpload({ onChange });
+		const onValueChange = renderUpload({ onChange });
 
 		await user.upload(input(), PDF);
 		screen.getByRole('form').addEventListener('change', onFormChange);
@@ -209,8 +210,8 @@ describe(FileUpload, () => {
 
 		expect(onChange).toHaveBeenCalledTimes(2);
 		expect(onFormChange).toHaveBeenCalledOnce();
-		expect(onFileChange).toHaveBeenCalledTimes(2);
-		expect(onFileChange).toHaveBeenLastCalledWith(null);
+		expect(onValueChange).toHaveBeenCalledTimes(2);
+		expect(onValueChange).toHaveBeenLastCalledWith(null);
 	});
 
 	test('forgets a file that was dragged away', () => {
@@ -224,7 +225,7 @@ describe(FileUpload, () => {
 
 	test('refuses several files dropped at once, and a drop of none', () => {
 		const onChange = vi.fn();
-		const onFileChange = renderUpload({ onChange });
+		const onValueChange = renderUpload({ onChange });
 
 		drop();
 
@@ -235,12 +236,12 @@ describe(FileUpload, () => {
 		expect(screen.getByRole('alert')).toHaveTextContent(
 			'Suelte un solo archivo',
 		);
-		expect(onFileChange).not.toHaveBeenCalled();
+		expect(onValueChange).not.toHaveBeenCalled();
 		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	test('does nothing while disabled', () => {
-		const onFileChange = renderUpload({ disabled: true });
+		const onValueChange = renderUpload({ disabled: true });
 
 		fireEvent.dragOver(box());
 		drop(PDF);
@@ -249,7 +250,7 @@ describe(FileUpload, () => {
 		expect(input()).toBeDisabled();
 		expect(box()).toHaveAttribute('data-disabled');
 		expect(box()).not.toHaveAttribute('data-dragging');
-		expect(onFileChange).not.toHaveBeenCalled();
+		expect(onValueChange).not.toHaveBeenCalled();
 	});
 
 	test('tells of no file dropped on it while disabled', () => {
@@ -278,17 +279,17 @@ describe(FileUpload, () => {
 	});
 
 	test('waits for its file again when its form is reset', async () => {
-		const onFileChange = renderUpload({ accept: '.pdf' });
+		const onValueChange = renderUpload({ accept: '.pdf' });
 
 		await user.click(screen.getByRole('button', { name: 'Limpiar' }));
 
-		expect(onFileChange).not.toHaveBeenCalled();
+		expect(onValueChange).not.toHaveBeenCalled();
 
 		await user.upload(input(), PDF);
 		await user.click(screen.getByRole('button', { name: 'Limpiar' }));
 
 		expect(screen.queryByText(PDF_NAME)).not.toBeInTheDocument();
-		expect(onFileChange).toHaveBeenLastCalledWith(null);
+		expect(onValueChange).toHaveBeenLastCalledWith(null);
 		expect(box()).toHaveAttribute(STATE, 'waiting');
 	});
 
@@ -321,6 +322,183 @@ describe(FileUpload, () => {
 
 		expect(screen.getByRole('alert')).toHaveTextContent(
 			'El archivo debe ser .pdf',
+		);
+	});
+
+	test('refuses a file heavier than its max size: shown with why, never sent', async () => {
+		const heavy = new File([new Uint8Array(3000)], 'escaner.pdf', {
+			type: PDF_TYPE,
+		});
+		const onValueChange = renderUpload({ maxSize: 2048 });
+
+		await user.upload(input(), heavy);
+
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			'El archivo pesa más de 2 kB',
+		);
+		expect(screen.getByText('escaner.pdf')).toBeInTheDocument();
+		expect(box()).toHaveAttribute(STATE, 'error');
+		expect(input().files).toHaveLength(0);
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(null);
+	});
+
+	test('takes a file within its max size in the place of one that was too heavy', async () => {
+		const onValueChange = renderUpload({ maxSize: 2048 });
+
+		await user.upload(
+			input(),
+			new File([new Uint8Array(3000)], 'escaner.pdf', { type: PDF_TYPE }),
+		);
+		await user.upload(input(), PDF);
+
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+		expect(box()).toHaveAttribute(STATE, 'chosen');
+		expect(onValueChange).toHaveBeenLastCalledWith(PDF);
+	});
+
+	test('says its size in other words when those are given', () => {
+		renderUpload({
+			maxSize: 1,
+			messages: { size: 'Máximo {size}' },
+		});
+
+		drop(PDF);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Máximo 1 byte');
+	});
+
+	test('shows how far the upload of its file is, as the app tells it', async () => {
+		const view = (progress?: number) => (
+			<FileUpload label='Licencia médica' progress={progress} />
+		);
+		const { rerender } = render(view(40));
+
+		// no file, nothing to upload
+		expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+
+		await user.upload(input(), PDF);
+
+		const bar = screen.getByRole('progressbar', {
+			name: 'Subiendo archivo',
+		});
+
+		expect(bar).toHaveValue(40);
+
+		rerender(view(100));
+
+		expect(screen.getByRole('progressbar')).toHaveValue(100);
+
+		// done: the app tells of no progress
+		rerender(view());
+
+		expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+		expect(screen.getByText(PDF_NAME)).toBeInTheDocument();
+	});
+
+	test('shows no progress of a file that cannot be taken', async () => {
+		renderUpload({ accept: '.pdf', progress: 10 });
+
+		await user.upload(input(), SHEET);
+
+		expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+	});
+
+	test('says an error that is more than a text, its input invalid and described by it', () => {
+		renderUpload({
+			error: (
+				<>
+					No se pudo leer. <a href='/ayuda'>Ver ayuda</a>
+				</>
+			),
+		});
+
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			'No se pudo leer. Ver ayuda',
+		);
+		expect(screen.getByRole('link', { name: 'Ver ayuda' })).toBeVisible();
+		expect(input()).toHaveAttribute('aria-invalid', 'true');
+		expect(input()).toHaveAccessibleDescription(
+			'PDF o imagen, hasta 5 MB No se pudo leer. Ver ayuda',
+		);
+		expect(choose()).toHaveAccessibleDescription(
+			'Licencia médica PDF o imagen, hasta 5 MB No se pudo leer. Ver ayuda',
+		);
+	});
+
+	test('is neither invalid nor required until it is told', () => {
+		renderUpload();
+
+		expect(input()).not.toHaveAttribute('aria-invalid');
+		expect(input()).not.toBeRequired();
+	});
+
+	test('takes its name, hint, error and required from its Field', () => {
+		render(
+			<Field
+				error='Adjunte la licencia'
+				hint='PDF de hasta 5 MB'
+				label='Licencia médica'
+				required
+			>
+				<FileUpload name='license' />
+			</Field>,
+		);
+
+		const group = screen.getByRole('group', { name: /^Licencia médica/u });
+		const field = screen.getByLabelText<HTMLInputElement>(
+			/^Licencia médica/u,
+			{ selector: 'input' },
+		);
+
+		// one label: the Field's
+		expect(screen.getAllByText(/^Licencia médica/u)).toHaveLength(1);
+		expect(group).toHaveAttribute(STATE, 'error');
+		expect(field).toBeRequired();
+		expect(field).toBeInvalid();
+		expect(field).toHaveAccessibleDescription(
+			'PDF de hasta 5 MB Adjunte la licencia',
+		);
+	});
+
+	test('describes its button with the hint and the error of its Field', () => {
+		render(
+			<Field
+				error='Adjunte la licencia'
+				hint='PDF de hasta 5 MB'
+				label='Licencia médica'
+			>
+				<FileUpload />
+			</Field>,
+		);
+
+		expect(choose()).toHaveAccessibleDescription(
+			/^Licencia médica.*PDF de hasta 5 MB Adjunte la licencia$/u,
+		);
+	});
+
+	test('keeps its own messages apart from the ones of its Field', async () => {
+		render(
+			<Field error='Adjunte la licencia' label='Licencia médica'>
+				<FileUpload accept='.pdf' />
+			</Field>,
+		);
+
+		const field = screen.getByLabelText<HTMLInputElement>(
+			/^Licencia médica/u,
+			{ selector: 'input' },
+		);
+
+		await user.upload(field, SHEET);
+
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			'El archivo debe ser .pdf',
+		);
+		expect(field).toHaveAccessibleDescription(
+			'El archivo debe ser .pdf Adjunte la licencia',
+		);
+		// its own error has an id of its own: never the one of the Field's
+		expect(screen.getByRole('alert').id).not.toBe(
+			screen.getByText('Adjunte la licencia').id,
 		);
 	});
 });

@@ -82,6 +82,11 @@
 		}
 	}
 
+	/* how far the app's upload of a file is: under its name, the width of the body */
+	.body > .progress {
+		margin-block-start: var(--ui-space-8);
+	}
+
 	.error {
 		margin: var(--ui-space-4) 0 0;
 		color: var(--ui-color-danger-text);
@@ -100,10 +105,17 @@
 
 	.item {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 6px;
 		align-items: center;
 		color: var(--ui-color-success-text);
 		font-size: var(--ui-font-size-13);
+
+		/* the bar of a file takes a line of its own under it */
+		& > .progress {
+			flex-basis: 100%;
+			margin-block-end: var(--ui-space-4);
+		}
 	}
 
 	.name {

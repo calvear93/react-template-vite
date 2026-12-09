@@ -344,6 +344,23 @@ describe(MultiSelect, () => {
 		).toBeDisabled();
 	});
 
+	test('says «Seleccione…» while nothing is picked and no placeholder is given', () => {
+		renderSelect();
+
+		expect(field()).toHaveTextContent('Seleccione…');
+	});
+
+	test('keeps its count and offers no «Limpiar» when it is not clearable', async () => {
+		renderSelect({ clearable: false, defaultValue: ['open'] });
+
+		await userEvent.click(field());
+
+		expect(screen.getByText('1 seleccionada')).toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: 'Limpiar' }),
+		).not.toBeInTheDocument();
+	});
+
 	test('applies the filters of a FilterBar as its options are picked and cleared', async () => {
 		const onSubmit = vi.fn<(states: FormDataEntryValue[]) => void>();
 

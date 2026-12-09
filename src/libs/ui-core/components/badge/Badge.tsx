@@ -1,11 +1,12 @@
 import { type ComponentProps } from 'react';
 import { cx } from '../../internal/cx.ts';
+import { type Tone } from '../../internal/tone.ts';
 import styles from './Badge.module.css';
 
 /**
  * A short state or category. It always carries its word: the tone only supports it.
  * `neutral` is for what is not a state (a role, a category); `primary` is the solid
- * one, for a count; `dot` adds the dot of its tone.
+ * one, for a count, and `brand` the tint of the brand; `dot` adds the dot of its tone.
  *
  * @example
  * ```tsx
@@ -33,15 +34,9 @@ export const Badge = ({
 );
 
 export interface BadgeProps extends ComponentProps<'span'> {
-	tone?:
-		| 'brand'
-		| 'danger'
-		| 'info'
-		| 'neutral'
-		| 'primary'
-		| 'success'
-		| 'warning';
 	/** A dot of the tone before the text. */
 	dot?: boolean;
 	size?: 'lg' | 'md' | 'sm';
+	/** A tone of the kit, or one of the two colors of the brand (`primary` solid, `brand` tinted). */
+	tone?: Tone | 'brand' | 'primary';
 }

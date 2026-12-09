@@ -1,7 +1,9 @@
 import { type ReactNode, useId } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import { Modal, type ModalProps } from '../../internal/modal/Modal.tsx';
 import { ScrollArea } from '../../internal/scroll-area/ScrollArea.tsx';
 import styles from './Dialog.module.css';
@@ -27,17 +29,17 @@ import styles from './Dialog.module.css';
 export const Dialog = ({
 	children,
 	className,
-	closeLabel,
 	description,
 	footer,
+	labels,
 	locked,
 	onOpenChange,
 	size = 'md',
 	title,
 	...props
 }: DialogProps) => {
-	const texts = useTexts().dialog;
 	const id = useId();
+	const texts = { ...useTexts().dialog, ...defined(labels) };
 
 	return (
 		<Modal
@@ -62,7 +64,7 @@ export const Dialog = ({
 				{footer && <div className={styles.footer}>{footer}</div>}
 
 				<button
-					aria-label={closeLabel ?? texts.close}
+					aria-label={texts.close}
 					className={styles.close}
 					disabled={locked}
 					onClick={() => onOpenChange(false)}
@@ -81,10 +83,11 @@ export interface DialogProps extends Omit<
 > {
 	/** Names the dialog. */
 	title: ReactNode;
-	closeLabel?: string;
 	/** A line under the title that describes the dialog. */
 	description?: ReactNode;
 	/** The actions of the dialog, at its bottom. */
 	footer?: ReactNode;
+	/** Its texts: `close` names the close button. */
+	labels?: Partial<Pick<UiTexts['dialog'], 'close'>>;
 	size?: 'lg' | 'md' | 'sm';
 }

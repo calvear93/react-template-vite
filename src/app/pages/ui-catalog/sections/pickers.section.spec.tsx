@@ -25,6 +25,7 @@ describe(PickersSection, () => {
 		'DateTimePicker',
 		'TimeGrid',
 		'MonthPicker and YearPicker',
+		'MonthCalendar and YearCalendar',
 		'Combobox',
 		'PeoplePicker',
 		'TimePicker',
@@ -262,5 +263,31 @@ describe(PickersSection, () => {
 		expect(
 			example.getByRole('textbox', { name: 'Time of the appointment' }),
 		).toHaveValue('10:30');
+	});
+
+	test('refuses a heavy file and shows how far the upload of a good one is', async () => {
+		const input = screen.getByLabelText<HTMLInputElement>(
+			/^Medical certificate/u,
+			{ selector: 'input' },
+		);
+		const user = userEvent.setup({ applyAccept: false });
+
+		await user.upload(
+			input,
+			new File([new Uint8Array(6 * 1024 * 1024)], 'heavy.pdf', {
+				type: 'application/pdf',
+			}),
+		);
+
+		expect(input.files).toHaveLength(0);
+
+		await user.upload(
+			input,
+			new File(['%PDF'], 'certificate.pdf', { type: 'application/pdf' }),
+		);
+
+		expect(
+			screen.getByRole('progressbar', { name: 'Uploading file' }),
+		).toHaveValue(40);
 	});
 });

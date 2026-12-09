@@ -129,3 +129,12 @@
 		min-inline-size: 0;
 	}
 }
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.root {
+			display: none;
+		}
+	}
+}

@@ -266,4 +266,31 @@ describe('FormDialog with data to load', () => {
 		).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Guardar' })).toBeEnabled();
 	});
+
+	test('names «Cancelar» and its close button with the texts given', async () => {
+		const onOpenChange = vi.fn();
+
+		render(
+			<FormDialog
+				labels={{ cancel: 'Volver', close: 'Cerrar formulario' }}
+				onOpenChange={onOpenChange}
+				onSubmit={vi.fn()}
+				open
+				title='Agregar trabajador'
+			>
+				<input aria-label='Nombre' name='name' />
+			</FormDialog>,
+		);
+
+		expect(
+			screen.getByRole('button', { name: 'Cerrar formulario' }),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', { name: 'Cancelar' }),
+		).not.toBeInTheDocument();
+
+		await userEvent.click(screen.getByRole('button', { name: 'Volver' }));
+
+		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+	});
 });

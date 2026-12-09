@@ -2,6 +2,9 @@ import {
 	addDays,
 	Badge,
 	Button,
+	EmptyState,
+	EventCalendar,
+	type EventCalendarEvent,
 	Field,
 	IdleWarning,
 	PatientBanner,
@@ -19,6 +22,63 @@ import { Example } from '../components/example/Example.tsx';
 import styles from './clinical.section.module.css';
 
 const TODAY = todayIso();
+
+/** The agenda of a patient over a fixed month, so the example always has its events. */
+const AGENDA: EventCalendarEvent[] = [
+	{
+		id: 'c1',
+		description: 'Box 4, Dr. Reed',
+		end: '2026-12-08T10:00',
+		start: '2026-12-08T09:30',
+		title: 'Trauma follow-up',
+		tone: 'info',
+	},
+	{
+		id: 'c2',
+		description: 'Gym 2',
+		end: '2026-12-08T10:30',
+		start: '2026-12-08T09:45',
+		title: 'Physiotherapy session',
+		tone: 'info',
+	},
+	{
+		id: 'c3',
+		start: '2026-12-08T11:00',
+		title: 'Wound care',
+		tone: 'success',
+	},
+	{
+		id: 'c4',
+		end: '2026-12-08T12:20',
+		start: '2026-12-08T12:00',
+		title: 'Follow-up X-ray',
+	},
+	{ id: 'f1', start: '2026-12-08', title: 'Public holiday' },
+	{
+		id: 't1',
+		description: 'Emergency room',
+		end: '2026-12-10T08:00',
+		start: '2026-12-09T20:00',
+		title: 'Night shift',
+		tone: 'brand',
+	},
+	{
+		id: 'l1',
+		allDay: true,
+		description: 'Full rest, 7 days',
+		end: '2026-12-16',
+		start: '2026-12-10',
+		title: 'Sick leave',
+		tone: 'warning',
+	},
+	{
+		id: 'c5',
+		end: '2026-12-17T15:45',
+		start: '2026-12-17T15:00',
+		title: 'Discharge assessment',
+		tone: 'danger',
+	},
+];
 
 /** The notes of a fake episode, for the banner to have something to scroll over. */
 const NOTES = [
@@ -181,6 +241,7 @@ const DEMO_WARN = 15_000;
  */
 export const ClinicalSection = () => {
 	const [view, setView] = useState<'day' | 'week'>('day');
+	const [opened, setOpened] = useState('');
 	const [isIdleRunning, setIsIdleRunning] = useState(false);
 	const [signature, setSignature] = useState<string | null>(null);
 	const [signatureError, setSignatureError] = useState<string>();
@@ -200,20 +261,30 @@ export const ClinicalSection = () => {
 								Open record
 							</Button>
 						}
-						alerts={
-							<>
-								<Badge dot tone='danger'>
-									Penicillin allergy
-								</Badge>
-								<Badge dot tone='warning'>
-									Fall risk
-								</Badge>
-							</>
-						}
 						birthDate='1988-05-14'
 						details={[{ label: 'Bed', value: '304-B' }]}
 						documentNumber='A12345678'
 						episode='EP-0004512'
+						flags={[
+							{
+								kind: 'fall',
+								label: 'Fall risk',
+								severity: 'moderate',
+							},
+							{
+								detail: 'Contact precautions since December 2.',
+								kind: 'isolation',
+								label: 'Contact isolation',
+								severity: 'moderate',
+							},
+							{
+								detail: 'Anaphylaxis in 2019. Do not give beta-lactams.',
+								kind: 'allergy',
+								label: 'Penicillin allergy',
+								severity: 'high',
+							},
+							{ kind: 'other', label: 'Organ donor' },
+						]}
 						insurance='Medicare'
 						name='Mary Jane Collins'
 						sex='Female'
@@ -268,7 +339,7 @@ export const ClinicalSection = () => {
 					>
 						<SignaturePad
 							name='signature'
-							onChange={(dataUrl) => {
+							onValueChange={(dataUrl) => {
 								setSignature(dataUrl);
 								if (dataUrl) setSignatureError(undefined);
 							}}
@@ -280,12 +351,21 @@ export const ClinicalSection = () => {
 
 			<Example
 				layout='stack'
-				note='Periods on a line of days: sick leaves and rests of a worker. Those that overlap go on another row; an open one (without an end) runs to the edge. Hover or focus a bar to see its dates.'
+				note='Periods on a line of days: sick leaves and rests of a worker. Those that overlap go on another row; an open one (without an end) runs to the edge. Hover or focus a bar to see its dates. Without periods, empty says why.'
 				title='PeriodTimeline'
 			>
 				<PeriodTimeline
 					label='Sick leaves and rests of John Parker'
 					periods={PERIODS}
+				/>
+				<PeriodTimeline
+					empty={
+						<EmptyState compact title='No sick leaves on record'>
+							The sick leaves will show here once they are issued.
+						</EmptyState>
+					}
+					label='Sick leaves and rests of Anna Schmidt'
+					periods={[]}
 				/>
 			</Example>
 
@@ -348,6 +428,21 @@ export const ClinicalSection = () => {
 					timeout={DEMO_TIMEOUT}
 					warnBefore={DEMO_WARN}
 				/>
+			</Example>
+
+			<Example
+				layout='stack'
+				note='The agenda of a person by month or by week: appointments, shifts and a sick leave of several days. The arrows go through the days, PageUp and PageDown change the period; on a narrow screen the month shows dots and the list of the chosen day.'
+				title='EventCalendar'
+			>
+				<EventCalendar
+					aria-label='Agenda of the patient'
+					defaultDate='2026-12-08'
+					events={AGENDA}
+					onEventOpen={(event) => setOpened(`Open: ${event.title}`)}
+					onSlotSelect={(moment) => setOpened(`New event: ${moment}`)}
+				/>
+				<p aria-live='polite'>{opened}</p>
 			</Example>
 		</>
 	);

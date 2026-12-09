@@ -1,6 +1,11 @@
 @layer ui.components {
 	.root {
 		font-family: var(--ui-font-body);
+
+		/* a horizontal list measures the room it is given */
+		&[data-compact='auto'] {
+			container-type: inline-size;
+		}
 	}
 
 	.summary {
@@ -16,6 +21,13 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	/* too narrow for its steps side by side: the summary alone says the progress */
+	.horizontal {
+		@container (width < 480px) {
+			display: none;
+		}
 	}
 
 	.vertical {

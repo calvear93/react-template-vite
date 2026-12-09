@@ -47,6 +47,14 @@ describe(Wizard, () => {
 		expect(heading()).not.toHaveFocus();
 	});
 
+	test('lets its Stepper adapt to a narrow form: the summary once, and the list for a wide one', () => {
+		renderWizard();
+
+		// which of them shows is the Stepper's own (a container query): both are there
+		expect(screen.getAllByText(/^Paso 1 de 3/u)).toHaveLength(1);
+		expect(screen.getAllByRole('list')).toHaveLength(1);
+	});
+
 	test('shows only the fields of its step, and no «Atrás» on the first', () => {
 		renderWizard();
 

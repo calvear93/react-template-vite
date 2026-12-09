@@ -8,10 +8,12 @@ import {
 import { UiContextException } from '../../exceptions/ui-context.exception.ts';
 import { useLocale } from '../../format/locale.hook.ts';
 import { formatNumber } from '../../format/number.ts';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { Anchor } from '../../internal/anchor/Anchor.tsx';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import { moveRovingFocus } from '../../internal/roving-focus.ts';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
@@ -121,17 +123,17 @@ export interface TabsListProps extends ComponentProps<'div'> {
  */
 export const Tab = ({
 	attention = false,
-	attentionLabel,
 	children,
 	className,
 	count,
 	disabled = false,
 	href,
+	labels,
 	value,
 }: TabProps) => {
 	const { locale } = useLocale();
-	const texts = useTexts().tabs;
 	const tabs = useTabs();
+	const texts = { ...useTexts().tabs, ...defined(labels) };
 	const isSelected = tabs.value === value;
 	const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
 		const next = moveRovingFocus(event, {
@@ -146,10 +148,6 @@ export const Tab = ({
 	};
 	const shared = {
 		id: `${tabs.baseId}-tab-${value}`,
-		// only the selected panel is rendered: the other tabs control nothing yet
-		'aria-controls': isSelected
-			? `${tabs.baseId}-panel-${value}`
-			: undefined,
 		'aria-selected': isSelected,
 		className: cx(styles.tab, className),
 		'data-value': value,
@@ -157,6 +155,10 @@ export const Tab = ({
 		role: 'tab',
 		// one Tab stop: the selected tab, or every tab while none is
 		tabIndex: isSelected || tabs.value === undefined ? 0 : -1,
+		// only the selected panel is rendered: the other tabs control nothing yet
+		'aria-controls': isSelected
+			? `${tabs.baseId}-panel-${value}`
+			: undefined,
 	} as const;
 	const content = (
 		<>
@@ -168,10 +170,7 @@ export const Tab = ({
 					{attention && <Icon name='alert-circle' size='xs' />}
 					{formatNumber(count, locale)}
 					{attention && (
-						<VisuallyHidden>
-							{' '}
-							({attentionLabel ?? texts.attention})
-						</VisuallyHidden>
+						<VisuallyHidden> ({texts.attention})</VisuallyHidden>
 					)}
 				</span>
 			)}
@@ -203,14 +202,14 @@ export interface TabProps {
 	value: string;
 	/** Draws the count as something that needs attention. */
 	attention?: boolean;
-	/** What an attention count reads as, for assistive technology. */
-	attentionLabel?: string;
 	className?: string;
 	/** A number next to the label: how many items the view has. */
 	count?: number;
 	disabled?: boolean;
 	/** Makes the tab a link: the route selects it (control `value` from the route). */
 	href?: string;
+	/** Its texts: `attention` is what an attention count reads as, for assistive technology. */
+	labels?: Partial<UiTexts['tabs']>;
 }
 
 /**

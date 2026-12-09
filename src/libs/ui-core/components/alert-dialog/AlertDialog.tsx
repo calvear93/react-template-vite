@@ -1,15 +1,13 @@
 import { type ReactNode, useId, useRef, useState } from 'react';
-import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
-import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
 import { Modal, type ModalProps } from '../../internal/modal/Modal.tsx';
-import { TONE_ICONS } from '../../internal/tone.ts';
 import { Button } from '../button/Button.tsx';
 import { Field } from '../field/Field.tsx';
 import { Input } from '../input/Input.tsx';
-import { type DialogTone } from './dialogs.context.ts';
+import { DialogToneIcon } from './AlertDialog.icon.tsx';
+import { type ConfirmOptions, type DialogTone } from './dialogs.context.ts';
 import styles from './AlertDialog.module.css';
 
 /** The same text, whatever its case and the spaces around it. */
@@ -19,19 +17,6 @@ const matches = (typed: string, expected: string) =>
 /** Whether the focus starts on the button that confirms: the only one, or when asked to. */
 const startsOnConfirm = (notice: boolean, focus?: 'confirm') =>
 	notice || focus === 'confirm';
-
-/**
- * The icon of what a dialog is about, in a tinted circle: the state is not told
- * by a colour alone. Nothing for the default tone.
- *
- * @returns icon of the tone
- */
-export const DialogToneIcon = ({ tone }: { tone: DialogTone }) =>
-	tone === 'default' ? null : (
-		<span aria-hidden className={cx(styles.icon, styles[tone])}>
-			<Icon name={TONE_ICONS[tone]} />
-		</span>
-	);
 
 /**
  * A question that interrupts, or something that has to be read: the focus starts
@@ -44,6 +29,9 @@ export const DialogToneIcon = ({ tone }: { tone: DialogTone }) =>
  * - `notice`: one button, nothing to decide.
  * - `focus='confirm'`: the focus starts on the button that confirms, so Enter
  *   confirms: for a step people repeat all day, never for one that removes.
+ *
+ * `confirmLabel` is the text of the button that confirms («Confirm», or
+ * «Got it» for a notice, when none is given); the other texts are `labels`.
  *
  * `onConfirm` and `onCancel` tell the answer, then `onOpenChange(false)` asks to
  * close. To ask from a handler without keeping state, use `useDialogs()`.
@@ -66,7 +54,6 @@ export const DialogToneIcon = ({ tone }: { tone: DialogTone }) =>
  * @returns alert dialog
  */
 export const AlertDialog = ({
-	cancelLabel,
 	children,
 	className,
 	confirmLabel,
@@ -78,11 +65,12 @@ export const AlertDialog = ({
 	onOpenChange,
 	requireText,
 	title,
-	tone = 'default',
+	tone = 'neutral',
 	...props
 }: AlertDialogProps) => {
 	const id = useId();
-	const texts = { ...useTexts().alertDialog, ...defined(labels) };
+	const kit = useTexts().alertDialog;
+	const texts = { ...kit, ...defined(labels) };
 	const cancel = useRef<HTMLButtonElement>(null);
 	const confirm = useRef<HTMLButtonElement>(null);
 	const field = useRef<HTMLInputElement>(null);
@@ -155,7 +143,7 @@ export const AlertDialog = ({
 							ref={cancel}
 							variant='ghost'
 						>
-							{cancelLabel ?? texts.cancel}
+							{texts.cancel}
 						</Button>
 					)}
 					<Button
@@ -164,7 +152,7 @@ export const AlertDialog = ({
 						ref={confirm}
 						variant={tone === 'danger' ? 'destructive' : 'solid'}
 					>
-						{confirmLabel ?? (notice ? texts.close : texts.confirm)}
+						{confirmLabel ?? (notice ? kit.close : kit.confirm)}
 					</Button>
 				</div>
 			</div>
@@ -183,17 +171,20 @@ export interface AlertDialogProps extends Omit<
 > {
 	/** The question, or what happened: the name of the dialog. */
 	title: ReactNode;
-	cancelLabel?: string;
-	/** The effect of confirming; «Got it» for a notice. */
+	/**
+	 * The effect of confirming («Remove access», not «OK»). Default: «Confirm»,
+	 * or «Got it» for a notice.
+	 */
 	confirmLabel?: string;
 	/** Where the focus starts: on the button that confirms instead of the safe answer. */
 	focus?: 'confirm';
-	labels?: Partial<UiTexts['alertDialog']>;
+	/** The other texts of the dialog: `cancel` («Keep editing»), `requireText`. */
+	labels?: ConfirmOptions['labels'];
 	/** Something to read, nothing to decide: one button, and Escape is that button. */
 	notice?: boolean;
 	/** A text that has to be typed before it can be confirmed. */
 	requireText?: string;
-	/** What it is about: an icon, and a destructive confirm button for `danger`. */
+	/** What it is about: an icon (none for `neutral`), and a destructive confirm button for `danger`. */
 	tone?: DialogTone;
 	onCancel?: () => void;
 	onConfirm?: () => void;

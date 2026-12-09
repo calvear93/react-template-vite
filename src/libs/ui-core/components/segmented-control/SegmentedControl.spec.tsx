@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { Field } from '../field/Field.tsx';
 import {
 	SegmentedControl,
 	type SegmentedControlProps,
@@ -27,7 +28,7 @@ const renderControl = (props: Partial<SegmentedControlProps> = {}) => {
 	return onValueChange;
 };
 
-const group = () => screen.getByRole('group', { name: 'Vista' });
+const group = () => screen.getByRole('radiogroup', { name: 'Vista' });
 const option = (name: string) => screen.getByRole('radio', { name });
 
 describe(SegmentedControl, () => {
@@ -135,5 +136,51 @@ describe(SegmentedControl, () => {
 
 		expect(group()).toBeDisabled();
 		expect(onValueChange).not.toHaveBeenCalled();
+	});
+
+	test('takes its name, hint, error and required from its Field', () => {
+		render(
+			<Field
+				error='Esa vista no está disponible'
+				hint='Cambia cómo se listan'
+				label='Vista de la lista'
+				required
+			>
+				<SegmentedControl options={VIEWS} />
+			</Field>,
+		);
+
+		const control = screen.getByRole('radiogroup', {
+			name: 'Vista de la lista',
+		});
+
+		expect(control).toHaveAccessibleDescription(
+			'Cambia cómo se listan Esa vista no está disponible',
+		);
+		expect(control).toHaveAttribute('aria-invalid', 'true');
+		expect(control).toBeRequired();
+	});
+
+	test('ties its own hint and error to the group, the error announced', () => {
+		renderControl({
+			'aria-describedby': 'extra',
+			error: 'Esa vista no está disponible',
+			hint: 'Cambia cómo se listan',
+			legend: <span>Vista</span>,
+		});
+
+		expect(group()).toHaveAttribute('aria-invalid', 'true');
+		expect(group()).toHaveAccessibleDescription(
+			'Cambia cómo se listan Esa vista no está disponible',
+		);
+		expect(
+			screen.getByText('Esa vista no está disponible'),
+		).toHaveAttribute('aria-live', 'polite');
+	});
+
+	test('takes a size', () => {
+		renderControl({ size: 'lg' });
+
+		expect(group()).toHaveAttribute('data-size', 'lg');
 	});
 });

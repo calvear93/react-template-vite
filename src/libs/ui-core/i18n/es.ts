@@ -3,6 +3,7 @@ import { type UiTexts } from './en.ts';
 /** The texts of the kit in Spanish. */
 export const UI_TEXTS_ES: UiTexts = {
 	dataGrid: {
+		empty: '—',
 		no: 'No',
 		yes: 'Sí',
 	},
@@ -114,8 +115,7 @@ export const UI_TEXTS_ES: UiTexts = {
 		year: 'Año',
 	},
 	chip: {
-		remove: 'Quitar',
-		removeItem: (name: string) => `Quitar ${name}`,
+		remove: (text: string) => (text ? `Quitar ${text}` : 'Quitar'),
 	},
 	choiceDialog: {
 		cancel: 'Cancelar',
@@ -131,6 +131,7 @@ export const UI_TEXTS_ES: UiTexts = {
 		selected: ['{count} valor elegido', '{count} valores elegidos'],
 	},
 	combobox: {
+		clear: 'Limpiar',
 		empty: 'Sin resultados',
 		error: 'No se pudo buscar. Intente de nuevo.',
 		list: 'Resultados',
@@ -161,8 +162,19 @@ export const UI_TEXTS_ES: UiTexts = {
 	},
 	dataTable: {
 		attention: 'Requiere gestión',
+		clearSelection: 'Quitar selección',
+		columns: 'Columnas',
+		comfortable: 'Cómoda',
+		compact: 'Compacta',
+		density: 'Densidad',
+		error: 'No se pudieron cargar los datos',
 		filterBy: 'Filtrar por',
+		loading: 'Cargando',
+		retry: 'Reintentar',
+		selectAll: 'Seleccionar todo',
+		selected: ['{count} seleccionada', '{count} seleccionadas'],
 		sortBy: 'Ordenar por',
+		selectRow: (label: string) => `Seleccionar ${label}`,
 	},
 	dateMessages: {
 		invalid: 'Fecha no válida: use {format}, por ejemplo {example}',
@@ -243,21 +255,48 @@ export const UI_TEXTS_ES: UiTexts = {
 	drawer: {
 		close: 'Cerrar panel',
 	},
+	eventCalendar: {
+		allDay: 'todo el día',
+		count: ['{count} evento', '{count} eventos'],
+		countNone: 'sin eventos',
+		create: 'Nuevo evento',
+		month: 'Mes',
+		nextMonth: 'Mes siguiente',
+		nextWeek: 'Semana siguiente',
+		noEvents: 'Sin eventos',
+		previousMonth: 'Mes anterior',
+		previousWeek: 'Semana anterior',
+		today: 'Hoy',
+		view: 'Vista',
+		week: 'Semana',
+		createOn: (when: string) => `Nuevo evento, ${when}`,
+		day: (date: string, count: string) => `${date}, ${count}`,
+		dayEvents: (date: string) => `Eventos del ${date}`,
+		event: (title: string, when: string) => `${title}, ${when}`,
+		more: (count: number) => `+${count} más`,
+		moreOn: (count: number, date: string) => `${count} más, ${date}`,
+		range: (from: string, to: string) => `${from} – ${to}`,
+		time: (start: string, end: string) => `${start} – ${end}`,
+		weekOf: (from: string, to: string) => `Semana del ${from} al ${to}`,
+	},
 	fileMessages: {
 		required: 'Elija un archivo',
 		single: 'Suelte un solo archivo',
+		size: 'El archivo pesa más de {size}',
 		type: 'El archivo debe ser {accept}',
 	},
 	fileUpload: {
 		change: 'Cambiar archivo',
 		choose: 'Elegir archivo',
 		remove: 'Quitar archivo',
+		uploading: 'Subiendo archivo',
 	},
 	fileUploadMultiple: {
 		add: 'Agregar archivos',
 		choose: 'Elegir archivos',
 		list: 'Archivos elegidos',
 		remove: (name: string) => `Quitar ${name}`,
+		uploading: (name: string) => `Subiendo ${name}`,
 	},
 	fileUploadMultipleMessages: {
 		required: 'Elija al menos un archivo',
@@ -267,6 +306,14 @@ export const UI_TEXTS_ES: UiTexts = {
 		],
 		size: (name: string, size: string) => `«${name}» pesa más de ${size}`,
 		type: (name: string, accept: string) => `«${name}» debe ser ${accept}`,
+	},
+	filterBar: {
+		active: ['{count} filtro activo', '{count} filtros activos'],
+		apply: 'Aplicar',
+		clear: 'Limpiar',
+		title: 'Filtros',
+		open: (count: number, written: string) =>
+			count > 0 ? `Filtros (${written})` : 'Filtros',
 	},
 	filterChips: {
 		all: 'Todos',
@@ -303,6 +350,9 @@ export const UI_TEXTS_ES: UiTexts = {
 			'Primeras {shown} de {count} filas',
 		],
 	},
+	input: {
+		clear: 'Limpiar',
+	},
 	kbd: {
 		command: 'Comando',
 		control: 'Ctrl',
@@ -312,6 +362,13 @@ export const UI_TEXTS_ES: UiTexts = {
 	},
 	label: {
 		optional: '(opcional)',
+	},
+	lineChart: {
+		category: 'Categoría',
+		legend: 'Leyenda',
+		missing: 'Sin dato',
+		reference: 'Referencia',
+		range: (from: string, to: string) => `${from} a ${to}`,
 	},
 	loading: {
 		label: 'Cargando',
@@ -357,7 +414,7 @@ export const UI_TEXTS_ES: UiTexts = {
 		increment: 'Aumentar',
 	},
 	numberMessages: {
-		invalid: 'Escribe un número',
+		invalid: 'Escriba un número',
 		max: (limit: string) => `El máximo es ${limit}`,
 		min: (limit: string) => `El mínimo es ${limit}`,
 	},
@@ -385,15 +442,25 @@ export const UI_TEXTS_ES: UiTexts = {
 		page: (page: number) => `Página ${page}`,
 		position: (page: number, pages: number) => `Página ${page} de ${pages}`,
 	},
+	passwordInput: {
+		capsLock: 'Bloq Mayús activado',
+		hide: 'Ocultar contraseña',
+		show: 'Mostrar contraseña',
+	},
 	patientBanner: {
 		age: 'Edad',
 		alerts: 'Alertas',
 		copyDocument: 'Copiar documento',
 		document: 'Documento',
 		episode: 'Episodio',
+		flags: 'Alertas clínicas',
 		insurance: 'Previsión',
 		months: ['{count} mes', '{count} meses'],
+		moreFlags: ['alerta más', 'alertas más'],
 		region: 'Paciente',
+		severityHigh: 'Gravedad alta',
+		severityLow: 'Gravedad baja',
+		severityModerate: 'Gravedad moderada',
 		sex: 'Sexo',
 		years: ['{count} año', '{count} años'],
 	},
@@ -523,6 +590,25 @@ export const UI_TEXTS_ES: UiTexts = {
 		typed: 'Escriba su nombre como firma',
 		undo: 'Deshacer',
 	},
+	slider: {
+		end: 'Hasta',
+		start: 'Desde',
+		range: (start: string, end: string) => `${start} – ${end}`,
+	},
+	sparkline: {
+		empty: 'Sin datos',
+		summary: ({
+			first,
+			last,
+			max,
+			min,
+		}: {
+			first: string;
+			last: string;
+			max: string;
+			min: string;
+		}) => `de ${first} a ${last}; mínimo ${min}, máximo ${max}`,
+	},
 	spinner: {
 		label: 'Cargando',
 	},
@@ -579,7 +665,7 @@ export const UI_TEXTS_ES: UiTexts = {
 	},
 	toaster: {
 		close: 'Cerrar aviso',
-		label: 'Avisos',
+		region: 'Avisos',
 	},
 	tree: {
 		collapse: 'Cerrar',

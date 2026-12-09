@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { cx } from '../../internal/cx.ts';
 import { Popup } from '../../internal/popup/Popup.tsx';
+import { takeEscape } from '../../internal/use-panel-dismiss.hook.ts';
 import styles from './Tooltip.module.css';
 
 /** A hint that follows another one this soon shows at once: the person is reading hints. */
@@ -29,7 +30,8 @@ type OpenedBy = 'focus' | 'hover' | 'warm';
  * control is `aria-describedby` the hint, whether the bubble shows or not). The
  * bubble shows at once on focus and after a moment on hover (at once when another
  * hint was just in sight: moving along a row of them reads fluidly), can be
- * hovered itself, and goes away with Escape, with a press on the control or when
+ * hovered itself, and goes away with Escape (taken for itself: a dialog around it
+ * stays open), with a press on the control or when
  * the focus is elsewhere. It is drawn in the top layer, so no container clips it,
  * and takes the opposite side when it does not fit. Never the only place of
  * something the person needs: touch screens have no hover.
@@ -63,10 +65,11 @@ export const Tooltip = ({
 	const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const [openedBy, setOpenedBy] = useState<OpenedBy>();
 	const isDescription = describes && !disabled;
-	const describedBy =
-		[children.props['aria-describedby'], isDescription && id]
-			.filter(Boolean)
-			.join(' ') || undefined;
+	const isShown = !disabled && openedBy !== undefined;
+	const describedBy = cx(
+		children.props['aria-describedby'],
+		isDescription && id,
+	);
 
 	const forget = () => {
 		clearTimeout(waiting.current);
@@ -130,7 +133,12 @@ export const Tooltip = ({
 			onKeyDown={(event) => {
 				isPressed.current = false;
 
-				if (event.key === 'Escape') close();
+				if (event.key !== 'Escape') return;
+
+				// a hint in sight takes the key for itself: the dialog it may be in stays open
+				if (isShown) takeEscape(event);
+
+				close();
 			}}
 			onMouseEnter={() => {
 				if (openedBy !== undefined) return;
@@ -167,7 +175,7 @@ export const Tooltip = ({
 				data-opened-by={openedBy}
 				gap={0}
 				minHeight={0}
-				open={!disabled && openedBy !== undefined}
+				open={isShown}
 				side={side}
 			>
 				<span className={styles.bubble}>{content}</span>

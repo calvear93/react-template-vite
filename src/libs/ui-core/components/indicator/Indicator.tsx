@@ -2,6 +2,7 @@ import { type ComponentProps, type ReactNode } from 'react';
 import { useLocale } from '../../format/locale.hook.ts';
 import { formatNumber } from '../../format/number.ts';
 import { cx } from '../../internal/cx.ts';
+import { type Tone } from '../../internal/tone.ts';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
 import styles from './Indicator.module.css';
 
@@ -102,5 +103,6 @@ export interface IndicatorProps extends Omit<
 	position?: 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start';
 	/** Shows a count of zero instead of nothing. */
 	showZero?: boolean;
-	tone?: 'danger' | 'info' | 'neutral' | 'primary' | 'success' | 'warning';
+	/** A tone of the kit, or `primary` (the default): the solid color of the brand. */
+	tone?: Tone | 'primary';
 }

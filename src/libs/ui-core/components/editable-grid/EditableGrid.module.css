@@ -454,3 +454,13 @@
 		padding-inline-start: var(--ui-space-24);
 	}
 }
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.table thead th,
+		.table tbody th {
+			position: static;
+		}
+	}
+}

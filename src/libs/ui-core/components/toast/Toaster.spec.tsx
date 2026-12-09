@@ -27,7 +27,7 @@ describe(Toaster, () => {
 
 	// tests
 	test('is a named region that starts empty, each toast announcing itself', () => {
-		render(<Toaster label='Notificaciones' />);
+		render(<Toaster labels={{ region: 'Notificaciones' }} />);
 
 		const region = screen.getByRole('region', { name: 'Notificaciones' });
 
@@ -137,7 +137,7 @@ describe(Toaster, () => {
 	});
 
 	test('keeps a toast without a duration until it is closed', () => {
-		render(<Toaster closeLabel='Quitar aviso' />);
+		render(<Toaster labels={{ close: 'Quitar aviso' }} />);
 
 		act(() => {
 			toast('Sesión por expirar', { duration: 0 });

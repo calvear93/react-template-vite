@@ -1,15 +1,16 @@
 /* A list of rows, each indented by its level; the row of the focused node has the ring, the
    selected one its weight and a bar of the brand (never a tint alone), a checked one its box. */
 @layer ui.components {
-	.root,
-	.group {
+	.root {
 		margin: 0;
 		padding: 0;
+		font-family: var(--ui-font-body);
 		list-style: none;
 	}
 
-	.root {
-		font-family: var(--ui-font-body);
+	/* the room of the rows of a long tree that are not in the page: its height is theirs */
+	.gap {
+		pointer-events: none;
 	}
 
 	.row {

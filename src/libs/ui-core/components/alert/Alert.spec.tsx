@@ -62,7 +62,11 @@ describe(Alert, () => {
 		expect(screen.queryByRole('button')).not.toBeInTheDocument();
 
 		rerender(
-			<Alert closeLabel='Cerrar aviso' onClose={onClose} title='Aviso' />,
+			<Alert
+				labels={{ close: 'Cerrar aviso' }}
+				onClose={onClose}
+				title='Aviso'
+			/>,
 		);
 
 		await userEvent.click(
@@ -113,11 +117,29 @@ describe(ErrorAlert, () => {
 	test.each([[null], [undefined], ['falló'], [{ message: 42 }]])(
 		'says only that the action failed for %j',
 		(error) => {
-			render(<ErrorAlert error={error} supportLabel='Código' />);
+			render(<ErrorAlert error={error} labels={{ support: 'Código' }} />);
 
 			expect(screen.getByRole('alert')).toHaveTextContent(
 				/^No se pudo completar la acción$/u,
 			);
 		},
 	);
+
+	test('names the close button of an error with the text given', () => {
+		render(
+			<ErrorAlert
+				error={{ correlationId: 'abc-123', message: 'Sin conexión' }}
+				labels={{ close: 'Quitar error' }}
+				onClose={vi.fn()}
+			/>,
+		);
+
+		expect(
+			screen.getByRole('button', { name: 'Quitar error' }),
+		).toBeInTheDocument();
+		// the texts not given keep their default
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			'Código de soporte: abc-123',
+		);
+	});
 });

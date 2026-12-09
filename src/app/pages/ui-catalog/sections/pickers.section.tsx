@@ -13,6 +13,7 @@ import {
 	FileUpload,
 	FilterBar,
 	Input,
+	MonthCalendar,
 	MonthPicker,
 	MultiSelect,
 	nowIsoDateTime,
@@ -26,6 +27,7 @@ import {
 	TreeSelect,
 	useDateRangePresets,
 	useLocale,
+	YearCalendar,
 	YearPicker,
 } from '#libs/ui-core';
 import { useState } from 'react';
@@ -403,6 +405,7 @@ const PeopleExample = () => {
 export const PickersSection = () => {
 	const today = todayIso();
 	const [city, setCity] = useState<DemoCity | null>(null);
+	const [progress, setProgress] = useState<number>();
 
 	return (
 		<>
@@ -521,6 +524,20 @@ export const PickersSection = () => {
 			</Example>
 
 			<Example
+				note='The grids of MonthPicker and YearPicker, in sight: for a panel that picks a period without opening anything.'
+				title='MonthCalendar and YearCalendar'
+			>
+				<MonthCalendar
+					defaultValue={todayIso().slice(0, 7)}
+					max={todayIso().slice(0, 7)}
+				/>
+				<YearCalendar
+					defaultValue={todayIso().slice(0, 4)}
+					max={todayIso().slice(0, 4)}
+				/>
+			</Example>
+
+			<Example
 				layout='columns'
 				note='Searches among many options while it is typed in. The focus never leaves the box: the arrows go through the list, Enter picks, Escape closes only the list.'
 				title='Combobox'
@@ -578,13 +595,16 @@ export const PickersSection = () => {
 
 			<Example
 				layout='stack'
-				note='A file that was asked for: it says which document and what it must be before the attempt. Dropping the file on it is a shortcut; the button does it all.'
+				note='A file that was asked for: it says which document and what it must be before the attempt. Dropping the file on it is a shortcut; the button does it all. maxSize refuses a heavy file; the app uploads the file and tells how far it is with progress.'
 				title='FileUpload'
 			>
 				<FileUpload
 					accept='.pdf,image/*'
 					label='Medical certificate'
+					maxSize={5 * 1024 * 1024}
 					name='license'
+					onValueChange={(file) => setProgress(file ? 40 : undefined)}
+					progress={progress}
 					required
 					requirements='A PDF or an image, up to 5 MB'
 				/>

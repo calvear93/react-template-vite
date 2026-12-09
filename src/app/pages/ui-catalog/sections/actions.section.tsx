@@ -6,8 +6,11 @@ import {
 	Chip,
 	CopyButton,
 	Indicator,
+	InfoNote,
 	Loading,
 	LOADING_WAITS,
+	PermissionGate,
+	PermissionProvider,
 	Progress,
 	RingProgress,
 	SegmentedControl,
@@ -24,6 +27,14 @@ import { Example } from '../components/example/Example.tsx';
 import styles from './actions.section.module.css';
 
 const PEOPLE = DEMO_WORKERS.slice(0, 3);
+
+type Role = 'reader' | 'supervisor';
+
+/** What each role of the example may do. */
+const GRANTS: Record<Role, readonly string[]> = {
+	reader: ['reports.read'],
+	supervisor: ['reports.read', 'reports.approve'],
+};
 
 const LongWaitExample = () => {
 	const [run, setRun] = useState(0);
@@ -96,6 +107,7 @@ const ViewExample = () => {
  * @returns section
  */
 export const ActionsSection = () => {
+	const [role, setRole] = useState<Role>('reader');
 	const [isSaving, setIsSaving] = useState(false);
 	const [team, setTeam] = useState(PEOPLE);
 
@@ -261,7 +273,7 @@ export const ActionsSection = () => {
 				<Avatar name='Mary Jane Wilson' size='lg' />
 				<Separator orientation='vertical' />
 				<span className={styles.inline}>
-					<StatusDot /> Online
+					<StatusDot tone='success' /> Online
 				</span>
 				<span className={styles.inline}>
 					<StatusDot pulse tone='warning' /> Syncing
@@ -393,6 +405,36 @@ export const ActionsSection = () => {
 					tone='success'
 					value={100}
 				/>
+			</Example>
+
+			<Example
+				layout='stack'
+				note='Shows a part of the screen only to who has the permission. It hides, it does not protect: the API must check every call.'
+				title='PermissionGate'
+			>
+				<SegmentedControl<Role>
+					legend='Role'
+					onValueChange={setRole}
+					options={[
+						{ label: 'Reader', value: 'reader' },
+						{ label: 'Supervisor', value: 'supervisor' },
+					]}
+					value={role}
+				/>
+				<PermissionProvider
+					can={(permission) => GRANTS[role].includes(permission)}
+				>
+					<PermissionGate
+						fallback={
+							<InfoNote>
+								Only a supervisor can approve reports.
+							</InfoNote>
+						}
+						permission='reports.approve'
+					>
+						<Button icon='check'>Approve report</Button>
+					</PermissionGate>
+				</PermissionProvider>
 			</Example>
 		</>
 	);

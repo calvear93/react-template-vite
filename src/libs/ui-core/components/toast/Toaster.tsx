@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import { TONE_ICONS } from '../../internal/tone.ts';
 import { usePresence } from '../../internal/use-presence.hook.ts';
 import {
@@ -125,12 +127,8 @@ const Toast = ({
  *
  * @returns toaster
  */
-export const Toaster = ({
-	closeLabel,
-	label,
-	position = 'top-right',
-}: ToasterProps) => {
-	const texts = useTexts().toaster;
+export const Toaster = ({ labels, position = 'top-right' }: ToasterProps) => {
+	const texts = { ...useTexts().toaster, ...defined(labels) };
 	const items = useSyncExternalStore(subscribeToasts, getToasts);
 	const [followed, setFollowed] = useState(items);
 	const [shown, setShown] = useState(() => follow([], items));
@@ -142,13 +140,13 @@ export const Toaster = ({
 
 	return (
 		<div
-			aria-label={label ?? texts.label}
+			aria-label={texts.region}
 			className={cx(styles.region, POSITIONS[position])}
 			role='region'
 		>
 			{shown.map(({ isDismissed, item }) => (
 				<Toast
-					closeLabel={closeLabel ?? texts.close}
+					closeLabel={texts.close}
 					isDismissed={isDismissed}
 					item={item}
 					key={item.id}
@@ -166,9 +164,7 @@ export const Toaster = ({
 };
 
 export interface ToasterProps {
-	/** The name of the close button of each toast. */
-	closeLabel?: string;
-	/** The name of the region, for assistive technology. */
-	label?: string;
+	/** Its texts: `close` names the close button of each toast, `region` the region. */
+	labels?: Partial<UiTexts['toaster']>;
 	position?: keyof typeof POSITIONS;
 }

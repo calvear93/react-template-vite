@@ -51,9 +51,11 @@ const SearchBox = ({
 
 /** The foot of a list where several can be picked: how many are, and the way to clear them. */
 const Foot = ({
+	clearable,
 	picker,
 	texts,
 }: {
+	clearable: boolean;
 	picker: Picker;
 	texts: ListPickerTexts;
 }) => {
@@ -65,25 +67,29 @@ const Foot = ({
 			<span aria-live='polite'>
 				{texts.selected?.(count, formatNumber(count, locale))}
 			</span>
-			<Button
-				disabled={picker.selected.length === 0}
-				onClick={picker.clear}
-				size='sm'
-				variant='ghost'
-			>
-				{texts.clear}
-			</Button>
+			{clearable && (
+				<Button
+					disabled={picker.selected.length === 0}
+					onClick={picker.clear}
+					size='sm'
+					variant='ghost'
+				>
+					{texts.clear}
+				</Button>
+			)}
 		</div>
 	);
 };
 
 /** The list, what it says when the search leaves it empty, and its foot where several can be picked. */
 const Options = ({
+	clearable,
 	multiple,
 	picker,
 	texts,
 	values,
 }: {
+	clearable: boolean;
 	multiple: boolean;
 	picker: Picker;
 	texts: ListPickerTexts;
@@ -105,7 +111,9 @@ const Options = ({
 				{texts.empty}
 			</p>
 		)}
-		{multiple && <Foot picker={picker} texts={texts} />}
+		{multiple && (
+			<Foot clearable={clearable} picker={picker} texts={texts} />
+		)}
 	</>
 );
 
@@ -134,12 +142,26 @@ const Value = ({
 	</>
 );
 
+/** Whether the field shows its cross: several are cleared from the foot of the list instead. */
+const hasFieldClear = ({
+	clearable,
+	count,
+	disabled,
+	multiple,
+}: {
+	clearable: boolean;
+	count: number;
+	disabled: boolean;
+	multiple: boolean;
+}) => clearable && !multiple && count > 0 && !disabled;
+
 /**
  * The picker under SearchSelect and MultiSelect: a button with the look of a
  * field that says what is picked (a select-only `combobox`: a label names it and
  * its text is its value), and its list in a popup of the width of the field,
  * with a search box above it (`searchable`) and, where several can be picked
- * (`multiple`), a foot that counts them and clears them.
+ * (`multiple`), a foot that counts them. `clearable` takes the selection away:
+ * a cross in the field of a single picker, «Clear» in the foot of a multiple one.
  *
  * Inside a Field it takes its label, hint, error and `required`. With a `name`
  * its form gets the value (one per option picked) and a reset of that form calls
@@ -156,6 +178,7 @@ export const ListPicker = ({
 	onReset,
 	onValuesChange,
 	options,
+	placeholder,
 	searchable,
 	size = 'md',
 	texts,
@@ -178,7 +201,7 @@ export const ListPicker = ({
 	});
 	const count = picker.selected.length;
 	const summary = picker.selected.map(({ label }) => label).join(', ');
-	const canClear = clearable && count > 0 && !disabled;
+	const canClear = hasFieldClear({ clearable, count, disabled, multiple });
 
 	useFormReset(trigger, onReset);
 
@@ -208,7 +231,7 @@ export const ListPicker = ({
 			>
 				<Value
 					count={multiple ? count : 0}
-					placeholder={texts.placeholder}
+					placeholder={placeholder}
 					summary={summary}
 				/>
 			</button>
@@ -254,6 +277,7 @@ export const ListPicker = ({
 					/>
 				)}
 				<Options
+					clearable={clearable}
 					multiple={multiple}
 					picker={picker}
 					texts={texts}
@@ -272,8 +296,6 @@ export interface ListPickerTexts {
 	empty: string;
 	/** The name of the list, for assistive technology. */
 	list: string;
-	/** Shown in the field while nothing is picked. */
-	placeholder: string;
 	/** The name and the placeholder of the search box. */
 	search: string;
 	/** How many are picked, in the foot of a multiple picker: the count, and as the locale writes it. */
@@ -285,6 +307,8 @@ export interface ListPickerProps extends FieldControlProps {
 	multiple: boolean;
 	/** The options, grouped or not. */
 	options: readonly ListItem[];
+	/** Shown in the field while nothing is picked. */
+	placeholder: string;
 	/** A search box above the list. */
 	searchable: boolean;
 	texts: ListPickerTexts;
@@ -293,7 +317,7 @@ export interface ListPickerProps extends FieldControlProps {
 	'aria-label'?: string;
 	'aria-labelledby'?: string;
 	className?: string;
-	/** A button in the field takes the selection away. */
+	/** The selection can be taken away: a cross in the field, or «Clear» in the foot of a multiple picker. */
 	clearable?: boolean;
 	disabled?: boolean;
 	/** The name the values are sent with. */

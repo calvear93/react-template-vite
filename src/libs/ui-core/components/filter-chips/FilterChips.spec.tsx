@@ -44,9 +44,9 @@ describe(FilterChips, () => {
 
 		render(
 			<FilterChips
-				allLabel='Todas'
 				defaultValue='closed'
 				label='Estado'
+				labels={{ all: 'Todas' }}
 				onValueChange={onValueChange}
 				options={OPTIONS}
 			/>,

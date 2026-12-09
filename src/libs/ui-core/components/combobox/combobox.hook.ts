@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from 'react';
+import { clamp } from '../../internal/clamp.ts';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
 import { useDebouncedCallback } from '../../internal/use-debounced-callback.hook.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
@@ -203,7 +204,7 @@ export const useCombobox = <T>({
 			// the arrows wait for the results of what is typed
 			if (note === 'searching') return;
 
-			setActive(Math.max(0, Math.min(active + step, items.length - 1)));
+			setActive(clamp(active + step, 0, items.length - 1));
 		} else if (step > 0 && query.length >= minLength) {
 			// ↓ on a closed box looks again for what it holds
 			event.preventDefault();

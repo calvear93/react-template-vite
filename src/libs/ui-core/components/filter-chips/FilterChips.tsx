@@ -1,6 +1,8 @@
 import { type ComponentProps, type ReactNode } from 'react';
+import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { cx } from '../../internal/cx.ts';
+import { defined } from '../../internal/defined.ts';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
 import styles from './FilterChips.module.css';
 
@@ -22,16 +24,16 @@ import styles from './FilterChips.module.css';
  * @returns filter chips
  */
 export const FilterChips = ({
-	allLabel,
 	className,
 	defaultValue = '',
 	label,
+	labels,
 	onValueChange,
 	options,
 	value,
 	...props
 }: FilterChipsProps) => {
-	const texts = useTexts().filterChips;
+	const texts = { ...useTexts().filterChips, ...defined(labels) };
 	const [selected, setSelected] = useControllableState({
 		defaultValue,
 		onChange: onValueChange,
@@ -39,7 +41,7 @@ export const FilterChips = ({
 	});
 
 	const chips: readonly FilterChipOption[] = [
-		{ label: allLabel ?? texts.all, value: '' },
+		{ label: texts.all, value: '' },
 		...options,
 	];
 
@@ -85,10 +87,10 @@ export interface FilterChipsProps extends Omit<
 	/** The dimension the chips filter by: the name of the group. */
 	label: string;
 	options: readonly FilterChipOption[];
-	/** The text of the chip that clears the filter. */
-	allLabel?: string;
 	/** The chip chosen at first, uncontrolled ('' = all). */
 	defaultValue?: string;
+	/** Its texts: `all` is the chip that clears the filter. */
+	labels?: Partial<UiTexts['filterChips']>;
 	/** The chip chosen, controlled ('' = all). */
 	value?: string;
 	onValueChange?: (value: string) => void;

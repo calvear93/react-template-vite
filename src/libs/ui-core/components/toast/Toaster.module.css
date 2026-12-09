@@ -141,3 +141,12 @@
 		}
 	}
 }
+
+/* on paper (styles/print.css has the rules of the whole page) */
+@layer ui.components {
+	@media print {
+		.region {
+			display: none;
+		}
+	}
+}

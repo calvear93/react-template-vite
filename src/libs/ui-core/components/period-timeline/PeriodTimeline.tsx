@@ -39,7 +39,7 @@ export interface TimelinePeriod extends PeriodSpan {
  * (without an end) running on to the edge. Periods that overlap go one under the
  * other; a mark says where today is; the axis names the months (or the Mondays,
  * for less than two months). Hover or keyboard focus on a bar shows its dates
- * and days.
+ * and days. Without periods, `empty` takes the place of the line.
  *
  * The bars are an ordered list of buttons, each named with its whole text (its
  * label, its dates, its days, whether it is still open): what assistive
@@ -58,6 +58,7 @@ export interface TimelinePeriod extends PeriodSpan {
  */
 export const PeriodTimeline = ({
 	className,
+	empty,
 	from,
 	label,
 	labels,
@@ -75,6 +76,17 @@ export const PeriodTimeline = ({
 	const { lanes, placed } = placePeriods(periods, axis, today);
 	const now = offsetOf(today, axis) + 50 / axis.days;
 	const isTodayShown = today >= axis.start && today <= axis.end;
+
+	if (periods.length === 0 && empty)
+		return (
+			<div
+				className={cx(styles.root, className)}
+				style={style}
+				{...props}
+			>
+				{empty}
+			</div>
+		);
 
 	return (
 		<div
@@ -182,6 +194,8 @@ export interface PeriodTimelineProps extends Omit<
 	/** Names the list of periods («Leaves of the worker»). */
 	label: string;
 	periods: readonly TimelinePeriod[];
+	/** Shown instead of the line when there are no periods: why, and what to do. */
+	empty?: ReactNode;
 	/** The first day of the axis, YYYY-MM-DD. Default: a little before the first period. */
 	from?: string;
 	labels?: Partial<UiTexts['periodTimeline']>;

@@ -1,21 +1,32 @@
 import {
 	Badge,
 	BarChart,
+	Button,
+	ButtonGroup,
+	Card,
 	columnValues,
 	type CsvColumn,
 	CsvExportButton,
 	DataTable,
 	type DataTableColumn,
+	type DataTableStatus,
 	DonutChart,
 	EmptyState,
+	Field,
 	FileUpload,
+	FilterBar,
 	formatAmount,
 	type ImportError,
 	ImportPreview,
+	Input,
 	Legend,
+	LineChart,
 	matchesColumnFilter,
 	parseCsv,
 	type ParsedCsv,
+	Select,
+	Sparkline,
+	Table,
 	toast,
 	useLocale,
 } from '#libs/ui-core';
@@ -31,6 +42,211 @@ interface Report {
 	state: 'Closed' | 'In review' | 'Open';
 	worker: string;
 }
+
+interface Leave {
+	id: number;
+	days: number;
+	folio: string;
+	state: 'approved' | 'pending' | 'rejected';
+	worker: string;
+}
+
+const LEAVE_STATES = {
+	approved: { label: 'Approved', tone: 'success' },
+	pending: { label: 'Pending', tone: 'warning' },
+	rejected: { label: 'Rejected', tone: 'danger' },
+} as const;
+
+const LEAVES: Leave[] = [
+	{
+		id: 1,
+		days: 7,
+		folio: 'LM-2026-0412',
+		state: 'pending',
+		worker: 'Anna Schmidt',
+	},
+	{
+		id: 2,
+		days: 3,
+		folio: 'LM-2026-0413',
+		state: 'approved',
+		worker: 'John Carter',
+	},
+	{
+		id: 3,
+		days: 15,
+		folio: 'LM-2026-0414',
+		state: 'pending',
+		worker: 'Mary Jane Wilson',
+	},
+	{
+		id: 4,
+		days: 30,
+		folio: 'LM-2026-0415',
+		state: 'rejected',
+		worker: 'Louis Martin',
+	},
+	{
+		id: 5,
+		days: 11,
+		folio: 'LM-2026-0416',
+		state: 'pending',
+		worker: 'Carla Fontaine',
+	},
+];
+
+// outside the component: the rows are drawn again only when they change
+const LEAVE_COLUMNS: DataTableColumn<Leave>[] = [
+	{ id: 'folio', header: 'Folio', cell: (leave) => leave.folio },
+	{ id: 'worker', header: 'Worker', cell: (leave) => leave.worker },
+	{ id: 'days', header: 'Days', numeric: true, cell: (leave) => leave.days },
+	{
+		id: 'state',
+		header: 'Status',
+		kind: 'state',
+		cell: (leave) => (
+			<Badge tone={LEAVE_STATES[leave.state].tone}>
+				{LEAVE_STATES[leave.state].label}
+			</Badge>
+		),
+	},
+];
+
+const leaveId = (leave: Leave) => leave.id;
+const leaveLabel = (leave: Leave) => `leave ${leave.folio}`;
+const isPending = (leave: Leave) => leave.state === 'pending';
+
+/** How long the demo load of the worklist takes, in ms. */
+const LOAD_MS = 1200;
+
+/** A worklist: it loads, fails with a retry, selects rows for a bulk action and hides columns. */
+const WorklistExample = () => {
+	const [status, setStatus] = useState<DataTableStatus>('idle');
+	const [rows, setRows] = useState<Leave[]>(LEAVES);
+	const [result, setResult] = useState('No action yet');
+
+	/** A demo load: the rows after a moment, or a failure. */
+	const load = (fails = false) => {
+		setStatus('loading');
+
+		return new Promise<void>((resolve) => {
+			setTimeout(() => {
+				if (!fails) setRows(LEAVES);
+
+				setStatus(fails ? 'error' : 'idle');
+				resolve();
+			}, LOAD_MS);
+		});
+	};
+
+	return (
+		<>
+			<ButtonGroup label='States of the worklist'>
+				<Button
+					onClick={() => {
+						setRows([]);
+						void load();
+					}}
+					size='sm'
+					variant='outlined'
+				>
+					Load from scratch
+				</Button>
+				<Button
+					onClick={() => void load()}
+					size='sm'
+					variant='outlined'
+				>
+					Reload
+				</Button>
+				<Button
+					onClick={() => void load(true)}
+					size='sm'
+					variant='outlined'
+				>
+					Simulate an error
+				</Button>
+			</ButtonGroup>
+			<DataTable
+				bulkActions={(selected) => (
+					<>
+						<Button
+							onClick={() =>
+								setResult(`Approved: ${selected.length}`)
+							}
+							size='sm'
+						>
+							Approve
+						</Button>
+						<Button
+							onClick={() =>
+								setResult(`Rejected: ${selected.length}`)
+							}
+							size='sm'
+							variant='outlined'
+						>
+							Reject
+						</Button>
+					</>
+				)}
+				caption='Sick leaves worklist'
+				columnMenu
+				columns={LEAVE_COLUMNS}
+				empty={<EmptyState compact title='No sick leaves to review' />}
+				error='The sick leaves service did not answer. Try again in a few minutes.'
+				getRowId={leaveId}
+				getRowLabel={leaveLabel}
+				isRowSelectable={isPending}
+				onRetry={() => load()}
+				rows={rows}
+				selectable
+				status={status}
+			/>
+			<p>{result}</p>
+		</>
+	);
+};
+
+/** A FilterBar that counts its active filters: narrow, it folds behind «Filters (n)». */
+const CountedFiltersExample = () => {
+	const [filters, setFilters] = useState({ q: '', state: '' });
+
+	return (
+		<Card>
+			<FilterBar
+				activeCount={
+					Number(filters.q !== '') + Number(filters.state !== '')
+				}
+				aria-label='Filters of the sick leaves'
+				onSubmit={(data) =>
+					setFilters({
+						q: String(data.get('q') ?? ''),
+						state: String(data.get('state') ?? ''),
+					})
+				}
+			>
+				<Field label='Worker'>
+					<Input name='q' placeholder='Name or ID' type='search' />
+				</Field>
+				<Field label='Status'>
+					<Select
+						name='state'
+						options={Object.entries(LEAVE_STATES).map(
+							([value, { label }]) => ({ label, value }),
+						)}
+						placeholder='All'
+					/>
+				</Field>
+				<Button size='sm' type='submit'>
+					Search
+				</Button>
+				<Button size='sm' type='reset' variant='ghost'>
+					Clear
+				</Button>
+			</FilterBar>
+		</Card>
+	);
+};
 
 const REPORTS: Report[] = [
 	{
@@ -153,7 +369,7 @@ const ReportsTable = () => {
 			id: 'region',
 			header: 'Region',
 			filter: {
-				onChange: setRegions,
+				onValueChange: setRegions,
 				options: columnValues(REPORTS, (report) => report.region),
 				value: regions,
 			},
@@ -164,7 +380,7 @@ const ReportsTable = () => {
 			header: 'Status',
 			kind: 'state',
 			filter: {
-				onChange: setStates,
+				onValueChange: setStates,
 				options: columnValues(REPORTS, (report) => report.state),
 				value: states,
 			},
@@ -216,7 +432,7 @@ const ImportExample = () => {
 			<FileUpload
 				accept='.csv,text/csv'
 				label='Workers file'
-				onFileChange={(picked) => void handleFile(picked)}
+				onValueChange={(picked) => void handleFile(picked)}
 				requirements='CSV with a head, separated by semicolons or commas. Without a file an example is shown.'
 			/>
 			<ImportPreview
@@ -367,6 +583,116 @@ export const DataSection = () => (
 				label='Reports by status'
 			/>
 			<BudgetDonut />
+		</Example>
+
+		<Example
+			layout='stack'
+			note='A worklist: the table says it is loading (skeleton rows the first time; after that it keeps its rows, out of reach) or that it failed, with «Retry». The rows are selected for a bulk action (Shift + click takes a range) and «Columns» hides columns or tightens the table.'
+			title='DataTable: worklist with selection'
+		>
+			<WorklistExample />
+		</Example>
+
+		<Example
+			layout='stack'
+			note='The filters of a list count how many are active. On a narrow screen they fold behind «Filters (n)», which opens them in a side panel with «Clear» and «Apply».'
+			title='FilterBar: active filters'
+		>
+			<CountedFiltersExample />
+		</Example>
+
+		<Example
+			layout='stack'
+			note='Trends in SVG, without libraries: each series is told apart by its marker and its stroke besides the colour; a missing value (null) breaks the line. With the pointer, or with Tab and the arrows, each point shows its value; a screen reader reads the table of data.'
+			title='LineChart'
+		>
+			<div className={styles.charts}>
+				<LineChart
+					area
+					categories={['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']}
+					label='Sick leaves by month'
+					series={[
+						{
+							label: 'Issued',
+							values: [1240, 1315, 1198, 1402, 1377, 1290],
+						},
+						{
+							label: 'Rejected',
+							values: [96, 104, 88, null, 131, 117],
+						},
+					]}
+				/>
+				<LineChart
+					categories={[
+						'Nov 03',
+						'Nov 10',
+						'Nov 17',
+						'Nov 24',
+						'Dec 01',
+						'Dec 08',
+					]}
+					fit
+					formatValue={(value) => `${value} mmHg`}
+					height={240}
+					label='Blood pressure'
+					reference={{ from: 90, label: 'Normal systolic', to: 120 }}
+					series={[
+						{
+							label: 'Systolic',
+							values: [128, 142, 136, null, 124, 118],
+						},
+						{
+							label: 'Diastolic',
+							values: [82, 91, 88, null, 79, 76],
+						},
+					]}
+				/>
+			</div>
+		</Example>
+
+		<Example
+			layout='stack'
+			note='A trend at a glance in a cell or beside a figure: without axes, it takes the colour of the text or a tone. A screen reader hears the first and the last value, the lowest and the highest.'
+			title='Sparkline'
+		>
+			<Table
+				caption='Sick leaves of the last six months by site'
+				headers={['Site', 'Sick leaves', 'Rejections']}
+				rows={[
+					[
+						'Central Hospital',
+						<Sparkline
+							dot
+							key='issued'
+							label='Sick leaves, Central Hospital'
+							values={[1240, 1315, 1198, 1402, 1377, 1290]}
+						/>,
+						<Sparkline
+							dot
+							key='rejected'
+							label='Rejections, Central Hospital'
+							tone='danger'
+							values={[96, 104, 88, null, 131, 117]}
+						/>,
+					],
+					[
+						'North Clinic',
+						<Sparkline
+							dot
+							key='issued'
+							label='Sick leaves, North Clinic'
+							values={[310, 298, 325, 341, 337, 362]}
+						/>,
+						<Sparkline
+							dot
+							key='rejected'
+							label='Rejections, North Clinic'
+							tone='success'
+							values={[31, 28, 24, 22, 19, 15]}
+						/>,
+					],
+				]}
+			/>
 		</Example>
 	</>
 );

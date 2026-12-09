@@ -1,5 +1,6 @@
 import { byLocale } from '../../format/locale.ts';
 import { fold } from '../../internal/fold.ts';
+import { hasWords, searchWords } from '../../internal/search.ts';
 
 /** The order of the language, numbers by their value («2» before «10»). */
 const collator = byLocale(
@@ -72,8 +73,27 @@ export const toColumnFilterOptions = (
 		typeof option === 'string' ? { label: option, value: option } : option,
 	);
 
+/** The label of each option, folded once: a search asks for it at every key. */
+const FOLDS = new WeakMap<
+	ColumnFilterOption,
+	{ label: string; text: string }
+>();
+
+const foldedLabel = (option: ColumnFilterOption) => {
+	const known = FOLDS.get(option);
+
+	if (known?.label === option.label) return known.text;
+
+	const text = fold(option.label);
+
+	FOLDS.set(option, { label: option.label, text });
+
+	return text;
+};
+
 /**
- * The options whose label holds what was searched, accents and case aside.
+ * The options whose label has every word of what was searched, in any order,
+ * accents and case aside: the same search as every list of the kit.
  *
  * @param options - the options of the filter
  * @param query - what was typed in its search
@@ -84,9 +104,9 @@ export const searchOptions = (
 	options: readonly ColumnFilterOption[],
 	query: string,
 ) => {
-	const words = fold(query.trim());
+	const words = searchWords(query);
 
-	return words === ''
+	return words.length === 0
 		? options
-		: options.filter((option) => fold(option.label).includes(words));
+		: options.filter((option) => hasWords(foldedLabel(option), words));
 };

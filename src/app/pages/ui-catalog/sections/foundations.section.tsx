@@ -1,4 +1,4 @@
-import { Icon, ICON_NAMES } from '#libs/ui-core';
+import { Button, Icon, ICON_NAMES } from '#libs/ui-core';
 import { Example } from '../components/example/Example.tsx';
 import styles from './foundations.section.module.css';
 
@@ -197,6 +197,21 @@ export const FoundationsSection = () => (
 					</figcaption>
 				</figure>
 			))}
+		</Example>
+
+		<Example
+			layout='stack'
+			note='On paper the page comes out as a document: white background, black ink, without the frame of the app or shadows, the tables with their head on every sheet. data-print="hide" leaves something off the paper; data-print="only" shows it only there.'
+			title='Print'
+		>
+			<Button
+				data-print='hide'
+				onClick={() => window.print()}
+				variant='outlined'
+			>
+				Print this page
+			</Button>
+			<p data-print='only'>Document printed from the catalog</p>
 		</Example>
 	</>
 );

@@ -25,6 +25,7 @@ export const ChartFrame = ({
 	chart,
 	children,
 	className,
+	footer,
 	height,
 	label,
 	legend,
@@ -116,6 +117,8 @@ export const ChartFrame = ({
 					label={legendLabel}
 				/>
 			)}
+
+			{footer}
 		</div>
 	);
 };
@@ -142,6 +145,8 @@ export interface ChartFrameProps extends Omit<
 	tips: readonly string[];
 	/** The width of the drawing, in the units of its viewBox. */
 	width: number;
+	/** Under the drawing, after the legend: a key the chart draws itself. */
+	footer?: ReactNode;
 	legend?: readonly LegendItem[];
 	/** Laid over the drawing, for the eye: the centre of a donut. */
 	overlay?: ReactNode;
