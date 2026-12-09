@@ -5,6 +5,7 @@ import {
 	useRef,
 	useState,
 } from 'react';
+import { endSlotColumn, usedColumns } from './end-slot.model.ts';
 
 /**
  * Folds a FilterBar where it is narrow. Its fields are drawn once, into `host`
@@ -93,4 +94,102 @@ export const useFilterBarFold = ({
 		isOpen: isFolded && isOpen,
 		setIsOpen,
 	};
+};
+
+/**
+ * Places the end of a FilterBar (`end`, what it holds in `content`) in its grid:
+ * the rest of the last row of fields when what it holds fits there, else a row
+ * of its own (`endSlotColumn`). Measured again when the bar or what it holds
+ * changes size and when fields come or go in `host`; in a `row` layout, folded or
+ * with no end (`present`) it is left to the CSS.
+ *
+ * @param options - the layout, the fold, whether there is an end, the form and the fields' host
+ *
+ * @returns the refs of the end and of its content
+ */
+export const useFilterBarEnd = ({
+	form,
+	host,
+	isFolded,
+	layout,
+	present,
+}: {
+	form: RefObject<HTMLFormElement | null>;
+	host: HTMLElement;
+	isFolded: boolean;
+	layout: 'grid' | 'row';
+	present: boolean;
+}) => {
+	const active = present && layout === 'grid' && !isFolded;
+	const end = useRef<HTMLDivElement>(null);
+	const content = useRef<HTMLDivElement>(null);
+
+	useLayoutEffect(() => {
+		const node = form.current;
+		const slot = end.current;
+		const inner = content.current;
+
+		if (!node || !slot || !inner) return;
+
+		if (!active) {
+			slot.style.gridColumn = '';
+
+			return;
+		}
+
+		const place = () => {
+			// measured without its last place: a start past the explicit columns (left by a
+			// wider bar) adds an implicit one, which the computed tracks would list and keep
+			slot.style.gridColumn = '';
+
+			const style = getComputedStyle(node);
+			const tracks = style.gridTemplateColumns
+				.split(' ')
+				.map((track) => Number.parseFloat(track))
+				.filter((track) => track > 0);
+			const gap = Number.parseFloat(style.columnGap) || 0;
+			const column = tracks[0] ?? 0;
+			// the last field in sight: a hidden input takes no cell
+			const last = [...host.children].findLast(
+				(child) => child.getBoundingClientRect().width > 0,
+			);
+			const start =
+				node.getBoundingClientRect().left +
+				(Number.parseFloat(style.paddingInlineStart) || 0);
+			const used = last
+				? usedColumns({
+						column,
+						columns: tracks.length,
+						end: last.getBoundingClientRect().right - start,
+						gap,
+					})
+				: 0;
+
+			slot.style.gridColumn = endSlotColumn({
+				column,
+				columns: tracks.length,
+				gap,
+				needed: inner.offsetWidth,
+				used,
+			});
+		};
+
+		place();
+
+		if (typeof ResizeObserver !== 'function') return;
+
+		const sizes = new ResizeObserver(place);
+		const fields = new MutationObserver(place);
+
+		sizes.observe(node);
+		sizes.observe(inner);
+		fields.observe(host, { childList: true, subtree: true });
+
+		return () => {
+			sizes.disconnect();
+			fields.disconnect();
+		};
+	}, [active, form, host]);
+
+	return { content, end };
 };

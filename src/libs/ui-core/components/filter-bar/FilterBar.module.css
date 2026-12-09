@@ -28,9 +28,47 @@
 		}
 	}
 
-	/* folded: only the button that opens the fields */
+	/* folded: only the button that opens the fields (and the end, at its right) */
 	.folded {
 		display: flex;
+		align-items: center;
+	}
+
+	/* after the fields: the rest of their last row (placed by filter-bar.hook.ts; the last column
+	   until it is measured), what it holds at the right, on the height of a control */
+	.end {
+		display: flex;
+		grid-column-end: -1;
+		align-items: center;
+		justify-content: flex-end;
+		min-inline-size: 0;
+		min-block-size: var(--ui-size-control-md);
+	}
+
+	/* what the end holds, on one line: its width is what the place it takes must have */
+	.endContent {
+		display: flex;
+		flex: none;
+		gap: var(--ui-space-8) var(--ui-space-12);
+		align-items: center;
+		white-space: nowrap;
+	}
+
+	/* in a row, or next to the button of the folded bar: at the right of the line */
+	.row > .end,
+	.folded > .end {
+		margin-inline-start: auto;
+	}
+
+	/* folded on a phone the line is short: what the end holds may wrap */
+	.folded > .end {
+		flex: 0 1 auto;
+
+		& > .endContent {
+			flex: 0 1 auto;
+			min-inline-size: 0;
+			white-space: normal;
+		}
 	}
 
 	.fields {

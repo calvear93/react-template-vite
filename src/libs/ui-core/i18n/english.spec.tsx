@@ -13,6 +13,7 @@ import { Dialog } from '../components/dialog/Dialog.tsx';
 import { EditableGrid } from '../components/editable-grid/EditableGrid.tsx';
 import { EventCalendar } from '../components/event-calendar/EventCalendar.tsx';
 import { FilterChips } from '../components/filter-chips/FilterChips.tsx';
+import { FilterPanel } from '../components/filter-panel/FilterPanel.tsx';
 import { InputAmount } from '../components/input-amount/InputAmount.tsx';
 import { Input } from '../components/input/Input.tsx';
 import { Label } from '../components/label/Label.tsx';
@@ -254,6 +255,27 @@ describe('the kit in English', () => {
 		expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(
 			'Details (Completed)',
 		);
+	});
+
+	test('names the actions of a filter card in English', () => {
+		render(
+			<FilterPanel
+				activeCount={1}
+				aria-label='Filters'
+				foldBelow={0}
+				onClear={vi.fn()}
+				onSubmit={vi.fn()}
+			>
+				<input aria-label='Search' name='q' type='search' />
+			</FilterPanel>,
+		);
+
+		expect(
+			screen.getByRole('button', { name: 'Clear filters' }),
+		).toBeEnabled();
+		expect(
+			screen.getByRole('button', { name: 'Apply filters' }),
+		).toHaveAttribute('type', 'submit');
 	});
 
 	test('closes a dialog with a button named in English', () => {

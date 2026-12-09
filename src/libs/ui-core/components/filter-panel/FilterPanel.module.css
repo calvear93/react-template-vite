@@ -1,0 +1,14 @@
+/* The end of a filter card: a note, then the actions on every filter (the bar places them). */
+@layer ui.components {
+	.note {
+		color: var(--ui-color-muted-foreground);
+		font-size: var(--ui-font-size-14);
+	}
+
+	.actions {
+		display: flex;
+		flex: none;
+		gap: var(--ui-space-8);
+		align-items: center;
+	}
+}

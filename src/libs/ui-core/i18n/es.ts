@@ -318,6 +318,10 @@ export const UI_TEXTS_ES: UiTexts = {
 	filterChips: {
 		all: 'Todos',
 	},
+	filterPanel: {
+		applyAll: 'Aplicar filtros',
+		clearAll: 'Limpiar filtros',
+	},
 	formDialog: {
 		discard: 'Descartar cambios',
 		discardMessage: 'Lo que escribió en este formulario no se guardará.',

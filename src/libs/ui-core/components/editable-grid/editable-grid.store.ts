@@ -2,6 +2,7 @@ import {
 	blankCells,
 	type EditableGridColumn,
 	type EditableGridError,
+	type EditableGridErrorSource,
 	type EditableGridInputRow,
 	type EditableGridLookup,
 	type EditableGridSource,
@@ -114,6 +115,10 @@ const NO_LOOKUP: GridLookupView = { state: 'none', text: '', value: '' };
 const isSameList = (a: readonly string[], b: readonly string[]) =>
 	a.length === b.length && a.every((item, index) => item === b[index]);
 
+/** A value of a source as the index of rows keeps it: a key without one is empty. */
+const sourceValue = (value: number | string | null | undefined) =>
+	String(value ?? '');
+
 /**
  * Finds the row an error names by where it came from, as `isSameSource` matches
  * them: the same text in every key the error gives, the first such row. The rows
@@ -127,7 +132,7 @@ const sourceFinder = (rows: readonly GridRow[]) => {
 	// by the keys the errors give: the first row of each of their values
 	const indexes = new Map<string, Map<string, GridRow>>();
 
-	return (wanted: EditableGridSource) => {
+	return (wanted: EditableGridErrorSource) => {
 		const keys = Object.keys(wanted);
 		const shape = JSON.stringify(keys);
 		let index = indexes.get(shape);
@@ -142,7 +147,7 @@ const sourceFinder = (rows: readonly GridRow[]) => {
 				if (!source) continue;
 
 				const values = JSON.stringify(
-					keys.map((key) => String(source[key] ?? '')),
+					keys.map((key) => sourceValue(source[key])),
 				);
 
 				if (!index.has(values)) index.set(values, row);
@@ -150,7 +155,7 @@ const sourceFinder = (rows: readonly GridRow[]) => {
 		}
 
 		return index.get(
-			JSON.stringify(keys.map((key) => String(wanted[key]))),
+			JSON.stringify(keys.map((key) => sourceValue(wanted[key]))),
 		);
 	};
 };

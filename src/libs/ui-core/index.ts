@@ -66,6 +66,7 @@ export * from './components/field/Field.tsx';
 export * from './components/file-upload/FileUpload.tsx';
 export * from './components/filter-bar/FilterBar.tsx';
 export * from './components/filter-chips/FilterChips.tsx';
+export * from './components/filter-panel/FilterPanel.tsx';
 export * from './components/form-dialog/FormDialog.tsx';
 export * from './components/group-header/GroupHeader.tsx';
 export * from './components/highlight/Highlight.tsx';

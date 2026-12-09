@@ -15,6 +15,7 @@ import {
 	Field,
 	FileUpload,
 	FilterBar,
+	FilterPanel,
 	formatAmount,
 	type ImportError,
 	ImportPreview,
@@ -245,6 +246,44 @@ const CountedFiltersExample = () => {
 				</Button>
 			</FilterBar>
 		</Card>
+	);
+};
+
+/** A FilterPanel: the filters in their card, «Clear filters» at the right of their last row. */
+const FilterPanelExample = () => {
+	const [filters, setFilters] = useState({ q: '', state: 'Open' });
+
+	return (
+		<FilterPanel
+			activeCount={
+				Number(filters.q !== '') + Number(filters.state !== 'Open')
+			}
+			aria-label='Filters of the reports'
+			autoSubmit
+			footer={`${filters.state || 'All'} · ${filters.q || 'no search'}`}
+			onClear={(form) => form.reset()}
+			onSubmit={(data) =>
+				setFilters({
+					q: String(data.get('q') ?? ''),
+					state: String(data.get('state') ?? ''),
+				})
+			}
+		>
+			<Field label='Worker'>
+				<Input name='q' placeholder='Name or ID' type='search' />
+			</Field>
+			<Field label='Status'>
+				<Select
+					defaultValue='Open'
+					name='state'
+					options={['Open', 'In review', 'Closed'].map((label) => ({
+						label,
+						value: label,
+					}))}
+					placeholder='All'
+				/>
+			</Field>
+		</FilterPanel>
 	);
 };
 
@@ -599,6 +638,14 @@ export const DataSection = () => (
 			title='FilterBar: active filters'
 		>
 			<CountedFiltersExample />
+		</Example>
+
+		<Example
+			layout='stack'
+			note='The filters in their own card. «Clear filters» (the eraser) takes them all back to where they start and is disabled while none is active; a note sits before it. Both take the rest of the last row of fields, or a row of their own when they do not fit there. It can be an icon, an icon and its text, or its text, and add «Apply filters» when the filters do not apply by themselves.'
+			title='FilterPanel: filters with their actions'
+		>
+			<FilterPanelExample />
 		</Example>
 
 		<Example

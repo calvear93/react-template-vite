@@ -20,7 +20,10 @@
 
 		/* room for the cross beside the magnifier, as a select leaves beside its arrow */
 		.field > &[data-clearable] {
-			padding-inline-end: 68px;
+			/* the room of the indicator and of the cross (26px, see .clear) with its gap */
+			padding-inline-end: calc(
+				var(--ui-space-40) + var(--ui-space-24) + var(--ui-space-4)
+			);
 		}
 	}
 

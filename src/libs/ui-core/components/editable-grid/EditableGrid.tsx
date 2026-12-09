@@ -53,6 +53,7 @@ export type { EditableGridController } from './editable-grid.hook.ts';
 export type {
 	EditableGridColumn,
 	EditableGridError,
+	EditableGridErrorSource,
 	EditableGridInputRow,
 	EditableGridLookup,
 	EditableGridRow,

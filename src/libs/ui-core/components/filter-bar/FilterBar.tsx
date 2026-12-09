@@ -1,6 +1,8 @@
 import {
 	type ChangeEvent,
 	type ComponentProps,
+	type ReactNode,
+	type RefObject,
 	type SubmitEvent,
 	useEffect,
 	useEffectEvent,
@@ -19,7 +21,7 @@ import { useDebouncedCallback } from '../../internal/use-debounced-callback.hook
 import { Button } from '../button/Button.tsx';
 import { Drawer } from '../drawer/Drawer.tsx';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
-import { useFilterBarFold } from './filter-bar.hook.ts';
+import { useFilterBarEnd, useFilterBarFold } from './filter-bar.hook.ts';
 import styles from './FilterBar.module.css';
 
 const TYPED = new Set([
@@ -42,6 +44,24 @@ const isHidden = (target: EventTarget | null) =>
 /** The values of a form as one text: what tells two sets of filters apart. */
 const serialize = (data: FormData) => JSON.stringify([...data.entries()]);
 
+/** The end of the bar, after the fields and out of the drawer: in sight, folded or not. */
+const End = ({
+	children,
+	content,
+	slot,
+}: {
+	children: ReactNode;
+	content: RefObject<HTMLDivElement | null>;
+	slot: RefObject<HTMLDivElement | null>;
+}) =>
+	children === undefined ? null : (
+		<div className={styles.end} ref={slot}>
+			<div className={styles.endContent} ref={content}>
+				{children}
+			</div>
+		</div>
+	);
+
 /**
  * The filters of a list, as a form of uncontrolled fields: `onSubmit` gets their
  * values. With `autoSubmit` they apply by themselves: a select, a checkbox or a
@@ -52,6 +72,9 @@ const serialize = (data: FormData) => JSON.stringify([...data.entries()]);
  * applies.
  *
  * It lays its fields out in a grid; put it in its own Card above the DataTable.
+ * `end` (actions on every filter, a note) goes after the fields: in the grid it
+ * takes the rest of the last row when it fits there, else a row of its own, and
+ * its content sits at the right; it never folds into the drawer.
  *
  * Where it is narrow (under `foldBelow` px of its own width, a phone) the fields
  * fold behind one button, «Filters (2)», that opens a Drawer with the same
@@ -78,6 +101,7 @@ export const FilterBar = ({
 	children,
 	className,
 	delay = 400,
+	end,
 	foldBelow = 480,
 	labels,
 	layout = 'grid',
@@ -93,6 +117,14 @@ export const FilterBar = ({
 		foldBelow,
 		form,
 		hostClassName: styles.host ?? '',
+	});
+
+	const { content: endContent, end: endSlot } = useFilterBarEnd({
+		form,
+		host,
+		isFolded,
+		layout,
+		present: end !== undefined,
 	});
 
 	/**
@@ -219,6 +251,11 @@ export const FilterBar = ({
 			<div className={styles.fields} hidden={isFolded} ref={home} />
 			{createPortal(children, host)}
 
+			{/* after the fields and out of the drawer: in sight, folded or not */}
+			<End content={endContent} slot={endSlot}>
+				{end}
+			</End>
+
 			{/* inside the form (a native dialog, no portal): its fields and buttons are the form's */}
 			{isFolded && (
 				<Drawer
@@ -255,6 +292,11 @@ export interface FilterBarProps extends Omit<
 	autoSubmit?: boolean;
 	/** How long the typing must stop before a text applies, in milliseconds. */
 	delay?: number;
+	/**
+	 * After the fields, at the right: the rest of their last row when it fits there,
+	 * else a row of its own (and next to the button of the folded bar).
+	 */
+	end?: ReactNode;
 	/**
 	 * The width of its own, in px, under which the fields fold behind a button that opens them
 	 * in a Drawer. `0`: never.

@@ -1,5 +1,6 @@
 import {
 	type ComponentProps,
+	type FocusEvent,
 	type KeyboardEvent,
 	useEffect,
 	useId,
@@ -191,6 +192,20 @@ export const Calendar = ({
 			.filter(Boolean)
 			.join(', ');
 
+	/** The focus leaves the days: the period it previewed goes with it. */
+	const letPreviewGo = (event: FocusEvent<HTMLButtonElement>) => {
+		if (!grid.current?.contains(event.relatedTarget)) setPreview(undefined);
+	};
+
+	/** The pointer leaves a day: back to the preview of the focused one, if the days hold the focus. */
+	const backToFocus = () => {
+		setPreview(
+			grid.current?.contains(document.activeElement)
+				? focused
+				: undefined,
+		);
+	};
+
 	const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
 		const move = MOVES[event.key];
 
@@ -317,6 +332,7 @@ export const Calendar = ({
 									disabled={
 										day.date < lower || day.date > upper
 									}
+									onBlur={isRange ? letPreviewGo : undefined}
 									onClick={() => pick(day.date)}
 									onFocus={
 										isRange
@@ -330,9 +346,7 @@ export const Calendar = ({
 											: undefined
 									}
 									onMouseLeave={
-										isRange
-											? () => setPreview(undefined)
-											: undefined
+										isRange ? backToFocus : undefined
 									}
 									tabIndex={day.date === focused ? 0 : -1}
 									type='button'

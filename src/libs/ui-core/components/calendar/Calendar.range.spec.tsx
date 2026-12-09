@@ -1,4 +1,5 @@
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -158,6 +159,43 @@ describe('Calendar in range mode', () => {
 
 		expect(day(`miércoles, 4 de noviembre de 2026${START}`)).toHaveFocus();
 		expect(marked()).toStrictEqual(['2026-11-04 start', '2026-11-05 end']);
+	});
+
+	test('lets the preview of the focus go when the focus leaves the days', async () => {
+		render(
+			<>
+				<Calendar mode='range' />
+				<button type='button'>Después</button>
+			</>,
+		);
+
+		await userEvent.click(day(NOV_5));
+		await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+
+		expect(marked()).toStrictEqual([
+			START_5,
+			'2026-11-06 middle preview',
+			'2026-11-07 end preview',
+		]);
+
+		act(() => screen.getByRole('button', { name: 'Después' }).focus());
+
+		expect(marked()).toStrictEqual([START_5]);
+	});
+
+	test('goes back to the preview of the focused day when the pointer leaves', async () => {
+		render(<Calendar mode='range' />);
+
+		await userEvent.click(day(NOV_5));
+		await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+		fireEvent.mouseEnter(day(NOV_10));
+		fireEvent.mouseLeave(day(NOV_10));
+
+		expect(marked()).toStrictEqual([
+			START_5,
+			'2026-11-06 middle preview',
+			'2026-11-07 end preview',
+		]);
 	});
 
 	test('shows the month of a period given from outside', () => {

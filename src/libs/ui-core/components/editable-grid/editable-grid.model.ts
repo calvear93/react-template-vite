@@ -101,9 +101,17 @@ export type EditableGridRow<Key extends string = string> = CellsOf<
 	string
 > & { gridRow: number; source?: EditableGridSource };
 
+/**
+ * Where an error says its row came from: as a server's JSON sends it, a key with no value may be
+ * null; it names the rows that lack that key.
+ */
+export type EditableGridErrorSource = Readonly<
+	Record<string, number | string | null | undefined>
+>;
+
 /** What is wrong with a row: by its grid row, or by where it came from. */
 export type EditableGridError = { message: string } & (
-	{ row: number; source?: undefined } | { source: EditableGridSource }
+	{ row: number; source?: undefined } | { source: EditableGridErrorSource }
 );
 
 /** The cells of a row, by the key of their column. */

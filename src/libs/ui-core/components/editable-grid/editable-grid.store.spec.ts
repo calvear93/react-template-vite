@@ -471,4 +471,28 @@ describe(createGridStore, () => {
 			'last: no sheet',
 		]);
 	});
+
+	test('reads a key an error sends empty (null, undefined) as the row reads one it lacks', () => {
+		const store = createGridStore(
+			{ columns: COLUMNS, emptyRows: 0, maxRows: 10 },
+			[
+				{ code: 'first', source: { line: 2, sheet: 'P1' } },
+				{ code: 'no sheet', source: { line: 3 } },
+				{ code: 'no line', source: { sheet: 'P2' } },
+			],
+		);
+
+		store.markErrors([
+			// as a server's JSON sends them: a key it has no value for is null
+			{ message: 'null sheet', source: { line: 3, sheet: null } },
+			{
+				message: 'undefined line',
+				source: { line: undefined, sheet: 'P2' },
+			},
+		]);
+
+		expect(store.viewOf(0)?.error).toBeUndefined();
+		expect(store.viewOf(1)?.error).toBe('null sheet');
+		expect(store.viewOf(2)?.error).toBe('undefined line');
+	});
 });

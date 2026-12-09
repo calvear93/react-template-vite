@@ -409,6 +409,12 @@ export const UI_TEXTS_EN = {
 	filterChips: {
 		all: 'All',
 	},
+	filterPanel: {
+		/** The button that applies every filter. */
+		applyAll: 'Apply filters',
+		/** The button that takes every filter back to none. */
+		clearAll: 'Clear filters',
+	},
 	formDialog: {
 		discard: 'Discard changes',
 		discardMessage: 'What you typed in this form will not be saved.',
