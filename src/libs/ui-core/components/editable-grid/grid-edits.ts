@@ -305,7 +305,7 @@ export const createEdits = (core: GridCore) => {
 				selection: {
 					anchor: { col: start, row: index },
 					focus: {
-						col: start + block.width - 1,
+						col: Math.min(last(), start + block.width - 1),
 						row: index + block.rows.length - 1,
 					},
 				},
