@@ -1,10 +1,9 @@
 # Change records
 
-Each **non-trivial** change gets one short Markdown file: the durable record of what changed and
+Each non-trivial change gets one short Markdown file: the durable record of what changed and
 why. Which changes qualify is defined in [ways-of-working §2](../../.ai/skills/ways-of-working.md).
 Small and trivial changes need only the commit. Code, tests and `AGENTS.md` describe the current
-behavior; these files keep the _why_. A project created from the template starts its own history:
-the template's records are not copied into it.
+behavior; these files keep the _why_.
 
 ## Rules
 
@@ -14,7 +13,7 @@ the template's records are not copied into it.
     1. `planned`: written before any code, with Goal and Plan.
     2. `in-progress`: tick the plan as you go and append the steps you discover.
     3. One of two endings:
-        - `done`: the DoD passed; Decisions and Verification are filled from real results.
+        - `done`: `AGENTS.md` → Done holds; Decisions and Verification are filled from real results.
         - `dropped`: one line under Goal saying why; keep the file.
 - **Short:** aim for under ~60 lines. Link files, don't paste code. A choice with no real
   alternative is not a Decision.

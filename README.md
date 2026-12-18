@@ -19,7 +19,7 @@
 
 ## 📥 **Getting Started**
 
-> ⚡ **Quick start:** run `pwsh ./INIT.ps1` to configure the project interactively — it fills the placeholders below, formats the result, and removes itself.
+> ⚡ **Quick start:** run `pwsh ./INIT.ps1` to configure the project interactively — it fills the placeholders below, drops the template's change records, formats the result, and removes itself.
 
 Otherwise, replace these terms across the project by hand:
 
@@ -55,6 +55,10 @@ You can add more environments (e.g. `qa`, `prod`) by creating the corresponding 
 Scripts are environment-scoped via `:<env>` (`dev` or `release`), e.g. `pnpm start:dev`. The
 day-to-day commands and the quality gate live in [AGENTS.md → Commands](AGENTS.md#commands);
 `package.json` has the full list.
+
+Two of them run outside the daily loop: `pnpm perf:lighthouse` audits the production build on
+mobile and desktop (never the dev server), and `pnpm gen:icons` regenerates the PWA icons from
+the source SVG (`public/icons/logo.svg`).
 
 ## 🏗️ **Architecture Overview**
 

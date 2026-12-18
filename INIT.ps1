@@ -7,6 +7,7 @@
 	Guides you through configuring a fresh copy of the template: collects project
 	metadata and replaces the (((...))) placeholders across the curated file set
 	(package.json, env/appsettings.json, README.md, public/site.webmanifest),
+	removes the template's change records (docs/changes keeps only its README),
 	then formats the result.
 
 	Reliability features (shared via INIT.lib.ps1): UTF-8 (no BOM) I/O with full accent
@@ -45,7 +46,7 @@ if ($Rollback) {
 
 try { Clear-Host } catch { }   # no-op when stdout is redirected (CI / piped)
 Write-Banner 'REACT · INICIALIZAR PROYECTO' info
-Write-Ui '  Placeholders · README' 'DarkGray'
+Write-Ui '  Placeholders · README · Registros de cambio' 'DarkGray'
 if ($DryRun) { Write-Dry 'simulación: no se escribirá nada en disco.' }
 
 # resume / previous run
@@ -128,6 +129,18 @@ if (Test-Path $readmePath) {
 	foreach ($token in $tokens.Keys) { $readme = $readme.Replace($token, $tokens[$token]) }
 	Write-TextFile $readmePath $readme
 	Write-Ok 'README.md'
+}
+
+# change records — the template's history is not the project's: only the README stays
+$changesDir = Join-Path $root 'docs/changes'
+if (Test-Path $changesDir) {
+	$records = @(Get-ChildItem $changesDir -Filter '*.md' -File | Where-Object Name -ne 'README.md')
+	if ($records.Count -and $DryRun) {
+		Write-Dry "eliminaría $($records.Count) registros del template en docs/changes"
+	} elseif ($records.Count) {
+		foreach ($record in $records) { [void](Remove-PathJournaled $record.FullName) }
+		Write-Ok "docs/changes · $($records.Count) registros del template eliminados"
+	}
 }
 
 # format
