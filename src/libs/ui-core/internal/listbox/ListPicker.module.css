@@ -34,7 +34,20 @@
 			padding: 0;
 			overflow: hidden;
 			min-inline-size: 14rem;
+
+			/* the list of a compact field: as wide as its labels, within reason */
+			&.wide {
+				max-inline-size: min(
+					28rem,
+					calc(100vw - 2 * var(--ui-space-16))
+				);
+			}
 		}
+	}
+
+	/* compact: closed, the badges of what is picked in one line, and the field as wide as they are */
+	.root.compact {
+		inline-size: max-content;
 	}
 
 	/* one line, whatever is picked: the field keeps its height */
@@ -47,6 +60,13 @@
 
 		&[data-placeholder] {
 			color: var(--ui-color-placeholder);
+		}
+
+		&.badges {
+			display: flex;
+			gap: var(--ui-space-4);
+			align-items: center;
+			overflow: visible;
 		}
 	}
 

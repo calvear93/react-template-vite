@@ -1,3 +1,4 @@
+import { type OptionBadge } from '../../components/badge/Badge.tsx';
 import { fold } from '../fold.ts';
 import { hasWords, searchWords } from '../search.ts';
 
@@ -5,7 +6,15 @@ import { hasWords, searchWords } from '../search.ts';
 export interface ListOption {
 	label: string;
 	value: string;
+	/** A short code in a Badge ahead of the label; a compact field shows only it. */
+	badge?: OptionBadge;
 	disabled?: boolean;
+}
+
+/** What a field says while nothing is picked: a text, or a label with its badge. */
+export interface ListPlaceholder {
+	label: string;
+	badge?: OptionBadge;
 }
 
 /** Options under a heading. The group is only that heading: it selects nothing. */

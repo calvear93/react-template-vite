@@ -467,3 +467,107 @@ describe(MultiSelect, () => {
 		expect(option('Comuna 499')).toHaveAttribute('aria-posinset', '500');
 	});
 });
+
+describe('MultiSelect with badges', () => {
+	const SITES = ['NTH', 'STH', 'EST', 'WST', 'CTR'].map((code) => ({
+		badge: { text: code, tone: 'info' as const },
+		label: `${code} · Site ${code}`,
+		value: code,
+	}));
+	const ALL = { badge: { text: 'All' }, label: 'Every site' };
+	// what is shown hidden from readers (the badges), who hear the labels instead
+	const hidden = (element: HTMLElement) =>
+		within(element)
+			.queryAllByText(
+				(_, node) => node?.getAttribute('aria-hidden') === 'true',
+			)
+			.map((node) => node.textContent);
+	const shown = () => hidden(field());
+	const popupWidth = () =>
+		screen.getByRole('listbox').parentElement?.style.width;
+
+	// hooks
+	afterEach(cleanup);
+
+	// tests
+	test('heads each option of the list with its badge, hidden from readers', async () => {
+		renderSelect({ options: SITES });
+
+		await userEvent.click(field());
+
+		const first = option('NTH · Site NTH');
+
+		// the box of the option and its badge, both hidden from readers
+		expect(hidden(first)).toStrictEqual(['', 'NTH']);
+		expect(first).toHaveTextContent('NTHNTH · Site NTH');
+		// a field that is not compact gives its list its width
+		expect(popupWidth()).not.toBe('');
+	});
+
+	test('compact, shows the badges of what is picked, at most three and how many more', () => {
+		const { rerender } = render(
+			<MultiSelect
+				aria-label='Estados'
+				compact
+				options={SITES}
+				value={['NTH', 'STH']}
+			/>,
+		);
+
+		expect(shown()).toStrictEqual(['NTH', 'STH']);
+		expect(
+			within(field()).getByText('NTH · Site NTH, STH · Site STH'),
+		).toBeInTheDocument();
+		expect(field()).toHaveAttribute(
+			'title',
+			'NTH · Site NTH, STH · Site STH',
+		);
+
+		rerender(
+			<MultiSelect
+				aria-label='Estados'
+				compact
+				options={SITES}
+				value={SITES.map((site) => site.value)}
+			/>,
+		);
+
+		// the badges say how many: no count beside them
+		expect(shown()).toStrictEqual(['NTH', 'STH', 'EST', '+2']);
+	});
+
+	test('compact, says by its label an option without a badge', () => {
+		renderSelect({ compact: true, defaultValue: ['open'] });
+
+		expect(shown()).toStrictEqual(['Abierta']);
+		expect(within(field()).getAllByText('Abierta')).toHaveLength(2);
+	});
+
+	test('compact with nothing picked, shows the badge of its placeholder', () => {
+		renderSelect({ compact: true, options: SITES, placeholder: ALL });
+
+		expect(shown()).toStrictEqual(['All']);
+		expect(within(field()).getByText('Every site')).toBeInTheDocument();
+		expect(field()).toHaveAttribute('title', 'Every site');
+	});
+
+	test('compact, opens a list as wide as its labels', async () => {
+		renderSelect({ compact: true, options: SITES });
+
+		await userEvent.click(field());
+
+		expect(popupWidth()).toBe('');
+	});
+
+	test('without compact, says the labels as before, a placeholder object by its label', async () => {
+		renderSelect({ options: SITES, placeholder: ALL });
+
+		expect(field()).toHaveTextContent(/^Every site$/u);
+		expect(field()).not.toHaveAttribute('title');
+
+		await userEvent.click(field());
+		await userEvent.click(option('NTH · Site NTH'));
+
+		expect(field()).toHaveTextContent(/^NTH · Site NTH1$/u);
+	});
+});

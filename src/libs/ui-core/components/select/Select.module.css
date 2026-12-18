@@ -165,4 +165,32 @@
 		white-space: nowrap;
 		text-overflow: ellipsis;
 	}
+
+	/* the badge that heads an option: one width for the short codes, so the labels of the
+	   open list line up after them */
+	.root > .select .badge {
+		flex: none;
+		min-inline-size: 3.25rem;
+	}
+
+	/* the « · » between badge and label is for a browser that draws its own select, as text */
+	.root > .select .separator {
+		display: none;
+	}
+
+	/* compact: closed, only the badge of the option chosen, and the control as wide as it; the
+	   open list keeps badge and label */
+	.root.compact {
+		inline-size: max-content;
+	}
+
+	.compact > .select selectedcontent {
+		&:has(.badge) {
+			overflow: visible;
+		}
+
+		& .label {
+			display: none;
+		}
+	}
 }

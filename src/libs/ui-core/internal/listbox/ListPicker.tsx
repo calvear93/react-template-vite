@@ -1,5 +1,7 @@
 import { type RefObject, useRef } from 'react';
+import { Badge } from '../../components/badge/Badge.tsx';
 import { Button } from '../../components/button/Button.tsx';
+import { VisuallyHidden } from '../../components/visually-hidden/VisuallyHidden.tsx';
 import { useLocale } from '../../format/locale.hook.ts';
 import { formatNumber } from '../../format/number.ts';
 import { Icon } from '../../icon/Icon.tsx';
@@ -12,12 +14,19 @@ import { HiddenInput } from '../hidden-input/HiddenInput.tsx';
 import { Popup } from '../popup/Popup.tsx';
 import { useFormReset } from '../use-form-reset.hook.ts';
 import { useListPicker } from './list-picker.hook.ts';
-import { type ListItem } from './listbox.model.ts';
+import {
+	type ListItem,
+	type ListOption,
+	type ListPlaceholder,
+} from './listbox.model.ts';
 import { Listbox } from './Listbox.tsx';
 import control from '../control/control.module.css';
 import styles from './ListPicker.module.css';
 
 type Picker = ReturnType<typeof useListPicker>;
+
+/** The badges a compact field shows at most; the rest are a «+N». */
+const COMPACT_BADGES = 3;
 
 /** The search box above the list: what is typed filters it, the keys move through it. */
 const SearchBox = ({
@@ -117,8 +126,8 @@ const Options = ({
 	</>
 );
 
-/** What the field says: what is picked in one line, and how many where several can be. */
-const Value = ({
+/** What a field that is not compact says: what is picked in one line, and how many where several can be. */
+const Summary = ({
 	count,
 	placeholder,
 	summary,
@@ -142,6 +151,89 @@ const Value = ({
 	</>
 );
 
+/** The badge of an option or a placeholder, or its label where it has none: hidden from readers. */
+const Code = ({ item }: { item: ListPlaceholder }) =>
+	item.badge ? (
+		<Badge aria-hidden size='sm' tone={item.badge.tone}>
+			{item.badge.text}
+		</Badge>
+	) : (
+		<span aria-hidden>{item.label}</span>
+	);
+
+/**
+ * What a compact field says: the badges of what is picked (at most COMPACT_BADGES
+ * and a «+N»), or the placeholder's; readers hear the labels instead.
+ */
+const CompactValue = ({
+	placeholder,
+	selected,
+	summary,
+}: {
+	placeholder: ListPlaceholder;
+	selected: readonly ListOption[];
+	summary: string;
+}) => {
+	const more = selected.length - COMPACT_BADGES;
+
+	return (
+		<span
+			className={cx(styles.value, styles.badges)}
+			data-placeholder={summary === '' || undefined}
+		>
+			{selected.slice(0, COMPACT_BADGES).map((option) => (
+				<Code item={option} key={option.value} />
+			))}
+			{more > 0 && (
+				<Badge aria-hidden size='sm'>
+					+{more}
+				</Badge>
+			)}
+			{selected.length === 0 && <Code item={placeholder} />}
+			<VisuallyHidden>{summary || placeholder.label}</VisuallyHidden>
+		</span>
+	);
+};
+
+/** What the field says: the badges of what is picked when compact, else the labels. */
+const Value = ({
+	compact,
+	multiple,
+	placeholder,
+	selected,
+	summary,
+}: {
+	compact: boolean;
+	multiple: boolean;
+	placeholder: ListPlaceholder;
+	selected: readonly ListOption[];
+	summary: string;
+}) =>
+	compact ? (
+		<CompactValue
+			placeholder={placeholder}
+			selected={selected}
+			summary={summary}
+		/>
+	) : (
+		<Summary
+			count={multiple ? selected.length : 0}
+			placeholder={placeholder.label}
+			summary={summary}
+		/>
+	);
+
+/** The placeholder as a label with its badge, when it is given as a text. */
+const placeholderOf = (placeholder: ListPlaceholder | string) =>
+	typeof placeholder === 'string' ? { label: placeholder } : placeholder;
+
+/** The tooltip of the field: what is picked; compact, the placeholder too (it shows only its badge). */
+const fieldTitle = (
+	compact: boolean,
+	placeholder: ListPlaceholder,
+	summary: string,
+) => summary || (compact ? placeholder.label : undefined);
+
 /** Whether the field shows its cross: several are cleared from the foot of the list instead. */
 const hasFieldClear = ({
 	clearable,
@@ -162,6 +254,9 @@ const hasFieldClear = ({
  * with a search box above it (`searchable`) and, where several can be picked
  * (`multiple`), a foot that counts them. `clearable` takes the selection away:
  * a cross in the field of a single picker, «Clear» in the foot of a multiple one.
+ * `compact` shows in the field the badges of what is picked instead of their
+ * labels (at most three and a «+N», no count), or the placeholder's; the labels
+ * stay its tooltip and what a reader hears, and its list is as wide as they are.
  *
  * Inside a Field it takes its label, hint, error and `required`. With a `name`
  * its form gets the value (one per option picked) and a reset of that form calls
@@ -172,19 +267,21 @@ const hasFieldClear = ({
 export const ListPicker = ({
 	className,
 	clearable = false,
+	compact = false,
 	disabled = false,
 	multiple,
 	name,
 	onReset,
 	onValuesChange,
 	options,
-	placeholder,
+	placeholder: given,
 	searchable,
 	size = 'md',
 	texts,
 	values,
 	...props
 }: ListPickerProps) => {
+	const placeholder = placeholderOf(given);
 	const root = useRef<HTMLDivElement>(null);
 	const trigger = useRef<HTMLButtonElement>(null);
 	const search = useRef<HTMLInputElement>(null);
@@ -207,7 +304,7 @@ export const ListPicker = ({
 
 	return (
 		<div
-			className={cx(styles.root, className)}
+			className={cx(styles.root, compact && styles.compact, className)}
 			onBlur={picker.handleBlur}
 			ref={root}
 		>
@@ -226,12 +323,14 @@ export const ListPicker = ({
 				onKeyUp={picker.handleKeyUp}
 				ref={trigger}
 				role='combobox'
-				title={summary || undefined}
+				title={fieldTitle(compact, placeholder, summary)}
 				type='button'
 			>
 				<Value
-					count={multiple ? count : 0}
+					compact={compact}
+					multiple={multiple}
 					placeholder={placeholder}
+					selected={picker.selected}
 					summary={summary}
 				/>
 			</button>
@@ -258,8 +357,9 @@ export const ListPicker = ({
 
 			<Popup
 				anchor={root}
-				className={styles.popup}
-				matchWidth
+				className={cx(styles.popup, compact && styles.wide)}
+				// a compact field is narrower than its labels: its list is as wide as they are
+				matchWidth={!compact}
 				maxHeight={360}
 				onClick={picker.handleClick}
 				onKeyDown={picker.handleKeyDown}
@@ -307,8 +407,8 @@ export interface ListPickerProps extends FieldControlProps {
 	multiple: boolean;
 	/** The options, grouped or not. */
 	options: readonly ListItem[];
-	/** Shown in the field while nothing is picked. */
-	placeholder: string;
+	/** Shown in the field while nothing is picked: a text, or a label with its badge. */
+	placeholder: ListPlaceholder | string;
 	/** A search box above the list. */
 	searchable: boolean;
 	texts: ListPickerTexts;
@@ -319,6 +419,8 @@ export interface ListPickerProps extends FieldControlProps {
 	className?: string;
 	/** The selection can be taken away: a cross in the field, or «Clear» in the foot of a multiple picker. */
 	clearable?: boolean;
+	/** The field shows the badges of what is picked, the labels in its tooltip. */
+	compact?: boolean;
 	disabled?: boolean;
 	/** The name the values are sent with. */
 	name?: string;

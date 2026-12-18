@@ -16,6 +16,22 @@ const PRIORITIES = [
 	{ label: 'Discharge', value: 'DIS' },
 ];
 
+const ADMIN = 'Administrator (every module)';
+
+const ROLES = [
+	{
+		badge: { text: 'ADM', tone: 'info' as const },
+		label: ADMIN,
+		value: 'ADM',
+	},
+	{
+		badge: { text: 'RO', tone: 'success' as const },
+		label: 'Read only',
+		value: 'RO',
+	},
+	{ label: 'Other', value: 'OTHER' },
+];
+
 describe(Select, () => {
 	// hooks
 	afterEach(cleanup);
@@ -187,6 +203,96 @@ describe(Select, () => {
 		expect(within(plain).queryByRole('button')).not.toBeInTheDocument();
 		expect(plain).not.toHaveAttribute('title');
 		expect(titled).toHaveAttribute('title', 'Own');
+	});
+
+	test('heads an option with its badge, named by its label alone', () => {
+		const onError = vi.spyOn(console, 'error');
+
+		render(<Select aria-label='Role' defaultValue='ADM' options={ROLES} />);
+
+		const select = screen.getByRole('combobox', { name: 'Role' });
+
+		// a browser that draws its own select shows the text: badge · label
+		expect(
+			within(select)
+				.getAllByRole('option')
+				.map((option) => option.textContent),
+		).toStrictEqual([`ADM · ${ADMIN}`, 'RO · Read only', 'Other']);
+		// readers hear the label: the badge is hidden from them
+		expect(
+			within(
+				screen.getByRole('option', {
+					name: ADMIN,
+				}),
+			).getByText('ADM'),
+		).toHaveAttribute('aria-hidden', 'true');
+		expect(select).toHaveValue('ADM');
+		expect(onError).not.toHaveBeenCalled();
+
+		onError.mockRestore();
+	});
+
+	test('keeps the label of an option with a badge for its tooltip, and the plain option as before', () => {
+		render(<Select aria-label='Role' options={ROLES} />);
+
+		expect(
+			screen.getByRole('option', {
+				name: ADMIN,
+			}),
+		).toHaveAttribute('data-label', ADMIN);
+
+		const other = screen.getByRole('option', { name: 'Other' });
+
+		expect(other).not.toHaveAttribute('data-label');
+		expect(other.innerHTML).toBe('Other');
+	});
+
+	test('takes a placeholder with a badge', () => {
+		render(
+			<Select
+				aria-label='Role'
+				options={ROLES}
+				placeholder={{
+					badge: { text: 'NO' },
+					label: 'No role (sees everything)',
+				}}
+			/>,
+		);
+
+		const select = screen.getByRole('combobox', { name: 'Role' });
+		const empty = screen.getByRole('option', {
+			name: 'No role (sees everything)',
+		});
+
+		expect(empty).toHaveValue('');
+		expect(empty).toHaveTextContent('NO · No role (sees everything)');
+		expect(select).toHaveValue('');
+	});
+
+	test('shows only the badge closed when compact, the label as its tooltip', async () => {
+		render(
+			<Select
+				aria-label='Role'
+				compact
+				defaultValue='ADM'
+				options={ROLES}
+			/>,
+		);
+
+		const select = screen.getByRole('combobox', { name: 'Role' });
+
+		// compact is one line: the option chosen in an element of its own
+		expect(select).toContainHTML('<selectedcontent></selectedcontent>');
+
+		await userEvent.hover(select);
+
+		expect(select).toHaveAttribute('title', ADMIN);
+
+		await userEvent.selectOptions(select, 'OTHER');
+		await userEvent.unhover(select);
+		await userEvent.hover(select);
+
+		expect(select).toHaveAttribute('title', 'Other');
 	});
 
 	test.each(['sm', 'md', 'lg'] as const)(

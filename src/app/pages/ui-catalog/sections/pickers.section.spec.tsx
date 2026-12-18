@@ -31,6 +31,7 @@ describe(PickersSection, () => {
 		'TimePicker',
 		'SearchSelect',
 		'MultiSelect',
+		'Select and MultiSelect: badges and compact',
 		'TreeSelect',
 		'FileUpload',
 		'FileUpload: several files',
@@ -233,6 +234,31 @@ describe(PickersSection, () => {
 
 		expect(example.getByText('Cities chosen: 2')).toBeInTheDocument();
 		expect(cities).toHaveTextContent('Zürich, Tokyo2');
+	});
+
+	test('says closed only the codes of the compact fields, the labels in their tooltip', () => {
+		const example = within(
+			screen.getByRole('region', {
+				name: 'Select and MultiSelect: badges and compact',
+			}),
+		);
+		const offices = example.getByRole('combobox', { name: 'Offices' });
+		const many = example.getByRole('combobox', { name: 'Offices (many)' });
+
+		expect(example.getByRole('combobox', { name: 'Role' })).toHaveValue(
+			'admin',
+		);
+		expect(offices).toHaveAttribute(
+			'title',
+			'NYC · New York, LON · London',
+		);
+		expect(
+			within(many)
+				.queryAllByText(
+					(_, node) => node?.getAttribute('aria-hidden') === 'true',
+				)
+				.map((badge) => badge.textContent),
+		).toStrictEqual(['NYC', 'SFO', 'SAN', '+2']);
 	});
 
 	test('takes a time typed or picked, in its three panels', async () => {

@@ -67,6 +67,12 @@
 		}
 	}
 
+	/* the badge that heads an option: one width for the short codes, so the labels line up */
+	.badge {
+		flex: none;
+		min-inline-size: 3.25rem;
+	}
+
 	.label {
 		flex: 1;
 		min-inline-size: 0;

@@ -19,6 +19,7 @@ import {
 	nowIsoDateTime,
 	PeoplePicker,
 	SearchSelect,
+	Select,
 	shortName,
 	spokenDate,
 	TimeGrid,
@@ -105,6 +106,73 @@ const STATES = [
 		],
 	},
 ];
+
+/** The roles of a user, each with its code: what a compact select shows. */
+const ROLES = [
+	{
+		badge: { text: 'ADM', tone: 'info' as const },
+		label: 'Administrator (every module)',
+		value: 'admin',
+	},
+	{
+		badge: { text: 'ED', tone: 'success' as const },
+		label: 'Editor (writes, does not approve)',
+		value: 'editor',
+	},
+	{
+		badge: { text: 'RO', tone: 'neutral' as const },
+		label: 'Reader (sees, does not write)',
+		value: 'reader',
+	},
+];
+
+/** The cities as offices, their airport code as the badge. */
+const OFFICES = DEMO_CITIES.map(({ code, name }) => ({
+	badge: { text: code.slice(3) },
+	label: `${code.slice(3)} · ${name}`,
+	value: code,
+}));
+
+const BadgesExample = () => (
+	<Example
+		note='An option (or the placeholder) may carry a badge: a short code ahead of its label. With compact the field shows closed only the badges (a MultiSelect at most three and a «+N»), the labels in its tooltip and for screen readers: for a narrow column of a table. Its list shows badge and label.'
+		title='Select and MultiSelect: badges and compact'
+	>
+		<Field label='Role'>
+			<Select
+				compact
+				defaultValue='admin'
+				name='role'
+				options={ROLES}
+				placeholder={{
+					badge: { text: 'NO' },
+					label: 'No role (sees nothing)',
+				}}
+			/>
+		</Field>
+		<Field label='Offices'>
+			<MultiSelect
+				compact
+				defaultValue={['AM-NYC', 'EU-LON']}
+				name='offices'
+				options={OFFICES}
+				placeholder={{ badge: { text: 'All' }, label: 'Every office' }}
+				searchable
+			/>
+		</Field>
+		<Field label='Offices (many)'>
+			<MultiSelect
+				compact
+				defaultValue={OFFICES.slice(0, 5).map(({ value }) => value)}
+				name='offices-many'
+				options={OFFICES}
+			/>
+		</Field>
+		<Field label='Role (with its label)'>
+			<Select defaultValue='editor' name='role-full' options={ROLES} />
+		</Field>
+	</Example>
+);
 
 const SelectsExample = () => {
 	const [city, setCity] = useState('');
@@ -569,6 +637,8 @@ export const PickersSection = () => {
 			<TimeExample />
 
 			<SelectsExample />
+
+			<BadgesExample />
 
 			<Example
 				layout='columns'

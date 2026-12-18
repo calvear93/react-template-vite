@@ -5,6 +5,7 @@ import {
 	useId,
 	useRef,
 } from 'react';
+import { Badge } from '../../components/badge/Badge.tsx';
 import { Highlight } from '../../components/highlight/Highlight.tsx';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../cx.ts';
@@ -61,6 +62,16 @@ const Option = ({
 		role='option'
 	>
 		{multiple && <span aria-hidden className={styles.box} />}
+		{option.badge && (
+			<Badge
+				aria-hidden
+				className={styles.badge}
+				size='sm'
+				tone={option.badge.tone}
+			>
+				{option.badge.text}
+			</Badge>
+		)}
 		<span className={styles.label}>
 			<Highlight query={query} text={option.label} />
 		</span>
@@ -81,7 +92,8 @@ const ListboxOption = memo(Option);
  * The options of a picker, drawn: a `listbox` with its options, those of a group
  * under its heading (a `group` named by it, which selects nothing). The selected
  * option carries a check, or a ticked box where several can be (`multiple`); the
- * one the keys are on, a ring; what matches the search, in bold.
+ * one the keys are on, a ring; what matches the search, in bold. An option with a
+ * `badge` is headed by it, hidden from readers: the label names the option.
  *
  * It only draws: each option carries its place (`data-index`) for whoever
  * listens to the presses, and the keyboard is of whoever has the focus

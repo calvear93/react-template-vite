@@ -33,6 +33,17 @@ export const Badge = ({
 	</span>
 );
 
+/**
+ * A short code that heads an option of a Select or a MultiSelect (ADM, RO), in a
+ * small Badge of its tone: a narrow field can show only it (`compact`).
+ */
+export interface OptionBadge {
+	/** The code: a few letters. */
+	text: string;
+	/** Default: neutral. */
+	tone?: BadgeProps['tone'];
+}
+
 export interface BadgeProps extends ComponentProps<'span'> {
 	/** A dot of the tone before the text. */
 	dot?: boolean;
