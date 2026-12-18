@@ -33,19 +33,14 @@ When unsure between small and non-trivial, write the record (~20 lines).
 
 ## 3. Definition of Done
 
-- Tests written with the code; the **gate** in `AGENTS.md` → Commands is green.
-- It actually runs: `pnpm start:dev`, open the page and use the feature, with no console
-  errors. Don't trust the diff alone.
-- Non-trivial: the record is `status: done`, with Decisions and Verification filled from real
-  output.
-- A failure is fixed at its cause: never weaken a test, add a sleep, `eslint-disable` a rule,
-  `@ts-expect-error` an error, or reach for `any` to hide a real type error.
+The checklist is [`AGENTS.md`](../../AGENTS.md) → Done. It holds for every change, the small
+ones too.
 
 ## 4. Own your failures
 
-If tests, lint or types fail, find the root cause, fix it, re-run, and loop until green. Never get
-past a failure by gaming the gate (what that means: §3). If you're truly stuck, explain what
-blocks you and the options, in plain language.
+If the gate fails, find the root cause, fix it and re-run the gate; what never counts as a fix
+is in `AGENTS.md` → Done. If you are truly stuck, explain what blocks you and the options, in
+plain language.
 
 ## 5. Close out
 
