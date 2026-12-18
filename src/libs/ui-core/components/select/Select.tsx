@@ -4,6 +4,7 @@ import { cx } from '../../internal/cx.ts';
 import { useFieldControl } from '../../internal/field/use-field-control.hook.ts';
 import { Badge, type OptionBadge } from '../badge/Badge.tsx';
 import control from '../../internal/control/control.module.css';
+import picker from '../../internal/select-picker/select-picker.module.css';
 import styles from './Select.module.css';
 
 /**
@@ -137,7 +138,12 @@ export const Select = ({
 		>
 			<select
 				{...useFieldControl(props)}
-				className={cx(control.control, control[size], styles.select)}
+				className={cx(
+					control.control,
+					control[size],
+					picker.picker,
+					styles.select,
+				)}
 				onPointerEnter={
 					truncate && props.title === undefined
 						? (event) => {

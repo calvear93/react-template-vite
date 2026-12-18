@@ -18,14 +18,22 @@ import { type GridSuggestions } from './use-grid-suggestions.hook.ts';
 
 type Control = HTMLInputElement | HTMLSelectElement;
 
+/**
+ * The element of the grid an event came from. An option is in the open list of a
+ * select (where the kit draws it, the list is inside the select): its keys and
+ * presses are the list's, not the grid's.
+ */
+const gridTarget = (target: EventTarget | null) =>
+	target instanceof Element && !target.closest('option, optgroup')
+		? target
+		: null;
+
 /** The cell (its input or its select) an event came from, if any. */
 const controlOf = (target: EventTarget | null) =>
-	target instanceof Element ? target.closest<Control>('[data-column]') : null;
+	gridTarget(target)?.closest<Control>('[data-column]') ?? null;
 
 const rowOf = (target: EventTarget | null) =>
-	target instanceof Element
-		? target.closest<HTMLElement>('tr[data-index]')
-		: null;
+	gridTarget(target)?.closest<HTMLElement>('tr[data-index]') ?? null;
 
 /** A key of a cell, and where the cell is. */
 interface KeyContext {

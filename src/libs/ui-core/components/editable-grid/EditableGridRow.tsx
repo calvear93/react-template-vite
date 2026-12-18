@@ -9,6 +9,7 @@ import { type GridColumn } from './editable-grid.model.ts';
 import { type GridRowView, type GridStore } from './editable-grid.store.ts';
 import { EditableGridLookup } from './EditableGridLookup.tsx';
 import { cellMark } from './grid-range.model.ts';
+import picker from '../../internal/select-picker/select-picker.module.css';
 import styles from './EditableGrid.module.css';
 
 interface CellProps {
@@ -21,7 +22,10 @@ interface CellProps {
 	view: GridRowView;
 }
 
-/** A cell of a column of options: a native select; a value out of them is shown as it is, marked. */
+/**
+ * A cell of a column of options: a native select, its open list drawn by the kit
+ * where the browser allows it; a value out of them is shown as it is, marked.
+ */
 const SelectCell = ({
 	col,
 	column,
@@ -42,7 +46,11 @@ const SelectCell = ({
 				aria-describedby={col === 0 ? describedBy : undefined}
 				aria-invalid={isUnknown || undefined}
 				aria-label={texts.cell(column.title, view.index + 1)}
-				className={cx(styles.cell, isUnknown && styles.cellError)}
+				className={cx(
+					styles.cell,
+					picker.picker,
+					isUnknown && styles.cellError,
+				)}
 				data-column={column.key}
 				data-row={view.index}
 				onChange={(event) => {

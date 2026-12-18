@@ -1,6 +1,7 @@
 import {
 	act,
 	cleanup,
+	fireEvent,
 	render,
 	screen,
 	waitFor,
@@ -262,6 +263,30 @@ describe(EditableGrid, () => {
 				name: 'BOT99 (no habilitado)',
 			}),
 		).toBeInTheDocument();
+	});
+
+	test('leaves a key or a press in the open list of a select to the list', () => {
+		const { cell, rows } = renderGrid({ emptyRows: 2 });
+		const select = cell<HTMLSelectElement>(1, 'Local');
+		const option = within(select).getByRole('option', { name: 'LOC02' });
+
+		focus(select);
+
+		// where the kit draws the list, its options are in the select and their keys reach the grid
+		expect(press(option, 'Enter')).toBe(false);
+		expect(press(option, 'Delete')).toBe(false);
+		expect(fireEvent.contextMenu(option)).toBe(true);
+		expect(rows()).toHaveLength(2);
+		expect(select).toHaveFocus();
+	});
+
+	test('moves down with Enter from a select whose list is closed', () => {
+		const { cell } = renderGrid({ emptyRows: 2 });
+
+		focus(cell(1, 'Local'));
+
+		expect(press(cell(1, 'Local'), 'Enter')).toBe(true);
+		expect(cell(2, 'Local')).toHaveFocus();
 	});
 
 	test('takes the option chosen over a value that is not allowed: its mark goes', async () => {
