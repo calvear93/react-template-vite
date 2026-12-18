@@ -72,7 +72,7 @@ export const LineChart = ({
 	label,
 	labels,
 	legend,
-	reference,
+	reference = [],
 	series,
 	...props
 }: LineChartProps) => {
@@ -80,7 +80,7 @@ export const LineChart = ({
 	const texts = { ...useTexts().lineChart, ...defined(labels) };
 	const written =
 		formatValue ?? ((value: number) => formatNumber(value, locale));
-	const references: readonly LineReference[] = [reference ?? []].flat();
+	const references: readonly LineReference[] = [reference].flat();
 	const isNamed = series.length > 1;
 	const { box, ...chart } = useChart({
 		width: DEFAULT_WIDTH,

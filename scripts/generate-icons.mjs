@@ -25,10 +25,10 @@ const HTML = join(ROOT, 'index.html');
 // rasterize the source SVG at ~1536px so downscales to any icon size stay crisp;
 // deriving density from the SVG's own size avoids sharp's pixel limit on huge SVGs.
 const RASTER = 1536;
-const { height, width } = await sharp(SOURCE).metadata();
+const { height = RASTER, width = RASTER } = await sharp(SOURCE).metadata();
 const DENSITY = Math.max(
 	1,
-	Math.round((RASTER * 72) / Math.max(width ?? RASTER, height ?? RASTER)),
+	Math.round((RASTER * 72) / Math.max(width, height)),
 );
 const TRANSPARENT = { alpha: 0, b: 0, g: 0, r: 0 };
 // per-side padding fractions applied only to transparent symbols (not solid icons).

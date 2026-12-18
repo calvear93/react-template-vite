@@ -95,7 +95,7 @@ export const timelineAxis = (
 	today: string,
 	{ from, to }: { from?: string; to?: string } = {},
 ): TimelineAxis => {
-	const dates = periods.flatMap(({ end, start }) => [start, end ?? today]);
+	const dates = periods.flatMap(({ end = today, start }) => [start, end]);
 	const first = [...dates, today].reduce((a, b) => (b < a ? b : a));
 	const last = [...dates, today].reduce((a, b) => (b > a ? b : a));
 	// a margin of a twentieth of the span at each side, two days at least

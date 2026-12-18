@@ -129,10 +129,14 @@ export const formatNumberText = (
 export const stepNumber = (
 	current: number | null,
 	delta: number,
-	{ decimals, max, min }: { decimals: number; max?: number; min?: number },
+	{
+		decimals,
+		max = Infinity,
+		min = -Infinity,
+	}: { decimals: number; max?: number; min?: number },
 ) => {
 	const next = current === null ? 0 : current + delta;
-	const kept = clamp(next, min ?? -Infinity, max ?? Infinity);
+	const kept = clamp(next, min, max);
 
 	return Number(kept.toFixed(decimals));
 };

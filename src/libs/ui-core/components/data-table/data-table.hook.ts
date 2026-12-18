@@ -23,7 +23,7 @@ const NONE: readonly never[] = [];
  */
 export const useDataTableSelection = <Row>({
 	getRowId,
-	defaultSelected,
+	defaultSelected = NONE,
 	isRowSelectable,
 	onSelectedChange,
 	rows,
@@ -37,7 +37,7 @@ export const useDataTableSelection = <Row>({
 	onSelectedChange?: (selected: readonly DataTableRowId[]) => void;
 }) => {
 	const [ids, setIds] = useControllableState<readonly DataTableRowId[]>({
-		defaultValue: defaultSelected ?? NONE,
+		defaultValue: defaultSelected,
 		onChange: onSelectedChange,
 		value: selected,
 	});

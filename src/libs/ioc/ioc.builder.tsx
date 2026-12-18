@@ -54,12 +54,12 @@ export const createContainer = () => {
 		},
 		InversionOfControlProvider: ({
 			children,
-			values,
+			values = container,
 		}: InversionOfControlProviderProps) => {
 			// its values alone when given (never merged with the global container),
 			// the global container itself otherwise: what is bound later is found too
 			return (
-				<IoCContext.Provider value={values ?? container}>
+				<IoCContext.Provider value={values}>
 					{children}
 				</IoCContext.Provider>
 			);
