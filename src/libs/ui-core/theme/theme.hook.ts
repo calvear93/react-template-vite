@@ -3,6 +3,7 @@ import {
 	getThemeSnapshot,
 	setAccent,
 	setContrast,
+	setDensity,
 	setMotion,
 	setPureBlack,
 	setTextSize,
@@ -31,6 +32,7 @@ export const useTheme = () => {
 	const {
 		accent,
 		contrast,
+		density,
 		highContrast,
 		motion,
 		pureBlack,
@@ -45,6 +47,7 @@ export const useTheme = () => {
 	return {
 		accent,
 		contrast,
+		density,
 		highContrast,
 		motion,
 		pureBlack,
@@ -52,6 +55,7 @@ export const useTheme = () => {
 		resolvedTheme,
 		setAccent,
 		setContrast,
+		setDensity,
 		setMotion,
 		setPureBlack,
 		setTextSize,

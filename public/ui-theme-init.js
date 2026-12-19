@@ -40,7 +40,12 @@
 			? 'reduce'
 			: 'full';
 
-	if (read('ui.text') === 'large') root.dataset.text = 'large';
+	// a choice that is on or absent: written only when it was made
+	const mark = (name, value) => {
+		if (read(`ui.${name}`) === value) root.dataset[name] = value;
+	};
 
-	if (read('ui.links') === 'underline') root.dataset.links = 'underline';
+	mark('text', 'large');
+	mark('links', 'underline');
+	mark('density', 'compact');
 })();

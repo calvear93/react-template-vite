@@ -75,7 +75,7 @@
 	.hint,
 	.error {
 		display: block;
-		margin: 6px 0 0;
+		margin: var(--ui-space-6) 0 0;
 		color: var(--ui-color-foreground-soft);
 		font-size: var(--ui-font-size-12);
 		font-family: var(--ui-font-body);

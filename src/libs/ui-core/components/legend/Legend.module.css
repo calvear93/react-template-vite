@@ -36,7 +36,7 @@
 		}
 
 		[data-shape='line'] > & {
-			block-size: var(--ui-space-4);
+			block-size: 4px;
 			inline-size: var(--ui-size-icon-sm);
 			border-radius: var(--ui-radius-full);
 		}

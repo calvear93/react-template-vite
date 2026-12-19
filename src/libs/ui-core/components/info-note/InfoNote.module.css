@@ -5,9 +5,9 @@
 		--ui-info-note-icon: var(--ui-color-foreground-soft);
 
 		display: flex;
-		gap: 10px;
+		gap: var(--ui-space-10);
 		align-items: flex-start;
-		padding: var(--ui-space-12) 14px;
+		padding: var(--ui-space-12) var(--ui-space-14);
 		color: var(--ui-color-foreground);
 		font-size: var(--ui-font-size-13);
 		font-family: var(--ui-font-body);

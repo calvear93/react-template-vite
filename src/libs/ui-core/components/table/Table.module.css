@@ -1,8 +1,9 @@
 /* The look of a table of the kit. DataTable imports these classes too, so both stay one. */
 @layer ui.components {
 	.root {
-		--ui-table-cell-padding: var(--ui-space-12) 14px;
-		--ui-table-header-padding: 11px 14px;
+		--ui-table-cell-padding: var(--ui-space-12) var(--ui-space-14);
+		--ui-table-header-padding: calc(var(--ui-space-12) - 1px)
+			var(--ui-space-14);
 
 		inline-size: 100%;
 		overflow-x: auto;
@@ -10,8 +11,9 @@
 	}
 
 	.compact {
-		--ui-table-cell-padding: 10px var(--ui-space-8);
-		--ui-table-header-padding: 9px var(--ui-space-8);
+		--ui-table-cell-padding: var(--ui-space-10) var(--ui-space-8);
+		--ui-table-header-padding: calc(var(--ui-space-10) - 1px)
+			var(--ui-space-8);
 	}
 
 	.table {
@@ -25,7 +27,7 @@
 		font-weight: bold;
 		font-size: var(--ui-font-size-14);
 		text-align: start;
-		padding-block-end: 10px;
+		padding-block-end: var(--ui-space-10);
 	}
 
 	.header {

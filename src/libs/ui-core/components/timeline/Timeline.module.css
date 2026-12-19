@@ -13,7 +13,7 @@
 		--ui-timeline-line: var(--ui-color-border);
 
 		display: flex;
-		gap: 14px;
+		gap: var(--ui-space-14);
 
 		&[data-state='done'] {
 			--ui-timeline-marker-fill: var(--ui-color-control-checked);

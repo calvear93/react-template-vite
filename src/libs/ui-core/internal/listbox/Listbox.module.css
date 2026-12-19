@@ -2,7 +2,7 @@
    the selected one, a check or a ticked box: never a tint alone. */
 @layer ui.components {
 	.root {
-		padding: 6px;
+		padding: var(--ui-space-6);
 		outline: none;
 	}
 
@@ -21,7 +21,7 @@
 	}
 
 	.heading {
-		padding: 6px 10px var(--ui-space-4);
+		padding: var(--ui-space-6) var(--ui-space-10) var(--ui-space-4);
 		color: var(--ui-color-foreground-soft);
 		font-weight: bold;
 		font-size: var(--ui-font-size-11);
@@ -31,9 +31,9 @@
 
 	.option {
 		display: flex;
-		gap: 10px;
+		gap: var(--ui-space-10);
 		align-items: center;
-		padding: var(--ui-space-8) 10px;
+		padding: var(--ui-space-8) var(--ui-space-10);
 		color: var(--ui-color-foreground);
 		font-size: var(--ui-font-size-14);
 		line-height: 1.4;

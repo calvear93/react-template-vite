@@ -19,7 +19,7 @@
 		font-weight: 600;
 		font-size: var(--ui-font-size-14);
 		line-height: 1.4;
-		margin-block-end: 6px;
+		margin-block-end: var(--ui-space-6);
 	}
 
 	.mark {

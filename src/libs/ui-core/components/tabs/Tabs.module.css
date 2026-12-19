@@ -6,7 +6,7 @@
 	.root {
 		--ui-tabs-list-line: var(--ui-color-line);
 		--ui-tabs-tab-height: var(--ui-size-control-md);
-		--ui-tabs-tab-padding: 10px var(--ui-space-16);
+		--ui-tabs-tab-padding: var(--ui-space-10) var(--ui-space-16);
 		--ui-tabs-tab-radius: 0;
 		--ui-tabs-selected-fill: transparent;
 		--ui-tabs-selected-line: var(--ui-color-control-checked);
@@ -18,7 +18,7 @@
 	.box {
 		--ui-tabs-list-line: transparent;
 		--ui-tabs-tab-height: var(--ui-size-control-xs);
-		--ui-tabs-tab-padding: 6px var(--ui-space-12);
+		--ui-tabs-tab-padding: var(--ui-space-6) var(--ui-space-12);
 		--ui-tabs-tab-radius: 6px;
 		--ui-tabs-selected-fill: var(--ui-color-card);
 		--ui-tabs-selected-line: transparent;

@@ -6,7 +6,7 @@
 		position: relative;
 		max-inline-size: 400px;
 		max-block-size: calc(100dvh - var(--ui-space-32));
-		padding: var(--ui-space-24) 28px;
+		padding: var(--ui-space-24) var(--ui-space-28);
 		overflow-y: auto;
 		color: var(--ui-color-popover-foreground);
 		background-color: color-mix(
@@ -41,8 +41,8 @@
 		color: var(--ui-dialog-icon-ink);
 		background-color: var(--ui-dialog-icon-fill);
 		border-radius: var(--ui-radius-full);
-		inline-size: var(--ui-space-40);
-		block-size: var(--ui-space-40);
+		inline-size: 40px;
+		block-size: 40px;
 		margin-block-end: var(--ui-space-12);
 
 		@media (forced-colors: active) {
@@ -78,7 +78,7 @@
 		color: var(--ui-color-foreground);
 		font-size: var(--ui-font-size-14);
 		line-height: 1.5;
-		margin-block-start: 6px;
+		margin-block-start: var(--ui-space-6);
 
 		& > :last-child {
 			margin-block-end: 0;
@@ -105,7 +105,7 @@
 		display: flex;
 		gap: var(--ui-space-12);
 		align-items: center;
-		padding: var(--ui-space-12) 14px;
+		padding: var(--ui-space-12) var(--ui-space-14);
 		color: var(--ui-color-foreground);
 		font-family: inherit;
 		text-align: start;

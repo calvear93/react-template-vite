@@ -97,8 +97,8 @@
 		flex: none;
 		align-items: center;
 		justify-content: center;
-		inline-size: var(--ui-space-20);
-		block-size: var(--ui-space-20);
+		inline-size: var(--ui-size-icon-md);
+		block-size: var(--ui-size-icon-md);
 		color: var(--ui-color-foreground-soft);
 		font-weight: 600;
 		font-size: var(--ui-font-size-11);

@@ -223,8 +223,10 @@ export const AppearanceSettings = ({
 export const AccessibilitySettings = ({ texts }: { texts: SettingsLabels }) => {
 	const {
 		contrast,
+		density,
 		motion,
 		setContrast,
+		setDensity,
 		setMotion,
 		setUnderlineLinks,
 		system,
@@ -294,6 +296,25 @@ export const AccessibilitySettings = ({ texts }: { texts: SettingsLabels }) => {
 						]}
 						size='sm'
 						value={motion ?? 'auto'}
+					/>
+				</SettingsRow>
+			</SettingsGroup>
+
+			<SettingsGroup title={texts.screen}>
+				<SettingsRow
+					group
+					hint={texts.densityHint}
+					label={texts.density}
+				>
+					<SegmentedControl
+						legend={texts.density}
+						onValueChange={setDensity}
+						options={[
+							{ label: texts.normal, value: 'normal' },
+							{ label: texts.densityCompact, value: 'compact' },
+						]}
+						size='sm'
+						value={density}
 					/>
 				</SettingsRow>
 			</SettingsGroup>

@@ -8,7 +8,7 @@
 	.root {
 		/* the side bar and the air around it: 8 + 248 + 8 */
 		--ui-shell-sidebar: 264px;
-		--ui-shell-header: 56px;
+		--ui-shell-header: calc(var(--ui-size-control-md) + var(--ui-space-14));
 
 		position: relative;
 		display: grid;
@@ -67,7 +67,7 @@
 	.skip {
 		position: absolute;
 		z-index: var(--ui-z-toast);
-		padding: var(--ui-space-8) 14px;
+		padding: var(--ui-space-8) var(--ui-space-14);
 		color: var(--ui-color-primary-foreground);
 		font-weight: bold;
 		font-size: var(--ui-font-size-13);
@@ -351,9 +351,9 @@
 		position: relative;
 		display: flex;
 		flex: 1;
-		gap: 10px;
+		gap: var(--ui-space-10);
 		align-items: center;
-		padding: 10px var(--ui-space-12);
+		padding: var(--ui-space-10) var(--ui-space-12);
 		color: var(--ui-color-foreground-soft);
 		font-size: var(--ui-font-size-14);
 		text-decoration: none;

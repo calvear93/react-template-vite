@@ -49,9 +49,9 @@
 		--ui-toast-text: var(--ui-color-info-text);
 
 		display: flex;
-		gap: 10px;
+		gap: var(--ui-space-10);
 		align-items: flex-start;
-		padding: 14px var(--ui-space-16);
+		padding: var(--ui-space-14) var(--ui-space-16);
 		color: var(--ui-toast-text);
 		overflow-wrap: anywhere;
 		background-color: color-mix(
@@ -119,7 +119,7 @@
 		flex: none;
 		align-items: center;
 		justify-content: center;
-		margin-block: -7px;
+		margin-block: calc((22px - var(--ui-size-control-sm)) / 2);
 		margin-inline: 0 -6px;
 		padding: 0;
 		color: inherit;

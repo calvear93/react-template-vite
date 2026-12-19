@@ -19,6 +19,9 @@ export const ACCENT_STORAGE_KEY = 'ui.accent';
 /** Storage key of the pure black the person wants for the dark theme (absent: its dark gray). */
 export const BLACK_STORAGE_KEY = 'ui.black';
 
+/** Storage key of the density the person chose (absent: the normal one). */
+export const DENSITY_STORAGE_KEY = 'ui.density';
+
 /** The theme choices: auto follows the system's light or dark. */
 export const THEMES = ['auto', 'light', 'dark'] as const;
 
@@ -39,6 +42,9 @@ export type ContrastPreference = 'more' | 'normal' | null;
 export type MotionPreference = 'full' | 'reduce' | null;
 
 export type TextSize = 'large' | 'normal';
+
+/** How much room the page gives to everything: compact fits more of it on the screen. */
+export type Density = 'compact' | 'normal';
 
 export type ResolvedTheme = 'dark' | 'light';
 

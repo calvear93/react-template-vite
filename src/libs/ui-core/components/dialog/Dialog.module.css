@@ -6,7 +6,7 @@
 		inline-size: 100%;
 		max-inline-size: 512px;
 		max-block-size: calc(100dvh - var(--ui-space-32));
-		padding: var(--ui-space-24) 28px;
+		padding: var(--ui-space-24) var(--ui-space-28);
 		color: var(--ui-color-popover-foreground);
 		background-color: color-mix(
 			in srgb,

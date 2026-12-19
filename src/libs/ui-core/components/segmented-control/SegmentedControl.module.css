@@ -22,7 +22,9 @@
 		}
 
 		&[data-size='sm'] {
-			--ui-segmented-height: 28px;
+			--ui-segmented-height: calc(
+				var(--ui-size-control-xs) - var(--ui-space-4)
+			);
 			--ui-segmented-padding: var(--ui-space-12);
 		}
 
@@ -91,7 +93,7 @@
 	.segment {
 		display: inline-flex;
 		flex: 1;
-		gap: 6px;
+		gap: var(--ui-space-6);
 		align-items: center;
 		justify-content: center;
 		color: var(--ui-color-foreground-soft);

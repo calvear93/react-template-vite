@@ -10,7 +10,7 @@
 
 	.header {
 		margin-block-end: var(--ui-space-4);
-		padding: var(--ui-space-8) 10px 10px;
+		padding: var(--ui-space-8) var(--ui-space-10) var(--ui-space-10);
 		font-size: var(--ui-font-size-13);
 		overflow-wrap: anywhere;
 		border-block-end: 1px solid var(--ui-color-line-soft);
@@ -28,7 +28,7 @@
 		display: flex;
 		gap: var(--ui-space-8);
 		align-items: center;
-		padding: var(--ui-space-8) 10px;
+		padding: var(--ui-space-8) var(--ui-space-10);
 		color: var(--ui-menu-item-text);
 		font-size: var(--ui-font-size-14);
 		font-family: var(--ui-font-body);
@@ -74,7 +74,7 @@
 	}
 
 	.groupLabel {
-		padding: 6px 10px;
+		padding: var(--ui-space-6) var(--ui-space-10);
 		color: var(--ui-color-foreground-soft);
 		font-weight: 600;
 		font-size: var(--ui-font-size-12);

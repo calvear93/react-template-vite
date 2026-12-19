@@ -3,7 +3,7 @@
 @layer ui.components {
 	.tree {
 		flex: 1;
-		padding: 6px;
+		padding: var(--ui-space-6);
 		overflow-y: auto;
 		min-block-size: 0;
 

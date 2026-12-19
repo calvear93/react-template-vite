@@ -47,8 +47,8 @@ All custom properties are `--ui-<category>-<role>[-<variant>]`. Use them in the 
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--ui-font-*`           | `body`, `heading` (the same family: headings are told by weight and size), `size-11 … size-55` (rem)                                                                                                                                            |
 | `--ui-heading-*`        | `display`, `1 … 6`, `module` × `size`, `weight` (smaller below 1024 px)                                                                                                                                                                         |
-| `--ui-space-*`          | `2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 80` (px)                                                                                                                                                                                          |
-| `--ui-size-*`           | `control-xs/sm/md/lg` (32/36/42/48), `icon-xs/sm/md/lg` (12/16/20/24), `touch-min` (44), `container-max`                                                                                                                                        |
+| `--ui-space-*`          | `2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80` (px; smaller with the compact density)                                                                                                                                         |
+| `--ui-size-*`           | `control-xs/sm/md/lg` (32/36/42/48), `row` (2.5rem, a row of a grid), `icon-xs/sm/md/lg` (12/16/20/24), `touch-min` (44), `container-max`                                                                                                       |
 | `--ui-radius-*`         | `base` (8), `control` (10), `surface` (16), `full`                                                                                                                                                                                              |
 | `--ui-shadow-*`         | one scale: `xs` (a knob, the chosen tab), `sm` (a card at rest), `md` (hover on what navigates), `lg` (popups, toasts), `xl` (dialogs); `side-start` / `side-end` (a panel at an edge), `side-bottom` (a bar stuck at the bottom, cast upwards) |
 | `--ui-z-*`              | `base, raised, sticky, header, overlay, panel, dialog, toast`                                                                                                                                                                                   |
@@ -116,6 +116,7 @@ level also carries a light top edge and the surfaces step up (page → card → 
 | `data-motion`         | `reduce`, `full` (always the resolved one) | the theme store  |
 | `data-text`           | `large` (absent otherwise)                 | the theme store  |
 | `data-links`          | `underline` (absent otherwise)             | the theme store  |
+| `data-density`        | `compact` (absent otherwise)               | the theme store  |
 | `lang`                | the locale (`en`, `es-CL`)                 | the locale store |
 
 ```tsx
@@ -130,6 +131,7 @@ setContrast('more'); // 'more' · 'normal' · null follows the system (prefers-c
 setMotion('reduce'); // 'reduce' · 'full' · null follows the system (prefers-reduced-motion)
 setTextSize('large'); // 'large' · 'normal'
 setUnderlineLinks(true);
+useTheme().setDensity('compact'); // 'compact' · 'normal'
 setPureBlack(true); // the dark theme on a black page (OLED screens); `pureBlack` says it
 setAccent('purple'); // one of `ACCENTS`; null is the color of the app again; `accent` says it
 ```
@@ -153,13 +155,25 @@ on hover) says so itself:
 }
 ```
 
+**Density.** With the compact density (`data-density='compact'`, the person's choice in
+Accessibility) the space tokens, the heights of controls (`28/30/36/40`), `--ui-size-row` (2rem)
+and `--ui-size-touch-min` (32) are smaller, so more fits on the screen; the text, the icons and the
+radii stay. It applies with a fine pointer only (`@media (pointer: fine)`): under a finger every
+target keeps its size. A component follows it with no rule of its own, as long as:
+
+- every padding, margin and gap is a `--ui-space-*` token, and every height of a control a
+  `--ui-size-control-*` one — never a literal;
+- what is a **size** (a box, a dot, an icon, an avatar) is a `--ui-size-icon-*` token or a length
+  of its own, never a space token (it would shrink);
+- an adornment inside a control is placed from the same tokens as the control's padding.
+
 Do not write `@media (prefers-reduced-motion)` in a component: the attribute already follows the
 system, and the person can choose either way. `public/ui-theme-init.js` writes these attributes
 before the first paint (a dark page never flashes white, nothing animates for who asked it not
 to); until it has run, the tokens ask the system directly.
 
 - The preferences are remembered per browser (`localStorage`: `ui.theme`, `ui.contrast`,
-  `ui.motion`, `ui.text`, `ui.links`, `ui.black`, `ui.accent`, `ui.locale`). A blocked storage keeps the choice for the
+  `ui.motion`, `ui.text`, `ui.links`, `ui.density`, `ui.black`, `ui.accent`, `ui.locale`). A blocked storage keeps the choice for the
   page.
 - **Pure black** is a choice for the dark theme, not a theme: with it a dark page (chosen, or
   the system's at night) is black, each surface over it a step of near black told by its line. A

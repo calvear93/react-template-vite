@@ -549,6 +549,8 @@ export const UI_TEXTS_ES: UiTexts = {
 		contrastMore: 'Alto',
 		contrastNormal: 'Normal',
 		dark: 'Oscuro',
+		density: 'Densidad',
+		densityCompact: 'Compacta',
 		done: 'Listo',
 		language: 'Idioma',
 		languageHint: 'El idioma de los textos, las fechas y los números.',
@@ -560,6 +562,7 @@ export const UI_TEXTS_ES: UiTexts = {
 		normal: 'Normal',
 		pureBlack: 'Negro puro',
 		reading: 'Lectura',
+		screen: 'Pantalla',
 		sections: 'Secciones de la configuración',
 		systemContrast: 'Su sistema pide más contraste.',
 		systemMotion: 'Su sistema pide menos movimiento.',
@@ -577,6 +580,8 @@ export const UI_TEXTS_ES: UiTexts = {
 			'Reducidas: nada se desplaza ni aparece de a poco; lo que carga se sigue viendo.',
 		contrastHint:
 			'Alto: texto más oscuro, bordes más marcados y el foco del teclado más visible.',
+		densityHint:
+			'Compacta: menos márgenes, rellenos y alto de los controles para ver más en pantalla; el texto mantiene su tamaño. En pantallas táctiles se mantiene normal.',
 		pureBlackHint:
 			'En el tema oscuro, un fondo negro de verdad: para pantallas OLED.',
 		underlineLinksHint:

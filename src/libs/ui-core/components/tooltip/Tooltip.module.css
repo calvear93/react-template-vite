@@ -25,14 +25,14 @@
 			--ui-tooltip-from: 0 2px;
 
 			display: var(--ui-tooltip-display, block);
-			padding: var(--ui-tooltip-gap, 6px);
+			padding: var(--ui-tooltip-gap, var(--ui-space-6));
 			overflow: visible;
 			background: none;
 			border: 0;
 			box-shadow: none;
 			animation: appear var(--ui-duration-normal) var(--ui-easing-default)
 				backwards;
-			max-inline-size: min(272px, 80vw);
+			max-inline-size: min(272px, calc(100vw - 16px));
 
 			&[data-side='bottom'] {
 				--ui-tooltip-from: 0 -2px;
@@ -56,13 +56,17 @@
 
 	.bubble {
 		display: block;
-		padding: 6px 10px;
+		padding: var(--ui-space-6) var(--ui-space-10);
 		color: var(--ui-color-background);
 		font-weight: normal;
 		font-size: var(--ui-font-size-12);
 		font-family: var(--ui-font-body);
 		line-height: 1.4;
+		letter-spacing: normal;
+		white-space: normal;
 		text-align: center;
+		text-transform: none;
+		overflow-wrap: anywhere;
 		background-color: color-mix(
 			in srgb,
 			var(--ui-color-foreground) var(--ui-material-panel),
@@ -71,6 +75,7 @@
 		border-radius: var(--ui-radius-base);
 		box-shadow: var(--ui-shadow-md);
 		backdrop-filter: var(--ui-material-filter);
+		font-variant-numeric: normal;
 
 		@media (forced-colors: active) {
 			border: 1px solid CanvasText;

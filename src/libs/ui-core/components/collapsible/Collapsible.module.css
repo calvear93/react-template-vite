@@ -31,7 +31,7 @@
 		border-radius: var(--ui-space-4);
 		cursor: pointer;
 		min-block-size: var(--ui-size-touch-min);
-		padding-block: 10px;
+		padding-block: var(--ui-space-10);
 
 		&::-webkit-details-marker {
 			display: none;

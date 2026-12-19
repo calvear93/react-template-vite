@@ -83,7 +83,7 @@
 		border-radius: var(--ui-radius-full);
 		min-inline-size: 22px;
 		block-size: 22px;
-		padding-inline: 6px;
+		padding-inline: var(--ui-space-6);
 		font-variant-numeric: tabular-nums;
 
 		@media (forced-colors: active) {
@@ -117,7 +117,9 @@
 		border-radius: var(--ui-radius-full);
 		cursor: pointer;
 		inset-block-start: 50%;
-		inset-inline-end: 36px;
+		inset-inline-end: calc(
+			var(--ui-space-12) + var(--ui-size-icon-sm) + var(--ui-space-8)
+		);
 		inline-size: 26px;
 		block-size: 26px;
 		translate: 0 -50%;
@@ -192,8 +194,8 @@
 		gap: var(--ui-space-8);
 		align-items: center;
 		justify-content: space-between;
-		padding-block: 6px;
-		padding-inline: var(--ui-space-16) 6px;
+		padding-block: var(--ui-space-6);
+		padding-inline: var(--ui-space-16) var(--ui-space-6);
 		color: var(--ui-color-foreground-soft);
 		font-size: var(--ui-font-size-13);
 		border-block-start: 1px solid var(--ui-color-line-soft);

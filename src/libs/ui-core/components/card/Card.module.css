@@ -45,7 +45,7 @@
 
 	.label {
 		display: inline-flex;
-		padding: var(--ui-space-2) 10px;
+		padding: var(--ui-space-2) var(--ui-space-10);
 		color: var(--ui-color-secondary-foreground);
 		font-weight: 600;
 		font-size: var(--ui-font-size-12);

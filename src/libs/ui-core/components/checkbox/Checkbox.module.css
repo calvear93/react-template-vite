@@ -1,7 +1,7 @@
 @layer ui.components {
 	.root {
 		display: flex;
-		gap: 10px;
+		gap: var(--ui-space-10);
 		align-items: flex-start;
 		min-block-size: var(--ui-size-touch-min);
 		padding-block: var(--ui-space-8);
@@ -120,8 +120,8 @@
 		padding-block: var(--ui-space-4);
 
 		& .input {
-			inline-size: var(--ui-space-16);
-			block-size: var(--ui-space-16);
+			inline-size: var(--ui-size-icon-sm);
+			block-size: var(--ui-size-icon-sm);
 		}
 
 		& .label {
@@ -131,8 +131,8 @@
 
 	.lg {
 		& .input {
-			inline-size: var(--ui-space-20);
-			block-size: var(--ui-space-20);
+			inline-size: var(--ui-size-icon-md);
+			block-size: var(--ui-size-icon-md);
 		}
 
 		& .label {

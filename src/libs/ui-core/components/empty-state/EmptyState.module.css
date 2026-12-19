@@ -2,7 +2,7 @@
 	.root {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: var(--ui-space-6);
 		align-items: center;
 		padding: var(--ui-space-40) var(--ui-space-20);
 		font-family: var(--ui-font-body);
@@ -14,9 +14,9 @@
 	}
 
 	.icon {
-		inline-size: var(--ui-space-40);
-		block-size: var(--ui-space-40);
-		margin-block-end: 6px;
+		inline-size: 40px;
+		block-size: 40px;
+		margin-block-end: var(--ui-space-6);
 		color: var(--ui-color-foreground-faint);
 		stroke-width: 1.5;
 	}
@@ -38,6 +38,6 @@
 	}
 
 	.action {
-		margin-block-start: 10px;
+		margin-block-start: var(--ui-space-10);
 	}
 }

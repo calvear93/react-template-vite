@@ -23,7 +23,7 @@
 	.selects {
 		display: flex;
 		flex: 1;
-		gap: 6px;
+		gap: var(--ui-space-6);
 		min-inline-size: 0;
 
 		& > .month {
@@ -45,7 +45,7 @@
 			white-space: nowrap;
 			text-overflow: ellipsis;
 			inline-size: 100%;
-			padding-inline: 10px 30px;
+			padding-inline: var(--ui-space-10) 30px;
 		}
 	}
 

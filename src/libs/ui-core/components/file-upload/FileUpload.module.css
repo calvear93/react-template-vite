@@ -9,7 +9,7 @@
 		gap: var(--ui-space-12);
 		align-items: flex-start;
 		justify-content: space-between;
-		padding: 14px var(--ui-space-16);
+		padding: var(--ui-space-14) var(--ui-space-16);
 		font-family: var(--ui-font-body);
 		background-color: var(--ui-file-upload-fill);
 		border: 1.5px dashed var(--ui-file-upload-border);
@@ -68,9 +68,9 @@
 
 	.file {
 		display: flex;
-		gap: 6px;
+		gap: var(--ui-space-6);
 		align-items: center;
-		margin: 6px 0 0;
+		margin: var(--ui-space-6) 0 0;
 		color: var(--ui-color-success-text);
 		font-weight: 600;
 		font-size: var(--ui-font-size-13);
@@ -106,7 +106,7 @@
 	.item {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: var(--ui-space-6);
 		align-items: center;
 		color: var(--ui-color-success-text);
 		font-size: var(--ui-font-size-13);

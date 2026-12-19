@@ -669,6 +669,8 @@ export const UI_TEXTS_EN = {
 		contrastMore: 'High',
 		contrastNormal: 'Normal',
 		dark: 'Dark',
+		density: 'Density',
+		densityCompact: 'Compact',
 		done: 'Done',
 		language: 'Language',
 		languageHint: 'The language of the texts, the dates and the numbers.',
@@ -680,6 +682,7 @@ export const UI_TEXTS_EN = {
 		normal: 'Normal',
 		pureBlack: 'Pure black',
 		reading: 'Reading',
+		screen: 'Screen',
 		sections: 'Sections of the settings',
 		systemContrast: 'Your system asks for more contrast.',
 		systemMotion: 'Your system asks for less motion.',
@@ -696,6 +699,8 @@ export const UI_TEXTS_EN = {
 			'Reduced: nothing slides or fades in; what is loading still shows.',
 		contrastHint:
 			'High: darker text, stronger borders and a more visible keyboard focus.',
+		densityHint:
+			'Compact: smaller margins, paddings and controls, so more fits on the screen; the text keeps its size. On touch screens it stays normal.',
 		pureBlackHint:
 			'In the dark theme, a truly black background: for OLED screens.',
 	},

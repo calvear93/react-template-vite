@@ -2,7 +2,7 @@
    rule of an option stays in one place. */
 @layer ui.components {
 	.root {
-		--ui-radio-size: var(--ui-space-20);
+		--ui-radio-size: var(--ui-size-icon-md);
 		--ui-radio-option-padding: var(--ui-space-8) 0;
 		--ui-radio-option-min-size: var(--ui-size-touch-min);
 		--ui-radio-option-fill: transparent;
@@ -24,7 +24,7 @@
 		border: 0;
 
 		&[data-size='sm'] {
-			--ui-radio-size: var(--ui-space-16);
+			--ui-radio-size: var(--ui-size-icon-sm);
 			--ui-radio-option-padding: var(--ui-space-4) 0;
 			--ui-radio-option-min-size: 0;
 			--ui-radio-label-size: var(--ui-font-size-13);
@@ -32,7 +32,7 @@
 		}
 
 		&[data-size='lg'] {
-			--ui-radio-size: var(--ui-space-24);
+			--ui-radio-size: var(--ui-size-icon-lg);
 			--ui-radio-label-size: var(--ui-font-size-16);
 			--ui-radio-description-size: var(--ui-font-size-14);
 		}
@@ -42,7 +42,7 @@
 	   around the card instead of the radio */
 	.cards {
 		--ui-radio-size: 18px;
-		--ui-radio-option-padding: 10px var(--ui-space-12);
+		--ui-radio-option-padding: var(--ui-space-10) var(--ui-space-12);
 		--ui-radio-option-min-size: 0;
 		--ui-radio-option-fill: var(--ui-color-card);
 		--ui-radio-option-border: var(--ui-color-line);
@@ -64,12 +64,12 @@
 		}
 
 		&[data-size='sm'] {
-			--ui-radio-size: var(--ui-space-16);
-			--ui-radio-option-padding: 6px 10px;
+			--ui-radio-size: var(--ui-size-icon-sm);
+			--ui-radio-option-padding: var(--ui-space-6) var(--ui-space-10);
 		}
 
 		&[data-size='lg'] {
-			--ui-radio-size: var(--ui-space-20);
+			--ui-radio-size: var(--ui-size-icon-md);
 			--ui-radio-option-padding: var(--ui-space-12) var(--ui-space-16);
 		}
 	}
@@ -80,7 +80,7 @@
 		font-weight: 600;
 		font-size: var(--ui-font-size-14);
 		line-height: 1.4;
-		margin-block-end: 6px;
+		margin-block-end: var(--ui-space-6);
 	}
 
 	.mark {
@@ -126,7 +126,7 @@
 
 	.option {
 		display: flex;
-		gap: 10px;
+		gap: var(--ui-space-10);
 		align-items: flex-start;
 		padding: var(--ui-radio-option-padding);
 		background-color: var(--ui-radio-option-fill);

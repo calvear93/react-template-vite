@@ -92,7 +92,7 @@
 
 		& + & {
 			border-inline-start: 1px solid var(--ui-color-line-soft);
-			padding-inline-start: 6px;
+			padding-inline-start: var(--ui-space-6);
 		}
 	}
 

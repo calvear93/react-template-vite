@@ -133,7 +133,7 @@
 
 	.bubble {
 		display: block;
-		padding: 6px 10px;
+		padding: var(--ui-space-6) var(--ui-space-10);
 		color: var(--ui-color-background);
 		font-size: var(--ui-font-size-12);
 		line-height: 1.4;

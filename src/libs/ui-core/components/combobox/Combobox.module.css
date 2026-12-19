@@ -55,7 +55,7 @@
 	}
 
 	.option {
-		padding: var(--ui-space-8) 10px;
+		padding: var(--ui-space-8) var(--ui-space-10);
 		color: var(--ui-color-foreground);
 		font-size: var(--ui-font-size-14);
 		line-height: 1.4;

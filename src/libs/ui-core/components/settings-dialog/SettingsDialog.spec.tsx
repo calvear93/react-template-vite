@@ -7,6 +7,7 @@ import { mockMatchMedia } from '../../__mocks__/match-media.mock.ts';
 import {
 	BLACK_STORAGE_KEY,
 	CONTRAST_STORAGE_KEY,
+	DENSITY_STORAGE_KEY,
 	LINKS_STORAGE_KEY,
 	MOTION_STORAGE_KEY,
 	TEXT_STORAGE_KEY,
@@ -15,6 +16,7 @@ import {
 import {
 	setAccent,
 	setContrast,
+	setDensity,
 	setMotion,
 	setPureBlack,
 	setTextSize,
@@ -86,6 +88,7 @@ describe(SettingsDialog, () => {
 		setContrast(null);
 		setMotion(null);
 		setTextSize('normal');
+		setDensity('normal');
 		setUnderlineLinks(false);
 		setPureBlack(false);
 		setAccent(null);
@@ -183,6 +186,22 @@ describe(SettingsDialog, () => {
 		await userEvent.click(choice('Tamaño del texto', 'Normal'));
 
 		expect(root).not.toHaveAttribute('data-text');
+	});
+
+	test('makes the page compact, and normal again', async () => {
+		render(<Opener defaultSection={A11Y} />);
+
+		expect(choice('Densidad', 'Normal')).toBeChecked();
+
+		await userEvent.click(choice('Densidad', 'Compacta'));
+
+		expect(root).toHaveAttribute('data-density', 'compact');
+		expect(localStorage.getItem(DENSITY_STORAGE_KEY)).toBe('compact');
+
+		await userEvent.click(choice('Densidad', 'Normal'));
+
+		expect(root).not.toHaveAttribute('data-density');
+		expect(localStorage.getItem(DENSITY_STORAGE_KEY)).toBeNull();
 	});
 
 	test('sets the contrast high, normal, or as the system asks', async () => {

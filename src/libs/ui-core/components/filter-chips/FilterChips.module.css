@@ -9,7 +9,7 @@
 
 	.chip {
 		display: inline-flex;
-		gap: 6px;
+		gap: var(--ui-space-6);
 		align-items: center;
 		color: var(--ui-color-foreground);
 		font-weight: 600;
@@ -24,7 +24,7 @@
 			border-color var(--ui-duration-fast) var(--ui-easing-default),
 			background-color var(--ui-duration-fast) var(--ui-easing-default);
 		min-block-size: var(--ui-size-control-sm);
-		padding-inline: 14px;
+		padding-inline: var(--ui-space-14);
 
 		&:hover {
 			border-color: var(--ui-color-control-checked);

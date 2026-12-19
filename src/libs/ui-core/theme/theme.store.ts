@@ -9,6 +9,8 @@ import {
 	BLACK_STORAGE_KEY,
 	CONTRAST_STORAGE_KEY,
 	type ContrastPreference,
+	type Density,
+	DENSITY_STORAGE_KEY,
 	LINKS_STORAGE_KEY,
 	MOTION_STORAGE_KEY,
 	type MotionPreference,
@@ -35,6 +37,8 @@ export interface ThemeSnapshot {
 	/** The accent the person chose; `null` while the color is the app's own. */
 	accent: Accent | null;
 	contrast: ContrastPreference;
+	/** Compact: less room around and inside everything (with a fine pointer only). */
+	density: Density;
 	highContrast: boolean;
 	/** The motion the person chose; `null` while they follow the system. */
 	motion: MotionPreference;
@@ -63,6 +67,9 @@ const isTheme = (value: unknown): value is ThemePreference =>
 const isAccent = (value: unknown): value is Accent =>
 	ACCENTS.includes(value as Accent);
 
+const readDensity = (): Density =>
+	read(DENSITY_STORAGE_KEY) === 'compact' ? 'compact' : 'normal';
+
 const compute = (): ThemeSnapshot => {
 	const storedAccent = read(ACCENT_STORAGE_KEY);
 	const storedTheme = read(THEME_STORAGE_KEY);
@@ -88,6 +95,7 @@ const compute = (): ThemeSnapshot => {
 	return {
 		accent: isAccent(storedAccent) ? storedAccent : null,
 		contrast,
+		density: readDensity(),
 		motion,
 		pureBlack: read(BLACK_STORAGE_KEY) === 'true',
 		resolvedTheme: isDark ? 'dark' : 'light',
@@ -136,6 +144,7 @@ const apply = () => {
 	mark('motion', next.reducedMotion ? 'reduce' : 'full');
 	mark('text', next.textSize === 'large' ? 'large' : undefined);
 	mark('links', next.underlineLinks ? 'underline' : undefined);
+	mark('density', next.density === 'compact' ? 'compact' : undefined);
 
 	if (isSame) return;
 
@@ -224,6 +233,17 @@ export const setMotion = (motion: MotionPreference) => {
  */
 export const setTextSize = (size: TextSize) => {
 	write(TEXT_STORAGE_KEY, size === 'large' ? 'large' : null);
+	apply();
+};
+
+/**
+ * Chooses how much room the page gives to everything and remembers it. Compact applies with a
+ * fine pointer only: under a finger every target keeps its size.
+ *
+ * @param density - normal or compact
+ */
+export const setDensity = (density: Density) => {
+	write(DENSITY_STORAGE_KEY, density === 'compact' ? 'compact' : null);
 	apply();
 };
 

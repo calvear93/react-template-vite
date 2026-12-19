@@ -7,7 +7,7 @@
 		display: flex;
 		gap: var(--ui-space-12);
 		align-items: flex-start;
-		padding: 14px var(--ui-space-16);
+		padding: var(--ui-space-14) var(--ui-space-16);
 		color: var(--ui-alert-text);
 		font-size: var(--ui-font-size-14);
 		font-family: var(--ui-font-body);
@@ -48,8 +48,8 @@
 		flex: none;
 		align-items: center;
 		justify-content: center;
-		inline-size: var(--ui-space-24);
-		block-size: var(--ui-space-24);
+		inline-size: var(--ui-size-icon-lg);
+		block-size: var(--ui-size-icon-lg);
 		color: var(--ui-alert-fill);
 		background-color: var(--ui-alert-text);
 		border-radius: var(--ui-radius-full);
@@ -119,7 +119,7 @@
 		cursor: pointer;
 		inline-size: var(--ui-size-control-sm);
 		block-size: var(--ui-size-control-sm);
-		margin-block: -7px;
+		margin-block: calc((22px - var(--ui-size-control-sm)) / 2);
 		margin-inline-end: -6px;
 
 		&:hover {

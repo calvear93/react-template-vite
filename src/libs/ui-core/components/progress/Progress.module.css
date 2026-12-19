@@ -40,7 +40,7 @@
 		color: var(--ui-color-foreground);
 		font-weight: 600;
 		font-size: var(--ui-font-size-13);
-		margin-block-end: 6px;
+		margin-block-end: var(--ui-space-6);
 	}
 
 	.value {
@@ -68,7 +68,7 @@
 		overflow: hidden;
 		background-color: var(--ui-color-neutral-100);
 		border-radius: var(--ui-radius-full);
-		block-size: var(--ui-space-8);
+		block-size: 8px;
 
 		@media (forced-colors: active) {
 			border: 1px solid CanvasText;

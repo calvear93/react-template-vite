@@ -43,8 +43,8 @@
 		justify-content: center;
 		color: var(--ui-color-foreground-soft);
 		transition: rotate var(--ui-duration-fast) var(--ui-easing-default);
-		inline-size: var(--ui-space-20);
-		block-size: var(--ui-space-20);
+		inline-size: var(--ui-size-icon-md);
+		block-size: var(--ui-size-icon-md);
 
 		&:dir(rtl) {
 			scale: -1 1;
@@ -60,8 +60,8 @@
 		background-color: var(--ui-color-card);
 		border: 1.5px solid var(--ui-color-input);
 		border-radius: var(--ui-space-4);
-		inline-size: var(--ui-space-16);
-		block-size: var(--ui-space-16);
+		inline-size: var(--ui-size-icon-sm);
+		block-size: var(--ui-size-icon-sm);
 
 		@media (forced-colors: active) {
 			border-color: CanvasText;

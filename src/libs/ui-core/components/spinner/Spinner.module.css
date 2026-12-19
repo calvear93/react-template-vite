@@ -168,7 +168,7 @@
 		}
 
 		&[data-size='lg'] {
-			--ui-spinner-size: var(--ui-space-40);
+			--ui-spinner-size: 40px;
 		}
 
 		/* on a surface of a color the brand would not show: the color of the text */

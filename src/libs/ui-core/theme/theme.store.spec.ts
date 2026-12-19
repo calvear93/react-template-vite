@@ -5,6 +5,7 @@ import {
 	ACCENT_STORAGE_KEY,
 	BLACK_STORAGE_KEY,
 	CONTRAST_STORAGE_KEY,
+	DENSITY_STORAGE_KEY,
 	LINKS_STORAGE_KEY,
 	MOTION_STORAGE_KEY,
 	TEXT_STORAGE_KEY,
@@ -14,6 +15,7 @@ import {
 	getThemeSnapshot,
 	setAccent,
 	setContrast,
+	setDensity,
 	setMotion,
 	setPureBlack,
 	setTextSize,
@@ -41,6 +43,7 @@ describe('theme store', () => {
 		setContrast(null);
 		setMotion(null);
 		setTextSize('normal');
+		setDensity('normal');
 		setUnderlineLinks(false);
 		setPureBlack(false);
 		setAccent(null);
@@ -168,6 +171,19 @@ describe('theme store', () => {
 
 		expect(root.dataset.text).toBeUndefined();
 		expect(localStorage.getItem(TEXT_STORAGE_KEY)).toBeNull();
+	});
+
+	test('makes the page compact and remembers it, until it is normal again', () => {
+		setDensity('compact');
+
+		expect(root.dataset.density).toBe('compact');
+		expect(localStorage.getItem(DENSITY_STORAGE_KEY)).toBe('compact');
+		expect(getThemeSnapshot().density).toBe('compact');
+
+		setDensity('normal');
+
+		expect(root.dataset.density).toBeUndefined();
+		expect(localStorage.getItem(DENSITY_STORAGE_KEY)).toBeNull();
 	});
 
 	test('underlines every link and remembers it, until it is asked not to', () => {
@@ -339,6 +355,7 @@ describe('theme store', () => {
 			localStorage.setItem(CONTRAST_STORAGE_KEY, 'max');
 			localStorage.setItem(MOTION_STORAGE_KEY, 'none');
 			localStorage.setItem(TEXT_STORAGE_KEY, 'huge');
+			localStorage.setItem(DENSITY_STORAGE_KEY, 'tiny');
 			localStorage.setItem(LINKS_STORAGE_KEY, 'yes');
 			localStorage.setItem(BLACK_STORAGE_KEY, 'yes');
 			localStorage.setItem(ACCENT_STORAGE_KEY, 'crimson');
@@ -394,6 +411,7 @@ describe('theme store', () => {
 				dark: false,
 				system: true,
 				stored: {
+					[DENSITY_STORAGE_KEY]: 'compact',
 					[LINKS_STORAGE_KEY]: 'underline',
 					[MOTION_STORAGE_KEY]: 'full',
 					[TEXT_STORAGE_KEY]: 'large',

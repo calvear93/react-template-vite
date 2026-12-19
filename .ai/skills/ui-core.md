@@ -95,6 +95,11 @@ under `src/libs/**`: non-trivial, with a change record.
   is chosen, the focus and a link (`--ui-color-primary-fill`, `-control-checked`, `-ring`,
   `-link`). Never a fixed blue: the person may have chosen another accent, and the tokens follow
   it. Glass (`--ui-material-*`) is for what floats over the page, not for content.
+- **Density:** the compact density (`data-density='compact'`) makes the space tokens, the control
+  heights, `--ui-size-row` and `--ui-size-touch-min` smaller, and a component follows with no rule
+  of its own: every padding, margin and gap is a `--ui-space-*` token (never a literal), and what
+  is a size (a box, a dot, an icon) is a `--ui-size-icon-*` token or a length of its own, never a
+  space token. Check a new component at `/ui` with the compact density too.
 - **Motion:** animate with `var(--ui-duration-*)` and nothing else is needed for reduced motion
   (the tokens become `0s`). Never `@media (prefers-reduced-motion)`: what needs its own rule uses
   `:root[data-motion='reduce'] &`. The kit's CSS lives in cascade layers, so a class passed

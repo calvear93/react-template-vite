@@ -51,11 +51,15 @@
 		/* space */
 		--ui-space-2: 2px;
 		--ui-space-4: 4px;
+		--ui-space-6: 6px;
 		--ui-space-8: 8px;
+		--ui-space-10: 10px;
 		--ui-space-12: 12px;
+		--ui-space-14: 14px;
 		--ui-space-16: 16px;
 		--ui-space-20: 20px;
 		--ui-space-24: 24px;
+		--ui-space-28: 28px;
 		--ui-space-32: 32px;
 		--ui-space-40: 40px;
 		--ui-space-48: 48px;
@@ -70,6 +74,7 @@
 		--ui-size-control-sm: 36px;
 		--ui-size-control-md: 42px;
 		--ui-size-control-lg: 48px;
+		--ui-size-row: 2.5rem;
 		--ui-size-icon-xs: 12px;
 		--ui-size-icon-sm: 16px;
 		--ui-size-icon-md: 20px;
@@ -129,6 +134,38 @@
 			--ui-duration-fast: 0s;
 			--ui-duration-normal: 0s;
 			--ui-duration-slow: 0s;
+		}
+	}
+
+	/* a compact page: less room around and inside everything, and shorter controls and rows, so
+	   more of it fits on the screen. The text, the icons and the radii stay as they are. The kit
+	   writes data-density on the root (the person's choice). Only with a fine pointer: under a
+	   finger every target keeps its size. A component takes its room from these tokens, so it
+	   follows without knowing; what is a size (a box, a dot, an icon) never uses a space token. */
+	:root[data-density='compact'] {
+		@media (pointer: fine) {
+			--ui-space-4: 3px;
+			--ui-space-6: 4px;
+			--ui-space-8: 6px;
+			--ui-space-10: 7px;
+			--ui-space-12: 8px;
+			--ui-space-14: 10px;
+			--ui-space-16: 12px;
+			--ui-space-20: 14px;
+			--ui-space-24: 16px;
+			--ui-space-28: 20px;
+			--ui-space-32: 22px;
+			--ui-space-40: 28px;
+			--ui-space-48: 32px;
+			--ui-space-56: 40px;
+			--ui-space-64: 44px;
+			--ui-space-80: 56px;
+			--ui-size-touch-min: 32px;
+			--ui-size-control-xs: 28px;
+			--ui-size-control-sm: 30px;
+			--ui-size-control-md: 36px;
+			--ui-size-control-lg: 40px;
+			--ui-size-row: 2rem;
 		}
 	}
 }

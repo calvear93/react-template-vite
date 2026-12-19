@@ -45,7 +45,7 @@
 		justify-content: center;
 		cursor: col-resize;
 		touch-action: none;
-		inline-size: var(--ui-space-12);
+		inline-size: 12px;
 
 		@container (width < 640px) {
 			[data-orientation='horizontal'] > & {
@@ -79,7 +79,7 @@
 		[data-orientation='vertical'] > & {
 			cursor: row-resize;
 			inline-size: auto;
-			block-size: var(--ui-space-12);
+			block-size: 12px;
 
 			&:before {
 				inline-size: 100%;
