@@ -1,0 +1,207 @@
+@layer ui.components {
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+		gap: var(--ui-space-12);
+	}
+
+	.root {
+		--ui-tile-card-fill: var(--ui-color-muted);
+		--ui-tile-card-text: var(--ui-color-foreground-soft);
+
+		position: relative;
+		display: flex;
+		overflow: hidden;
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-13);
+		font-family: var(--ui-font-body);
+		background-color: var(--ui-color-card);
+		border: 1px solid var(--ui-color-line-soft);
+		border-radius: var(--ui-radius-surface);
+		min-inline-size: 0;
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+	}
+
+	.info {
+		--ui-tile-card-fill: var(--ui-color-info-subtle);
+		--ui-tile-card-text: var(--ui-color-info-text);
+	}
+
+	.success {
+		--ui-tile-card-fill: var(--ui-color-success-subtle);
+		--ui-tile-card-text: var(--ui-color-success-text);
+	}
+
+	.warning {
+		--ui-tile-card-fill: var(--ui-color-warning-subtle);
+		--ui-tile-card-text: var(--ui-color-warning-text);
+	}
+
+	.danger {
+		--ui-tile-card-fill: var(--ui-color-danger-subtle);
+		--ui-tile-card-text: var(--ui-color-danger-text);
+	}
+
+	.filled {
+		background-color: var(--ui-tile-card-fill);
+		border-color: color-mix(
+			in srgb,
+			var(--ui-tile-card-text) 32%,
+			var(--ui-tile-card-fill)
+		);
+	}
+
+	.actionable {
+		transition:
+			border-color var(--ui-duration-normal) ease-out,
+			box-shadow var(--ui-duration-normal) ease-out;
+
+		&:hover,
+		&:focus-within {
+			border-color: var(--ui-color-secondary);
+			box-shadow: var(--ui-shadow-sm);
+		}
+	}
+
+	.tile {
+		display: grid;
+		flex: none;
+		place-items: center;
+		align-content: center;
+		color: var(--ui-tile-card-text);
+		line-height: 1;
+		background-color: var(--ui-tile-card-fill);
+		inline-size: 3.5rem;
+
+		@media (forced-colors: active) {
+			border-inline-end: 1px solid CanvasText;
+		}
+
+		.filled > & {
+			background-color: color-mix(
+				in srgb,
+				var(--ui-tile-card-text) 14%,
+				transparent
+			);
+		}
+	}
+
+	.caption {
+		margin-block-end: var(--ui-space-2);
+		font-weight: 600;
+		font-size: var(--ui-font-size-11);
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+
+	.value {
+		font-weight: bold;
+		font-size: var(--ui-font-size-20);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.long {
+		font-size: var(--ui-font-size-14);
+	}
+
+	.body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--ui-space-4);
+		padding: var(--ui-space-10) var(--ui-space-12);
+		min-inline-size: 0;
+	}
+
+	.head {
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: center;
+		justify-content: space-between;
+		min-inline-size: 0;
+	}
+
+	.title {
+		overflow: hidden;
+		color: var(--ui-color-foreground);
+		font-weight: bold;
+		font-size: var(--ui-font-size-14);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		min-inline-size: 0;
+	}
+
+	.opener {
+		padding: 0;
+		font-family: inherit;
+		text-align: start;
+		text-decoration: none;
+		background: none;
+		border: 0;
+		cursor: pointer;
+
+		/* the title leads for the whole card; the action stays above it */
+		&:after {
+			position: absolute;
+			border-radius: inherit;
+			content: '';
+			inset: 0;
+		}
+
+		&:focus-visible {
+			outline: none;
+
+			&:after {
+				outline: var(--ui-ring-width) solid var(--ui-color-ring);
+				outline-offset: calc(var(--ui-ring-width) * -1);
+			}
+		}
+	}
+
+	.description {
+		margin: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.foot {
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: flex-end;
+		justify-content: space-between;
+		min-inline-size: 0;
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--ui-space-12);
+		margin: 0;
+		min-inline-size: 0;
+	}
+
+	.datum {
+		display: flex;
+		gap: var(--ui-space-4);
+
+		& dd {
+			margin: 0;
+			color: var(--ui-color-foreground);
+			font-weight: 600;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	/* in the corner, inside the padding of the card: a button is taller than a line of data */
+	.action {
+		position: relative;
+		z-index: 1;
+		flex: none;
+		margin-block: calc(var(--ui-space-8) * -1) calc(var(--ui-space-6) * -1);
+		margin-inline: auto calc(var(--ui-space-8) * -1);
+	}
+}

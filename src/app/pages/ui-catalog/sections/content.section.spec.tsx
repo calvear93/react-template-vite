@@ -17,6 +17,7 @@ describe(ContentSection, () => {
 		'InfoNote and EmptyState',
 		'KpiRow',
 		'Card and DataGrid',
+		'TileCard',
 		'Timeline',
 		'GroupHeader, FilterChips and Collapsible',
 		'Accordion',

@@ -22,6 +22,8 @@ import {
 	LoadingOverlay,
 	Splitter,
 	Spoiler,
+	TileCard,
+	TileCardGrid,
 	Timeline,
 	useLocale,
 	VisuallyHidden,
@@ -269,6 +271,80 @@ export const ContentSection = () => {
 						]}
 					/>
 				</Card>
+			</Example>
+
+			<Example
+				layout='stack'
+				note='The items of a list as cards: the tile says where each one is (a room, a bed, an hour), the title leads to its detail with the whole card and the action stays apart. The tone colours the tile and «filled» the whole card; the state always comes with its word.'
+				title='TileCard'
+			>
+				<GroupHeader context='4 patients' title='Outpatient clinic' />
+				<TileCardGrid aria-label='Patients of the outpatient clinic'>
+					<TileCard
+						action={
+							<Button
+								icon='logout'
+								iconOnly
+								size='sm'
+								variant='ghost'
+							>
+								Close visit
+							</Button>
+						}
+						description='Trauma follow-up'
+						href='#room-1'
+						meta={[
+							{ label: 'ID', value: 'P-001482' },
+							{ label: 'Start', value: '09:15' },
+						]}
+						status={
+							<Badge dot tone='success'>
+								In progress
+							</Badge>
+						}
+						tile={{ label: 'Room', value: '1' }}
+						title='Anna Schmidt'
+						tone='success'
+					/>
+					<TileCard
+						description='Wound care'
+						href='#room-2'
+						meta={[{ label: 'Start', value: '09:40' }]}
+						status={
+							<Badge dot tone='success'>
+								In progress
+							</Badge>
+						}
+						tile={{ label: 'Room', value: '2' }}
+						title='John Carter'
+						tone='success'
+					/>
+					<TileCard
+						description='Admission assessment'
+						filled
+						href='#time-1030'
+						meta={[{ label: 'Start', value: '10:30' }]}
+						status={<Badge dot>Scheduled</Badge>}
+						tile={{ label: 'Time', long: true, value: '10:30' }}
+						title='Mary Jane Wilson'
+					/>
+					<TileCard
+						description='Trauma follow-up'
+						filled
+						meta={[
+							{ label: 'Start', value: '08:00' },
+							{ label: 'End', value: '08:45' },
+						]}
+						status={
+							<Badge dot tone='danger'>
+								Finished
+							</Badge>
+						}
+						tile={{ label: 'Room', value: '3' }}
+						title='Peter Novak'
+						tone='danger'
+					/>
+				</TileCardGrid>
 			</Example>
 
 			<Example

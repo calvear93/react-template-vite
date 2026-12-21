@@ -150,6 +150,8 @@ export * from './components/table/Table.tsx';
 export * from './components/tabs/Tabs.tsx';
 export * from './components/tags-input/TagsInput.tsx';
 export * from './components/textarea/Textarea.tsx';
+export * from './components/tile-card/TileCard.tsx';
+export * from './components/tile-card/TileCardGrid.tsx';
 export * from './components/time-grid/TimeGrid.tsx';
 export * from './components/time-picker/TimePicker.tsx';
 export * from './components/timeline/Timeline.tsx';
