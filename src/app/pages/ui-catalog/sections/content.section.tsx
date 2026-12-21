@@ -292,7 +292,7 @@ export const ContentSection = () => {
 							</Button>
 						}
 						description='Trauma follow-up'
-						href='#room-1'
+						href='/ui/data'
 						meta={[
 							{ label: 'ID', value: 'P-001482' },
 							{ label: 'Start', value: '09:15' },
@@ -308,7 +308,7 @@ export const ContentSection = () => {
 					/>
 					<TileCard
 						description='Wound care'
-						href='#room-2'
+						href='/ui/data'
 						meta={[{ label: 'Start', value: '09:40' }]}
 						status={
 							<Badge dot tone='success'>
@@ -322,7 +322,7 @@ export const ContentSection = () => {
 					<TileCard
 						description='Admission assessment'
 						filled
-						href='#time-1030'
+						href='/ui/data'
 						meta={[{ label: 'Start', value: '10:30' }]}
 						status={<Badge dot>Scheduled</Badge>}
 						tile={{ label: 'Time', long: true, value: '10:30' }}
