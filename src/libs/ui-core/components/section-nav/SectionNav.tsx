@@ -64,7 +64,10 @@ export const SectionNav = ({
 }: SectionNavProps) => {
 	const texts = { ...useTexts().sectionNav, ...defined(labels) };
 	const list = useRef<HTMLOListElement>(null);
-	const { current, goTo } = useSectionNav(items.map((item) => item.id));
+	// one that cannot be gone to is not marked either
+	const { current, goTo } = useSectionNav(
+		items.filter(({ state }) => state !== 'disabled').map(({ id }) => id),
+	);
 
 	// as a row of chips, the current one stays in sight; only the row moves, never the page
 	useEffect(() => {

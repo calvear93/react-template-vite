@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { mockIntersectionObserver } from '../../__mocks__/intersection-observer.mock.ts';
 import { inChile } from '../../__mocks__/locale.mock.ts';
+import { mockResizeObserver } from '../../__mocks__/resize-observer.mock.ts';
 import { SectionNav, type SectionNavItem } from './SectionNav.tsx';
 
 inChile();
@@ -31,6 +32,20 @@ const Form = ({ items = ITEMS }: { items?: SectionNavItem[] }) => (
 
 const CURRENT = 'aria-current';
 
+/** A page of 2000 px in a window of 800 (happy-dom lays nothing out). */
+const tallPage = () => {
+	vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(
+		2000,
+	);
+	vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(800);
+};
+
+/** The page scrolled to TOP, as the browser tells it. */
+const scrollPage = (top: number) => {
+	document.documentElement.scrollTop = top;
+	globalThis.dispatchEvent(new Event('scroll'));
+};
+
 const link = (name: RegExp | string) => screen.getByRole('link', { name });
 const section = (id: string) =>
 	screen.getByRole('region', {
@@ -45,6 +60,7 @@ describe(SectionNav, () => {
 		vi.unstubAllGlobals();
 		vi.useRealTimers();
 		delete document.documentElement.dataset.motion;
+		document.documentElement.scrollTop = 0;
 	});
 
 	// tests
@@ -82,7 +98,7 @@ describe(SectionNav, () => {
 		render(<Form />);
 
 		expect(sight.options[0]).toMatchObject({
-			rootMargin: '0px 0px -55% 0px',
+			rootMargin: '-1px 0px -55% 0px',
 		});
 
 		act(() => {
@@ -136,7 +152,23 @@ describe(SectionNav, () => {
 		);
 	});
 
-	test('keeps the section gone to while the scroll that takes it there runs', async () => {
+	test('starts to read under what sticks over the sections, and follows its size', () => {
+		const sight = mockIntersectionObserver();
+		const sizes = mockResizeObserver();
+
+		render(<Form />);
+		section('worker').style.scrollMarginTop = '61px';
+		act(() => sizes.resize());
+		act(() => sizes.resize());
+
+		expect(sight.options.map((option) => option?.rootMargin)).toStrictEqual(
+			['-1px 0px -55% 0px', '-62px 0px -55% 0px'],
+		);
+		expect(sight.count).toBe(1);
+	});
+
+	test('keeps the section gone to until the person scrolls away from it', async () => {
+		tallPage();
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 
 		const sight = mockIntersectionObserver();
@@ -144,35 +176,103 @@ describe(SectionNav, () => {
 		render(<Form />);
 		await userEvent.click(link('Documentos'));
 
-		// the scroll passes over another section on its way
-		act(() =>
-			sight.intersect(section('accident'), { isIntersecting: true }),
-		);
+		// a long scroll passes over another section on its way
+		act(() => {
+			scrollPage(400);
+			sight.intersect(section('accident'), { isIntersecting: true });
+			vi.advanceTimersByTime(100);
+			scrollPage(900);
+			vi.advanceTimersByTime(100);
+			scrollPage(1150);
+		});
 
 		expect(link('Documentos')).toHaveAttribute(CURRENT, 'location');
 
-		// the scroll ended: what crosses the top is marked again
+		// it arrived; a nudge does not leave it
 		act(() => {
-			globalThis.dispatchEvent(new Event('scrollend'));
+			vi.advanceTimersByTime(200);
+			scrollPage(1140);
+		});
+
+		expect(link('Documentos')).toHaveAttribute(CURRENT, 'location');
+
+		act(() => scrollPage(1100));
+
+		expect(link(/Accidente/u)).toHaveAttribute(CURRENT, 'location');
+	});
+
+	test('lets the person take over a scroll on its way', async () => {
+		tallPage();
+
+		const sight = mockIntersectionObserver();
+
+		render(<Form />);
+		await userEvent.click(link('Documentos'));
+		act(() => {
 			sight.intersect(section('worker'), { isIntersecting: true });
+			scrollPage(100);
+			globalThis.dispatchEvent(new Event('wheel'));
+			scrollPage(20);
 		});
 
 		expect(link(/Trabajador/u)).toHaveAttribute(CURRENT, 'location');
 	});
 
-	test('releases the section gone to after a while if the scroll never says it ended', async () => {
-		vi.useFakeTimers({ shouldAdvanceTime: true });
+	test('follows a section drawn again with the same id', () => {
+		const sight = mockIntersectionObserver();
+		const { rerender } = render(
+			<>
+				<SectionNav items={[{ id: 'files', label: 'Archivos' }]} />
+				<section aria-label='Archivos' id='files' />
+			</>,
+		);
 
+		rerender(
+			<>
+				<SectionNav items={[{ id: 'files', label: 'Archivos' }]} />
+				<fieldset aria-label='Archivos' id='files' />
+			</>,
+		);
+		act(() => {
+			scrollPage(10);
+			sight.intersect(screen.getByRole('group', { name: 'Archivos' }), {
+				isIntersecting: true,
+			});
+		});
+
+		expect(link('Archivos')).toHaveAttribute(CURRENT, 'location');
+	});
+
+	test('marks the last section at the end of the scroll, however short', () => {
 		const sight = mockIntersectionObserver();
 
+		tallPage();
 		render(<Form />);
-		await userEvent.click(link('Documentos'));
 		act(() => {
-			vi.advanceTimersByTime(1000);
+			sight.intersect(section('documents'), { isIntersecting: true });
+			scrollPage(1200);
 		});
-		act(() => sight.intersect(section('worker'), { isIntersecting: true }));
 
-		expect(link(/Trabajador/u)).toHaveAttribute(CURRENT, 'location');
+		expect(link(/Revisión/u)).not.toHaveAttribute(CURRENT);
+		expect(link('Documentos')).toHaveAttribute(CURRENT, 'location');
+	});
+
+	test('keeps the marked section when the states change', async () => {
+		mockIntersectionObserver();
+
+		const { rerender } = render(<Form />);
+
+		await userEvent.click(link('Documentos'));
+		rerender(
+			<Form
+				items={ITEMS.map((item) => ({ ...item, state: 'complete' }))}
+			/>,
+		);
+
+		expect(link('Documentos (Completa)')).toHaveAttribute(
+			CURRENT,
+			'location',
+		);
 	});
 
 	test('follows a link whose section is not on the page', async () => {
