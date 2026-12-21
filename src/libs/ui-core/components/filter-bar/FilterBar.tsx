@@ -21,7 +21,11 @@ import { useDebouncedCallback } from '../../internal/use-debounced-callback.hook
 import { Button } from '../button/Button.tsx';
 import { Drawer } from '../drawer/Drawer.tsx';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
-import { useFilterBarEnd, useFilterBarFold } from './filter-bar.hook.ts';
+import {
+	useFilterBarColumns,
+	useFilterBarEnd,
+	useFilterBarFold,
+} from './filter-bar.hook.ts';
 import styles from './FilterBar.module.css';
 
 const TYPED = new Set([
@@ -76,6 +80,9 @@ const End = ({
  * takes the rest of the last row when it fits there, else a row of its own, and
  * its content sits at the right; it never folds into the drawer.
  *
+ * Filters that go together may go in a FilterGroup, under a small title: the bar then
+ * has 1, 3 or 6 columns, and `groupVariant='box'` draws each group in a box.
+ *
  * Where it is narrow (under `foldBelow` px of its own width, a phone) the fields
  * fold behind one button, «Filters (2)», that opens a Drawer with the same
  * fields, «Clear» and «Apply»; `activeCount` is how many filters are active,
@@ -103,6 +110,7 @@ export const FilterBar = ({
 	delay = 400,
 	end,
 	foldBelow = 480,
+	groupVariant = 'plain',
 	labels,
 	layout = 'grid',
 	onSubmit,
@@ -118,6 +126,9 @@ export const FilterBar = ({
 		form,
 		hostClassName: styles.host ?? '',
 	});
+
+	// before the end, which is placed in these columns
+	useFilterBarColumns({ form, host, isFolded, layout });
 
 	const { content: endContent, end: endSlot } = useFilterBarEnd({
 		form,
@@ -213,6 +224,7 @@ export const FilterBar = ({
 				className,
 			)}
 			data-folded={isFolded || undefined}
+			data-groups={groupVariant === 'box' ? 'box' : undefined}
 			onChange={handleChange}
 			onReset={() => {
 				// the fields are cleared after this event: apply once they are
@@ -302,6 +314,11 @@ export interface FilterBarProps extends Omit<
 	 * in a Drawer. `0`: never.
 	 */
 	foldBelow?: number;
+	/**
+	 * How every FilterGroup of a `grid` is drawn: `plain`, its title over the fields, or `box`,
+	 * its title on the line around them.
+	 */
+	groupVariant?: 'box' | 'plain';
 	/** The texts of the folded bar. */
 	labels?: Partial<UiTexts['filterBar']>;
 	/** `grid`: fields in columns of their own width; `row`: one row, the first field takes the rest. */

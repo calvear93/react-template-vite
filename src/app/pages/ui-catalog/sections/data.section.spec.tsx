@@ -21,6 +21,7 @@ describe(DataSection, () => {
 		'DataTable: worklist with selection',
 		'FilterBar: active filters',
 		'FilterPanel: filters with their actions',
+		'FilterGroup: filters in groups',
 		'LineChart',
 		'Sparkline',
 	])('has the example “%s”', (title) => {

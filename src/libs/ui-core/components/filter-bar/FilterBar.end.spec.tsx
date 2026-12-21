@@ -180,4 +180,30 @@ describe('the end of a FilterBar', () => {
 			screen.getByRole('search', { name: 'Filtros' }),
 		).toContainElement(slot());
 	});
+
+	test.each([
+		['ghost', undefined, 40, true],
+		['titled', undefined, 40, true],
+		['titled', 'box', 40, false],
+		['ghost', 'box', 500, false],
+	] as const)(
+		'after a %s group (%s) with an end of %i px, over its room: %s',
+		(kind, groupVariant, needed, isOver) => {
+			layOut(808, needed);
+			render(
+				<FilterBar
+					aria-label='Filtros'
+					end={<button type='button'>Borrar</button>}
+					groupVariant={groupVariant}
+					onSubmit={vi.fn()}
+				>
+					<div data-filter-group={kind} data-right={808}>
+						<input aria-label='Campo' data-right={396} />
+					</div>
+				</FilterBar>,
+			);
+
+			expect(slot().dataset.over).toBe(isOver ? 'group' : undefined);
+		},
+	);
 });

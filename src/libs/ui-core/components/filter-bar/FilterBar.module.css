@@ -11,6 +11,19 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
 		align-items: end;
+
+		/* with groups (FilterGroup): columns that every group shares */
+		&[data-columns='1'] {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		&[data-columns='3'] {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		&[data-columns='6'] {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
 	}
 
 	.row {
@@ -69,6 +82,23 @@
 			min-inline-size: 0;
 			white-space: normal;
 		}
+	}
+
+	/* over the room the last group leaves at the end of its row */
+	.root:has(> .end[data-over]) {
+		position: relative;
+	}
+
+	.end[data-over] {
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline-end: 0;
+	}
+
+	/* beside a group in a box, on the line of its fields */
+	.root[data-columns][data-groups='box']:has([data-filter-group]:last-child)
+		> .end {
+		margin-block-end: calc(var(--ui-space-16) + 1px);
 	}
 
 	.fields {

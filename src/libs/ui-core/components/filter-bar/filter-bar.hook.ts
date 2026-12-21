@@ -96,10 +96,85 @@ export const useFilterBarFold = ({
 	};
 };
 
+/** The columns of a bar with groups: three to a group, side by side where two of them fit. */
+const groupColumns = (width: number) => {
+	if (width >= 1040) return 6;
+
+	return width >= 528 ? 3 : 1;
+};
+
+/**
+ * The columns of a FilterBar that has groups (FilterGroup), by its own width:
+ * `data-columns`, 1, 3 or 6, so the fields of every group line up. A bar without
+ * groups, in a `row` or folded keeps its own layout.
+ *
+ * @param options - the form, the host of the fields, the layout and the fold
+ */
+export const useFilterBarColumns = ({
+	form,
+	host,
+	isFolded,
+	layout,
+}: {
+	form: RefObject<HTMLFormElement | null>;
+	host: HTMLElement;
+	isFolded: boolean;
+	layout: 'grid' | 'row';
+}) => {
+	useLayoutEffect(() => {
+		const node = form.current;
+
+		if (!node || layout !== 'grid' || isFolded) return;
+
+		const measure = () => {
+			if (host.querySelector(':scope > [data-filter-group]'))
+				node.setAttribute(
+					'data-columns',
+					String(groupColumns(node.getBoundingClientRect().width)),
+				);
+			else node.removeAttribute('data-columns');
+		};
+		const groups = new MutationObserver(measure);
+
+		measure();
+		groups.observe(host, { childList: true });
+
+		const sizes =
+			typeof ResizeObserver === 'function'
+				? new ResizeObserver(measure)
+				: undefined;
+
+		sizes?.observe(node);
+
+		return () => {
+			groups.disconnect();
+			sizes?.disconnect();
+			node.removeAttribute('data-columns');
+		};
+	}, [form, host, isFolded, layout]);
+};
+
+/**
+ * The room left at the right of the last field of the last group, where the group takes
+ * the row to its end: none in a box, whose room is its own.
+ */
+const roomInGroup = (form: HTMLElement, group: Element | undefined) => {
+	const kind = group?.getAttribute('data-filter-group');
+	const isBox = kind === 'titled' && form.dataset.groups === 'box';
+	const field = kind && !isBox ? group?.lastElementChild : undefined;
+
+	if (!field) return 0;
+
+	return (
+		form.getBoundingClientRect().right - field.getBoundingClientRect().right
+	);
+};
+
 /**
  * Places the end of a FilterBar (`end`, what it holds in `content`) in its grid:
  * the rest of the last row of fields when what it holds fits there, else a row
- * of its own (`endSlotColumn`). Measured again when the bar or what it holds
+ * of its own (`endSlotColumn`); over the room a group leaves at the end of that row
+ * (`data-over`), if it is there. Measured again when the bar or what it holds
  * changes size and when fields come or go in `host`; in a `row` layout, folded or
  * with no end (`present`) it is left to the CSS.
  *
@@ -133,6 +208,7 @@ export const useFilterBarEnd = ({
 
 		if (!active) {
 			slot.style.gridColumn = '';
+			delete slot.dataset.over;
 
 			return;
 		}
@@ -141,6 +217,7 @@ export const useFilterBarEnd = ({
 			// measured without its last place: a start past the explicit columns (left by a
 			// wider bar) adds an implicit one, which the computed tracks would list and keep
 			slot.style.gridColumn = '';
+			delete slot.dataset.over;
 
 			const style = getComputedStyle(node);
 			const tracks = style.gridTemplateColumns
@@ -172,6 +249,12 @@ export const useFilterBarEnd = ({
 				needed: inner.offsetWidth,
 				used,
 			});
+
+			if (
+				used === tracks.length &&
+				roomInGroup(node, last) >= inner.offsetWidth + 2 * gap
+			)
+				slot.dataset.over = 'group';
 		};
 
 		place();

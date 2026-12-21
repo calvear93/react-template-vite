@@ -10,11 +10,13 @@ import {
 	DataTable,
 	type DataTableColumn,
 	type DataTableStatus,
+	DatePicker,
 	DonutChart,
 	EmptyState,
 	Field,
 	FileUpload,
 	FilterBar,
+	FilterGroup,
 	FilterPanel,
 	formatAmount,
 	type ImportError,
@@ -286,6 +288,65 @@ const FilterPanelExample = () => {
 		</FilterPanel>
 	);
 };
+
+const asOptions = (labels: string[]) =>
+	labels.map((label) => ({ label, value: label }));
+
+/** A FilterPanel with its filters in groups; the search alone in a ghost one. */
+const FilterGroupsExample = ({ variant }: { variant: 'box' | 'plain' }) => (
+	<FilterPanel
+		activeCount={1}
+		aria-label={`Filters in groups (${variant})`}
+		autoSubmit
+		groupVariant={variant}
+		onClear={(form) => form.reset()}
+		onSubmit={() => undefined}
+	>
+		<FilterGroup title='Day and place'>
+			<Field label='Date'>
+				<DatePicker defaultValue='2026-12-21' name='date' />
+			</Field>
+			<Field label='Unit'>
+				<Select
+					name='unit'
+					options={asOptions(['Central Pharmacy', 'Emergency room'])}
+					truncate
+				/>
+			</Field>
+			<Field label='Origin'>
+				<Select
+					name='origin'
+					options={asOptions(['All', 'Floor 3', 'Floor 4'])}
+					truncate
+				/>
+			</Field>
+		</FilterGroup>
+		<FilterGroup title='Patients'>
+			<Field label='Status'>
+				<Select
+					name='state'
+					options={asOptions(['All', 'Pending'])}
+					truncate
+				/>
+			</Field>
+			<Field label='Priority'>
+				<Select
+					name='priority'
+					options={asOptions(['All', 'Urgent'])}
+					truncate
+				/>
+			</Field>
+		</FilterGroup>
+		<FilterGroup>
+			<Field label='Search'>
+				<Input name='q' type='search' />
+			</Field>
+			<Field label='Episode'>
+				<Input name='episode' />
+			</Field>
+		</FilterGroup>
+	</FilterPanel>
+);
 
 const REPORTS: Report[] = [
 	{
@@ -646,6 +707,15 @@ export const DataSection = () => (
 			title='FilterPanel: filters with their actions'
 		>
 			<FilterPanelExample />
+		</Example>
+
+		<Example
+			layout='stack'
+			note='The filters that go together, under a small title. It is optional, and the bar draws them plain or in boxes. A group without a title is a ghost: it is not seen, and keeps its fields in line with those of the other groups.'
+			title='FilterGroup: filters in groups'
+		>
+			<FilterGroupsExample variant='plain' />
+			<FilterGroupsExample variant='box' />
 		</Example>
 
 		<Example

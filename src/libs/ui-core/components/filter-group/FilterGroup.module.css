@@ -1,0 +1,107 @@
+/* A group of a FilterBar. The bar says in data-columns how many columns it has (1, 3 or 6, by its
+   own width; filter-bar.hook.ts) and in data-groups='box' that its groups are boxes. Folded into
+   the drawer there are no columns: one field under the other. */
+@layer ui.components {
+	.root {
+		display: grid;
+		gap: var(--ui-space-8) var(--ui-space-16);
+		align-content: start;
+		align-items: end;
+		align-self: start;
+		min-inline-size: 0;
+
+		/* no title: its fields on the line of the fields of the group beside it */
+		&[data-filter-group='ghost'] {
+			align-self: end;
+		}
+
+		/* a box, and a ghost as wide as one: from the bottom, its fields are on the same line */
+		[data-groups='box'] & {
+			position: relative;
+			align-self: stretch;
+			margin-block-start: var(--ui-space-8);
+			padding: var(--ui-space-20) var(--ui-space-16) var(--ui-space-16);
+			border: 1px solid var(--ui-color-line);
+			border-radius: var(--ui-radius-base);
+		}
+
+		[data-groups='box'] &[data-filter-group='ghost'] {
+			align-self: end;
+			margin-block-start: 0;
+			padding-block-start: 0;
+			border-color: transparent;
+
+			@media (forced-colors: active) {
+				border-color: Canvas;
+			}
+		}
+
+		:is([data-columns='3'], [data-columns='6']) > * > * > & {
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+		}
+
+		[data-columns='6'] > * > * > & {
+			grid-column: span 3;
+		}
+
+		/* columns of its own, as wide in every box: a shared one would lose the padding */
+		[data-groups='box']:is([data-columns='3'], [data-columns='6'])
+			> *
+			> *
+			> & {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		/* more than three fields take the whole row */
+		[data-columns='6']
+			> *
+			> *
+			> &:is(
+				[data-filter-group='titled']:has(> :nth-child(5)),
+				[data-filter-group='ghost']:has(> :nth-child(4))
+			) {
+			grid-column: 1 / -1;
+		}
+
+		[data-groups='box'][data-columns='6']
+			> *
+			> *
+			> &:is(
+				[data-filter-group='titled']:has(> :nth-child(5)),
+				[data-filter-group='ghost']:has(> :nth-child(4))
+			) {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+	}
+
+	.title {
+		grid-column: 1 / -1;
+		color: var(--ui-color-foreground-soft);
+		font-weight: 600;
+		font-size: var(--ui-font-size-12);
+		line-height: 1.4;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+
+		/* on the line of its box, which it covers */
+		[data-groups='box'] & {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-start: var(--ui-space-10);
+			max-inline-size: calc(100% - 2 * var(--ui-space-10));
+			padding-inline: var(--ui-space-6);
+			overflow: hidden;
+			letter-spacing: normal;
+			white-space: nowrap;
+			text-transform: none;
+			text-overflow: ellipsis;
+			background-color: var(--ui-color-card);
+			transform: translateY(-50%);
+		}
+
+		[data-groups='box'] dialog & {
+			background-color: var(--ui-color-popover);
+		}
+	}
+}
