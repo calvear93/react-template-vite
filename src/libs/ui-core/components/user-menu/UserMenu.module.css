@@ -45,8 +45,9 @@
 		min-inline-size: 0;
 		line-height: 1.25;
 
-		/* only the avatar shows; the texts still name the button */
-		@media (width <= 600px) {
+		/* only the avatar shows, so the texts never meet the title at the center of the header; they
+		   still name the button */
+		@media (width <= 1279px) {
 			position: absolute;
 			inline-size: 1px;
 			block-size: 1px;
@@ -54,12 +55,24 @@
 			white-space: nowrap;
 			clip-path: inset(50%);
 		}
+
+		/* a long name is cut before it reaches the title */
+		@media (width > 1279px) {
+			max-inline-size: calc(var(--ui-space-80) * 2);
+		}
+	}
+
+	.name,
+	.role {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		max-inline-size: 100%;
 	}
 
 	.name {
 		font-weight: 600;
 		font-size: var(--ui-font-size-13);
-		white-space: nowrap;
 	}
 
 	.role {

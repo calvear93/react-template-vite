@@ -67,7 +67,7 @@ const ShellLink = ({
  * <AppShell
  *   title='My application'
  *   logo={<img alt='' src={logo} />}
- *   subtitle='Area · Acme'
+ *   subtitle='Area'
  *   pageKey={pathname}
  *   menu={[{ title: 'Management', items: [{ href: '/orders', label: 'Orders', icon: 'list' }] }]}
  *   utilities={<UserMenu name={user.name}>…</UserMenu>}
