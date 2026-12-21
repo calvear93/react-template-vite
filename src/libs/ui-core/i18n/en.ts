@@ -647,7 +647,19 @@ export const UI_TEXTS_EN = {
 		complete: 'Complete',
 		disabled: 'Not available',
 		error: 'With errors',
+		incomplete: 'Incomplete',
 		label: 'Sections',
+		optional: 'Optional',
+		/** How much is missing in a section. */
+		missing: [
+			'{count} field missing',
+			'{count} fields missing',
+		] as CountedText,
+		/** How many of the sections that ask for something are complete. */
+		summary: [
+			'{complete} of {count} complete',
+			'{complete} of {count} complete',
+		] as CountedText,
 	},
 	settings: {
 		accent: 'Accent color',

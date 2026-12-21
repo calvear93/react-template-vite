@@ -17,6 +17,13 @@
 	border-radius: var(--ui-radius-surface);
 }
 
+.options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ui-space-12) var(--ui-space-20);
+	align-items: center;
+}
+
 .longForm {
 	display: grid;
 	grid-template-columns: 12rem minmax(0, 1fr);

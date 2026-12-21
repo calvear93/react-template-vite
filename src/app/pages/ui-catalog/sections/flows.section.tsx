@@ -10,13 +10,17 @@ import {
 	Field,
 	formatAmount,
 	FormDialog,
+	FormSection,
+	FormSections,
 	Input,
 	InputAmount,
 	InputPhone,
+	InputRut,
 	Repeater,
 	SectionNav,
 	SegmentedControl,
 	Select,
+	Switch,
 	Textarea,
 	toast,
 	useLocale,
@@ -285,6 +289,136 @@ const SectionNavExample = () => (
 	</Example>
 );
 
+const NAV_PLACEMENTS = [
+	{ label: 'At the left', value: 'side' },
+	{ label: 'On top', value: 'top' },
+] as const;
+
+const SECTION_VARIANTS = [
+	{ label: 'A card per section', value: 'card' },
+	{ label: 'Boxes in one card', value: 'box' },
+] as const;
+
+/**
+ * A long form in sections, with its index and what is missing in each one.
+ *
+ * @returns example
+ */
+const FormSectionsExample = () => {
+	const [placement, setPlacement] = useState<'side' | 'top'>('side');
+	const [variant, setVariant] = useState<'box' | 'card'>('card');
+	const [hasNav, setHasNav] = useState(true);
+	const [hasStatus, setHasStatus] = useState(true);
+
+	const form = (
+		<form
+			aria-label='Report by sections'
+			noValidate
+			onSubmit={(event) => event.preventDefault()}
+		>
+			<FormSections
+				navLabel='Parts of the report'
+				navPlacement={placement}
+				showNav={hasNav}
+				showStatus={hasStatus}
+				variant={variant}
+			>
+				<FormSection id='report-worker' title='Worker'>
+					<div className={styles.fields}>
+						<Field label='RUT' required>
+							<InputRut defaultValue='12345678-5' />
+						</Field>
+						<Field label='Name' required>
+							<Input defaultValue='Ana Rojas Pérez' />
+						</Field>
+					</div>
+				</FormSection>
+				<FormSection id='report-accident' title='Accident'>
+					<div className={styles.fields}>
+						<Field label='Date' required>
+							<DatePicker defaultValue='2026-12-18' />
+						</Field>
+						<Field label='Place' required>
+							<Input />
+						</Field>
+						<Field label='Description' required>
+							<Textarea rows={5} />
+						</Field>
+					</div>
+				</FormSection>
+				<FormSection id='report-injury' title='Injury'>
+					<div className={styles.fields}>
+						<Field label='Part of the body' required>
+							<Input defaultValue='Right hand' />
+						</Field>
+						<Field label='Diagnosis' required>
+							<Input />
+						</Field>
+						<Field label='Remarks'>
+							<Textarea rows={5} />
+						</Field>
+					</div>
+				</FormSection>
+				<FormSection id='report-notes' title='Notes'>
+					<Field label='Comment'>
+						<Input />
+					</Field>
+				</FormSection>
+				<FormSection id='report-company' title='Company'>
+					<Field label='Company name' required>
+						<Input />
+					</Field>
+				</FormSection>
+				<div>
+					<Button type='submit'>Send report</Button>
+				</div>
+			</FormSections>
+		</form>
+	);
+
+	return (
+		<Example
+			layout='stack'
+			note='A long form in sections: a card each, or boxes inside one card with the whole form. The index and its indicators are optional: at the left it says how many fields are missing and sums up the progress; on top it is a row with a count. What is missing is an error once the form is sent. A section that asks for nothing is optional and does not count.'
+			title='FormSections'
+		>
+			<div className={styles.options}>
+				<SegmentedControl
+					legend='Index'
+					onValueChange={setPlacement}
+					options={NAV_PLACEMENTS}
+					value={placement}
+				/>
+				<SegmentedControl
+					legend='Sections'
+					onValueChange={setVariant}
+					options={SECTION_VARIANTS}
+					value={variant}
+				/>
+				<Switch
+					checked={hasNav}
+					onChange={(event) => setHasNav(event.target.checked)}
+				>
+					With index
+				</Switch>
+				<Switch
+					checked={hasStatus}
+					onChange={(event) => setHasStatus(event.target.checked)}
+				>
+					With indicators
+				</Switch>
+			</div>
+			<div className={styles.scroller}>
+				{variant === 'box' ? (
+					<Card title='Accident report'>{form}</Card>
+				) : (
+					form
+				)}
+			</div>
+		</Example>
+	);
+};
+
 /**
  * A list of contacts, as many as the person needs.
  *
@@ -525,6 +659,7 @@ export const FlowsSection = () => (
 		<AsyncExample />
 		<ActionBarExample />
 		<SectionNavExample />
+		<FormSectionsExample />
 		<RepeaterExample />
 		<FormDialogExample />
 		<WizardExample />

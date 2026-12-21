@@ -10,7 +10,10 @@
 
 		@media (width <= 900px) {
 			padding-block: var(--ui-space-8);
-			background-color: var(--ui-color-page);
+			background-color: var(
+				--ui-section-nav-surface,
+				var(--ui-color-page)
+			);
 		}
 	}
 
@@ -118,6 +121,12 @@
 			border-color: var(--ui-color-success-base);
 		}
 
+		.link[data-state='incomplete'] & {
+			color: var(--ui-color-warning-text);
+			background-color: var(--ui-color-warning-subtle);
+			border-color: var(--ui-color-warning-base);
+		}
+
 		.link[data-state='error'] & {
 			color: var(--ui-color-danger-text);
 			background-color: var(--ui-color-danger-subtle);
@@ -127,6 +136,119 @@
 
 	.label {
 		min-inline-size: 0;
+	}
+
+	.hint {
+		display: block;
+		color: var(--ui-color-foreground-soft);
+		font-weight: normal;
+		font-size: var(--ui-font-size-12);
+
+		.link[data-state='complete'] & {
+			color: var(--ui-color-success-text);
+		}
+
+		.link[data-state='incomplete'] & {
+			color: var(--ui-color-warning-text);
+		}
+
+		.link[data-state='error'] & {
+			color: var(--ui-color-danger-text);
+		}
+	}
+
+	.badge {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-inline-size: var(--ui-size-icon-md);
+		block-size: var(--ui-size-icon-md);
+		margin-inline-start: auto;
+		padding-inline: var(--ui-space-4);
+		font-weight: 600;
+		font-size: var(--ui-font-size-11);
+		font-variant-numeric: tabular-nums;
+		border: 1px solid transparent;
+		border-radius: var(--ui-radius-full);
+
+		.link[data-state='complete'] & {
+			color: var(--ui-color-success-text);
+			background-color: var(--ui-color-success-subtle);
+		}
+
+		.link[data-state='incomplete'] & {
+			color: var(--ui-color-warning-text);
+			background-color: var(--ui-color-warning-subtle);
+		}
+
+		.link[data-state='error'] & {
+			color: var(--ui-color-danger-text);
+			background-color: var(--ui-color-danger-subtle);
+		}
+	}
+
+	.summary {
+		margin-block-end: var(--ui-space-12);
+		font-weight: 600;
+		font-size: var(--ui-font-size-13);
+	}
+
+	.track {
+		display: block;
+		block-size: 6px;
+		margin-block-start: var(--ui-space-6);
+		overflow: hidden;
+		background-color: var(--ui-color-line);
+		border-radius: var(--ui-radius-full);
+
+		@media (forced-colors: active) {
+			border: 1px solid CanvasText;
+		}
+	}
+
+	.fill {
+		display: block;
+		block-size: 100%;
+		background-color: var(--ui-color-success-base);
+		transition: inline-size var(--ui-duration-fast) var(--ui-easing-default);
+
+		@media (forced-colors: active) {
+			background-color: Highlight;
+		}
+	}
+
+	/* over the form at any width: the row of chips it is up to 900 px */
+	.top {
+		padding-block: var(--ui-space-8);
+		background-color: var(--ui-section-nav-surface, var(--ui-color-page));
+
+		& > .list {
+			flex-direction: row;
+			gap: var(--ui-space-8);
+			padding-block: var(--ui-space-2);
+			overflow-x: auto;
+			border-inline-start: 0;
+			scrollbar-width: thin;
+		}
+
+		& .link {
+			margin-inline-start: 0;
+			white-space: nowrap;
+			background-color: var(--ui-color-card);
+			border: 1px solid var(--ui-color-line);
+			border-radius: var(--ui-radius-full);
+
+			&[aria-current] {
+				border-color: var(--ui-color-control-checked);
+				box-shadow: inset 0 0 0 1px var(--ui-color-control-checked);
+
+				@media (forced-colors: active) {
+					border-color: Highlight;
+				}
+			}
+		}
 	}
 }
 

@@ -1,0 +1,81 @@
+/* A form in sections, with its index in a column or in a row over them. A row that sticks needs a
+   parent as tall as the form (a grid would shut it in its own row), so only the column is a grid. */
+@layer ui.components {
+	.root {
+		--ui-form-sections-landing: calc(
+			var(--ui-section-nav-top, 0px) + var(--ui-space-16)
+		);
+
+		min-inline-size: 0;
+	}
+
+	/* the boxes, and the index that sticks over them, are in one card */
+	.boxes {
+		--ui-section-nav-surface: var(--ui-color-card);
+	}
+
+	.side {
+		@media (width > 900px) {
+			display: grid;
+			grid-template-columns: 14rem minmax(0, 1fr);
+			gap: var(--ui-space-24);
+		}
+
+		/* the index is a row over the sections: they land under it */
+		@media (width <= 900px) {
+			--ui-form-sections-landing: calc(
+				var(--ui-section-nav-top, 0px) +
+					var(--ui-form-sections-nav, 0px) + var(--ui-space-8)
+			);
+		}
+	}
+
+	.top {
+		--ui-form-sections-landing: calc(
+			var(--ui-section-nav-top, 0px) + var(--ui-form-sections-nav, 0px) +
+				var(--ui-space-8)
+		);
+	}
+
+	.sections {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-16);
+		min-inline-size: 0;
+	}
+
+	.section {
+		scroll-margin-block-start: var(--ui-form-sections-landing, 0);
+
+		/* it takes the focus only from the index, which says where it is */
+		&:focus {
+			outline: none;
+		}
+	}
+
+	/* a line on the card the whole form is in: no surface of its own */
+	.box {
+		min-inline-size: 0;
+		margin: 0;
+		padding: var(--ui-space-12) var(--ui-space-20) var(--ui-space-20);
+		font-size: var(--ui-font-size-14);
+		font-family: var(--ui-font-body);
+		border: 1px solid var(--ui-color-line);
+		border-radius: var(--ui-radius-surface);
+	}
+
+	.legend {
+		padding-inline: var(--ui-space-8);
+		color: var(--ui-color-foreground);
+		font-weight: 600;
+		font-size: var(--ui-font-size-16);
+		line-height: 1.35;
+	}
+
+	.description {
+		margin: 0 0 var(--ui-space-12);
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-13);
+		line-height: 1.5;
+	}
+}

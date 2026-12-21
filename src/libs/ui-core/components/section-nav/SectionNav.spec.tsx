@@ -275,6 +275,53 @@ describe(SectionNav, () => {
 		);
 	});
 
+	test('counts what is missing, or says it under the label', () => {
+		const items: SectionNavItem[] = [
+			{
+				id: 'worker',
+				label: 'Trabajador',
+				missing: 1,
+				state: 'incomplete',
+			},
+			{ id: 'accident', label: 'Accidente', missing: 3, state: 'error' },
+			{ id: 'documents', label: 'Documentos', state: 'optional' },
+			{ id: 'review', label: 'Revisión', state: 'incomplete' },
+		];
+		const { rerender } = render(<SectionNav items={items} />);
+
+		expect(link('Trabajador (Falta 1 dato)')).toHaveTextContent('1');
+		expect(link('Accidente (Faltan 3 datos)')).toHaveTextContent('3');
+		expect(link('Revisión (Incompleta)')).toBeInTheDocument();
+
+		rerender(<SectionNav hints items={items} />);
+
+		expect(screen.getByText('Faltan 3 datos')).toBeVisible();
+		expect(screen.getByText('Opcional')).toBeVisible();
+	});
+
+	test('sums up the sections that ask for something', () => {
+		const { rerender } = render(<SectionNav items={ITEMS} summary />);
+
+		expect(screen.getByText('1 de 4 completas')).toBeInTheDocument();
+
+		rerender(
+			<SectionNav
+				items={[{ id: 'a', label: 'Notas', state: 'optional' }]}
+				summary
+			/>,
+		);
+
+		expect(screen.queryByText(/completa/u)).not.toBeInTheDocument();
+	});
+
+	test('is a row over the form, without the place of each section', () => {
+		render(<SectionNav items={ITEMS} placement='top' />);
+
+		expect(link('Documentos')).toHaveTextContent(/^Documentos$/u);
+		expect(link('Trabajador (Completa)')).toBeInTheDocument();
+		expect(link('Accidente (Con errores)')).toBeInTheDocument();
+	});
+
 	test('follows a link whose section is not on the page', async () => {
 		render(<SectionNav items={[{ id: 'missing', label: 'Anexos' }]} />);
 

@@ -25,6 +25,7 @@ describe(FlowsSection, () => {
 		'AsyncSection',
 		'ActionBar',
 		'SectionNav',
+		'FormSections',
 		'Repeater',
 		'FormDialog with changes and data to load',
 		'Wizard',
@@ -79,6 +80,16 @@ describe(FlowsSection, () => {
 				name: 'Accident (With errors)',
 			}),
 		).toHaveAttribute('href', '#flow-accident');
+	});
+
+	test('says what is missing in each section of a form', async () => {
+		const form = within(
+			screen.getByRole('region', { name: 'FormSections' }),
+		);
+
+		await expect(
+			form.findByRole('link', { name: /Accident.*2 fields missing/u }),
+		).resolves.toHaveAttribute('href', '#report-accident');
 	});
 
 	test('adds a contact and moves the focus to it', async () => {

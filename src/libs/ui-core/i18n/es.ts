@@ -528,7 +528,14 @@ export const UI_TEXTS_ES: UiTexts = {
 		complete: 'Completa',
 		disabled: 'No disponible',
 		error: 'Con errores',
+		incomplete: 'Incompleta',
 		label: 'Secciones',
+		missing: ['Falta {count} dato', 'Faltan {count} datos'],
+		optional: 'Opcional',
+		summary: [
+			'{complete} de {count} completa',
+			'{complete} de {count} completas',
+		],
 	},
 	settings: {
 		accent: 'Color de acento',
