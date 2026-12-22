@@ -379,4 +379,24 @@ describe('EditableGrid suggestions', () => {
 
 		expect(signals[0].aborted).toBe(true);
 	});
+
+	test('moves its one mark with the pointer, which does not make Tab take it', async () => {
+		const { cell, onPick } = build();
+		const code = cell(1, 'Código');
+
+		typeIn(code, '2003');
+		await wait();
+		fireEvent.pointerMove(suggestions()[1]);
+
+		expect(code).toHaveAttribute(
+			'aria-activedescendant',
+			expect.stringMatching(/-1$/u),
+		);
+		expect(screen.getByRole(LIST)).toHaveAttribute('data-pointed');
+
+		press(code, 'Tab');
+
+		expect(onPick).not.toHaveBeenCalled();
+		expect(code).toHaveValue('2003');
+	});
 });

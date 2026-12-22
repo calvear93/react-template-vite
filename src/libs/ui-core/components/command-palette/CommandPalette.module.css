@@ -104,14 +104,17 @@
 		cursor: pointer;
 		min-block-size: var(--ui-size-control-sm);
 
-		&:hover {
-			background-color: var(--ui-color-hover);
-		}
-
 		&[data-active] {
 			background-color: var(--ui-color-hover);
 			outline: var(--ui-ring-width) solid var(--ui-color-ring);
 			outline-offset: -2px;
+
+			/* under the pointer, the tint alone; forced colors do not paint it, so there it stays */
+			@media not (forced-colors: active) {
+				[data-pointed] & {
+					outline: none;
+				}
+			}
 
 			@media (forced-colors: active) {
 				outline: 2px solid Highlight;

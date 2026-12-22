@@ -62,16 +62,20 @@
 		border-radius: var(--ui-radius-base);
 		cursor: pointer;
 
-		&:hover {
-			background-color: var(--ui-color-hover);
-		}
-
-		/* the result the arrows are on: the focus stays in the box, so this is its ring */
+		/* the marked result: the focus stays in the box, so this is its ring when the arrows
+		   are on it, and a tint alone when the pointer is */
 		&[aria-selected='true'] {
 			color: var(--ui-color-secondary-foreground);
 			background-color: var(--ui-color-secondary);
 			outline: var(--ui-ring-width) solid var(--ui-color-ring);
 			outline-offset: -2px;
+
+			/* under the pointer, the tint alone; forced colors do not paint it, so there it stays */
+			@media not (forced-colors: active) {
+				[data-pointed] & {
+					outline: none;
+				}
+			}
 
 			@media (forced-colors: active) {
 				outline: 2px solid Highlight;

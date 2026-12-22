@@ -13,8 +13,9 @@ interface Commune {
 	name: string;
 }
 
+const BERNARDO = 'San Bernardo';
 const SANTIAGO: Commune = { code: '13101', name: 'Santiago' };
-const SAN_BERNARDO: Commune = { code: '13401', name: 'San Bernardo' };
+const SAN_BERNARDO: Commune = { code: '13401', name: BERNARDO };
 const SAN_JOSE: Commune = { code: '13203', name: 'San José de Maipo' };
 const COMMUNES: Commune[] = [
 	SANTIAGO,
@@ -24,6 +25,8 @@ const COMMUNES: Commune[] = [
 	{ code: '13123', name: 'Providencia' },
 ];
 
+const ACTIVE = 'aria-activedescendant';
+const SELECTED = 'aria-selected';
 const INVALID = 'aria-invalid';
 const find = (query: string) =>
 	COMMUNES.filter((commune) =>
@@ -115,15 +118,11 @@ describe(Combobox, () => {
 
 		const first = await option('Santiago');
 
-		expect(names()).toStrictEqual([
-			'Santiago',
-			'San Bernardo',
-			SAN_JOSE.name,
-		]);
+		expect(names()).toStrictEqual(['Santiago', BERNARDO, SAN_JOSE.name]);
 		expect(search).toHaveBeenLastCalledWith('san', expect.any(AbortSignal));
 		expect(box()).toHaveAttribute('aria-expanded', 'true');
 		expect(box()).toHaveAttribute('aria-controls', list()?.id);
-		expect(box()).toHaveAttribute('aria-activedescendant', first.id);
+		expect(box()).toHaveAttribute(ACTIVE, first.id);
 	});
 
 	test('marks what was typed in each result', async () => {
@@ -204,7 +203,7 @@ describe(Combobox, () => {
 		await userEvent.keyboard('{ArrowUp}');
 
 		await expect(option('Santiago')).resolves.toHaveAttribute(
-			'aria-selected',
+			SELECTED,
 			'true',
 		);
 
@@ -214,10 +213,10 @@ describe(Combobox, () => {
 
 		const last = await option(SAN_JOSE.name);
 
-		expect(last).toHaveAttribute('aria-selected', 'true');
-		expect(box()).toHaveAttribute('aria-activedescendant', last.id);
+		expect(last).toHaveAttribute(SELECTED, 'true');
+		expect(box()).toHaveAttribute(ACTIVE, last.id);
 		await expect(option('Santiago')).resolves.toHaveAttribute(
-			'aria-selected',
+			SELECTED,
 			'false',
 		);
 	});
@@ -243,7 +242,7 @@ describe(Combobox, () => {
 		await option('Santiago');
 		await userEvent.keyboard('{ArrowDown}{Enter}');
 
-		expect(box()).toHaveValue('San Bernardo');
+		expect(box()).toHaveValue(BERNARDO);
 		expect(onValueChange).toHaveBeenCalledExactlyOnceWith(SAN_BERNARDO);
 		expect(list()).not.toBeInTheDocument();
 		expect(
@@ -483,7 +482,7 @@ describe(Combobox, () => {
 		await userEvent.type(box(), ' b{ArrowDown}{Enter}');
 
 		expect(onValueChange).not.toHaveBeenCalled();
-		expect(box()).not.toHaveAttribute('aria-activedescendant');
+		expect(box()).not.toHaveAttribute(ACTIVE);
 
 		await vi.advanceTimersByTimeAsync(300);
 		await option(SAN_BERNARDO.name);
@@ -647,7 +646,7 @@ describe(Combobox, () => {
 
 			await userEvent.click(screen.getByRole('button', { name: 'otra' }));
 
-			expect(box()).toHaveValue('San Bernardo');
+			expect(box()).toHaveValue(BERNARDO);
 
 			await userEvent.click(
 				screen.getByRole('button', { name: 'ninguna' }),
@@ -813,4 +812,26 @@ describe(Combobox, () => {
 			).not.toBeInTheDocument();
 		},
 	);
+
+	test('moves its one mark with the pointer, and the arrows go on from there', async () => {
+		renderBox();
+
+		await userEvent.type(box(), 'san');
+
+		const second = await option(BERNARDO);
+
+		await userEvent.hover(second);
+
+		expect(box()).toHaveAttribute(ACTIVE, second.id);
+		expect(list()).toHaveAttribute('data-pointed');
+
+		await userEvent.keyboard('{ArrowUp}');
+
+		await expect(option('Santiago')).resolves.toHaveAttribute(
+			SELECTED,
+			'true',
+		);
+		expect(second).toHaveAttribute(SELECTED, 'false');
+		expect(list()).not.toHaveAttribute('data-pointed');
+	});
 });

@@ -285,4 +285,21 @@ describe(CommandPalette, () => {
 
 		expectActive('Acción 599');
 	});
+
+	test('moves its one mark with the pointer, never to what is disabled', async () => {
+		render(<Palette defaultOpen open={undefined} />);
+
+		await userEvent.hover(screen.getByRole('option', { name: 'Panel' }));
+		await userEvent.hover(screen.getByRole('option', { name: 'Exportar' }));
+
+		expectActive('Panel');
+		expect(screen.getByRole('listbox')).toHaveAttribute('data-pointed');
+
+		await userEvent.keyboard('{ArrowUp}');
+
+		expect(
+			screen.getByRole('option', { name: /^Trabajadores/u }),
+		).toHaveAttribute('aria-selected', 'true');
+		expect(screen.getByRole('listbox')).not.toHaveAttribute('data-pointed');
+	});
 });

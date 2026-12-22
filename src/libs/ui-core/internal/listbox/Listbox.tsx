@@ -92,7 +92,7 @@ const ListboxOption = memo(Option);
  * The options of a picker, drawn: a `listbox` with its options, those of a group
  * under its heading (a `group` named by it, which selects nothing). The selected
  * option carries a check, or a ticked box where several can be (`multiple`); the
- * one the keys are on, a ring; what matches the search, in bold. An option with a
+ * marked one, a tint, and a ring when the keys put the mark there (not `pointed`); what matches the search, in bold. An option with a
  * `badge` is headed by it, hidden from readers: the label names the option.
  *
  * It only draws: each option carries its place (`data-index`) for whoever
@@ -107,6 +107,7 @@ export const Listbox = ({
 	className,
 	items,
 	multiple = false,
+	pointed = false,
 	query = '',
 	ref,
 	values,
@@ -210,6 +211,7 @@ export const Listbox = ({
 			{...props}
 			aria-multiselectable={multiple || undefined}
 			className={cx(styles.root, className)}
+			data-pointed={pointed || undefined}
 			id={id}
 			ref={mergeRefs(list, ref)}
 			role='listbox'
@@ -237,7 +239,7 @@ export interface ListboxProps extends Omit<
 	'id' | 'role'
 > {
 	id: string;
-	/** The place of the option the keys are on, among those shown; -1 for none. */
+	/** The place of the marked option, among those shown; -1 for none. */
 	active: number;
 	/** The options shown, grouped or not. */
 	items: readonly ListItem[];
@@ -245,6 +247,8 @@ export interface ListboxProps extends Omit<
 	values: readonly string[];
 	/** Several options can be selected: each one shows a box. */
 	multiple?: boolean;
+	/** The mark follows a pointer, not the keys: it has no ring. */
+	pointed?: boolean;
 	/** What was searched, to mark it in each option. */
 	query?: string;
 }

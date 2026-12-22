@@ -475,6 +475,7 @@ export const EditableGrid = <Key extends string = string>({
 					label={texts.suggestionsList}
 					list={suggestions.list}
 					onPick={suggestions.handlePick}
+					onPoint={suggestions.handlePoint}
 				/>
 			)}
 

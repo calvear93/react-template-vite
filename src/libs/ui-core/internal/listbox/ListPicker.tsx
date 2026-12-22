@@ -112,6 +112,7 @@ const Options = ({
 			id={picker.listId}
 			items={picker.items}
 			multiple={multiple}
+			pointed={picker.isPointed}
 			query={picker.query}
 			values={values}
 		/>
@@ -367,6 +368,7 @@ export const ListPicker = ({
 					// a press on the popup keeps the focus where it is; its search box takes it
 					if (event.target !== search.current) event.preventDefault();
 				}}
+				onPointerMove={picker.handlePointerMove}
 				open={picker.isOpen}
 			>
 				{searchable && (

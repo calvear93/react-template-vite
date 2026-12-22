@@ -270,6 +270,7 @@ export const Combobox = <T,>({
 				anchor={anchor}
 				aria-label={texts.list}
 				className={styles.list}
+				data-pointed={box.isPointed || undefined}
 				id={box.listId}
 				matchWidth
 				onClick={box.handleListClick}
@@ -277,6 +278,7 @@ export const Combobox = <T,>({
 					// the focus stays in the box while a result is pressed
 					event.preventDefault();
 				}}
+				onPointerMove={box.handlePointerMove}
 				open={box.isOpen}
 				ref={list}
 				role='listbox'

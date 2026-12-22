@@ -56,6 +56,7 @@ const Result = ({
 		aria-setsize={size}
 		className={styles.option}
 		data-active={isActive || undefined}
+		data-index={index}
 		id={id}
 		onMouseDown={(event) => {
 			if (event.button === 0) onRun(index);
@@ -228,12 +229,14 @@ const Palette = ({
 			<div
 				aria-label={texts.results}
 				className={styles.list}
+				data-pointed={palette.isPointed || undefined}
 				hidden={!hasResults}
 				id={listId}
 				onMouseDown={(event) => {
 					// the focus stays in the search while a result is pressed
 					event.preventDefault();
 				}}
+				onPointerMove={palette.handlePointerMove}
 				ref={list}
 				role='listbox'
 				tabIndex={-1}

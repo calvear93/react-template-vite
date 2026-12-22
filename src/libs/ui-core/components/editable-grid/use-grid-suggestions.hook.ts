@@ -23,6 +23,8 @@ export interface GridSuggestionList {
 	column: GridColumn;
 	/** The arrows walked the list: only then Tab takes an option. */
 	hasMoved: boolean;
+	/** The mark is where the pointer moved: a tint, without the ring of the arrows. */
+	isPointed: boolean;
 	items: readonly EditableGridSuggestion[];
 	row: number;
 	text: string;
@@ -89,10 +91,18 @@ export const useGridSuggestions = ({
 		store.setSuggesting(null);
 	};
 
-	const activate = (current: GridSuggestionList, position: number) => {
-		const active = (position + current.items.length) % current.items.length;
-
-		setList({ ...current, active, hasMoved: true });
+	const mark = (
+		current: GridSuggestionList,
+		active: number,
+		isPointed: boolean,
+	) => {
+		setList({
+			...current,
+			active,
+			// the pointer resting on the list does not make Tab take an option
+			hasMoved: current.hasMoved || !isPointed,
+			isPointed,
+		});
 		store.setSuggesting({
 			listId,
 			active: suggestionId(listId, active),
@@ -138,6 +148,7 @@ export const useGridSuggestions = ({
 			anchor: { current: control },
 			column,
 			hasMoved: false,
+			isPointed: false,
 			items,
 			row,
 			text: control.value.trim(),
@@ -225,9 +236,13 @@ export const useGridSuggestions = ({
 				case 'ArrowDown':
 				case 'ArrowUp': {
 					event.preventDefault();
-					activate(
+					mark(
 						list,
-						list.active + (event.key === 'ArrowDown' ? 1 : -1),
+						(list.active +
+							(event.key === 'ArrowDown' ? 1 : -1) +
+							list.items.length) %
+							list.items.length,
+						false,
 					);
 
 					return true;
@@ -264,6 +279,15 @@ export const useGridSuggestions = ({
 		 */
 		handlePick: (position: number) => {
 			if (list) pick(list, position);
+		},
+		/**
+		 * The pointer moved over an option.
+		 *
+		 * @param position - its place in the list
+		 */
+		handlePoint: (position: number) => {
+			if (list && !(list.isPointed && list.active === position))
+				mark(list, position, true);
 		},
 		/**
 		 * A cell was typed in: its suggestions are asked once the typing rests.

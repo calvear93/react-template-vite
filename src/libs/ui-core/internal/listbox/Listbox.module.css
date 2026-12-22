@@ -1,4 +1,5 @@
-/* The options of a picker. The option the keys are on has the ring (the focus is elsewhere);
+/* The options of a picker. One is marked, by the keys or by the pointer: a tint, and the ring
+   when it was the keys (the focus is elsewhere);
    the selected one, a check or a ticked box: never a tint alone. */
 @layer ui.components {
 	.root {
@@ -41,10 +42,6 @@
 		cursor: pointer;
 		min-block-size: var(--ui-size-control-sm);
 
-		&:hover {
-			background-color: var(--ui-color-hover);
-		}
-
 		&[aria-selected='true'] {
 			font-weight: 600;
 		}
@@ -53,6 +50,13 @@
 			background-color: var(--ui-color-hover);
 			outline: var(--ui-ring-width) solid var(--ui-color-ring);
 			outline-offset: -2px;
+
+			/* under the pointer, the tint alone; forced colors do not paint it, so there it stays */
+			@media not (forced-colors: active) {
+				[data-pointed] & {
+					outline: none;
+				}
+			}
 
 			@media (forced-colors: active) {
 				outline: 2px solid Highlight;

@@ -18,6 +18,27 @@ const TYPING_PAUSE = 600;
 export const FIRST_OPTION = -2;
 
 /**
+ * What put the mark where it is: the keys (or a search, whose first result Enter
+ * takes), the list as it opened under a press, or the pointer over the options.
+ */
+export type MarkedBy = 'keys' | 'open' | 'pointer';
+
+/**
+ * The place of the option an event happened on, wherever in it.
+ *
+ * @param target - the target of the event
+ *
+ * @returns its `data-index`, -1 when it was not on an option
+ */
+export const optionAt = (target: EventTarget) =>
+	Number(
+		(target instanceof Element
+			? target.closest<HTMLElement>('[data-index]')
+			: null
+		)?.dataset.index ?? -1,
+	);
+
+/**
  * The id of an option of a list: what `aria-activedescendant` points at.
  *
  * @param listId - the id of the list
@@ -34,6 +55,9 @@ export const optionId = (listId: string, index: number) => `${listId}-${index}`;
  * box to type in) Home and End go to the ends, Space picks too and typing goes
  * to the option that starts with what was typed.
  *
+ * There is one mark: the pointer moves it too (`point`), and the arrows go on from
+ * there. It is a ring only when the keys put it there (`isPointed` is false).
+ *
  * @param options - the list: its id, the options shown, and what picking does
  *
  * @returns the option the keys are on and the handler of the keys
@@ -49,16 +73,22 @@ export const useListbox = ({
 	typeToJump: boolean;
 	onPick: (option: ListOption) => void;
 }) => {
-	const [place, setPlace] = useState(-1);
+	const [{ by, place }, setMark] = useState<{ by: MarkedBy; place: number }>({
+		by: 'keys',
+		place: -1,
+	});
 	const active = place === FIRST_OPTION ? firstEnabled(options) : place;
 	const typed = useRef({ at: 0, text: '' });
 
-	// the option the keys are on stays in sight
+	const setPlace = (index: number, marked: MarkedBy = 'keys') =>
+		setMark({ by: marked, place: index });
+
+	// the marked option stays in sight; one under the pointer is, and must not move from it
 	useEffect(() => {
-		if (active < 0) return;
+		if (active < 0 || by === 'pointer') return;
 
 		revealOption(document.getElementById(optionId(listId, active)));
-	}, [active, listId]);
+	}, [active, by, listId]);
 
 	const next = (from: number, step: -1 | 1) =>
 		nextEnabled(options, from, step);
@@ -112,6 +142,15 @@ export const useListbox = ({
 		activeId: active >= 0 ? optionId(listId, active) : undefined,
 		active,
 		handleKeyDown,
+		isPointed: by !== 'keys',
 		setActive: setPlace,
+		/** The pointer moved over the option at this place. */
+		point: (index: number) => {
+			const option = options[index];
+
+			if (!option || option.disabled) return;
+			if (by !== 'pointer' || index !== active)
+				setPlace(index, 'pointer');
+		},
 	};
 };

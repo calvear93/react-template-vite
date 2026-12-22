@@ -1,7 +1,12 @@
-import { type KeyboardEvent, useEffect, useState } from 'react';
+import {
+	type KeyboardEvent,
+	type PointerEvent,
+	useEffect,
+	useState,
+} from 'react';
 import { nextEnabled } from '../../internal/listbox/listbox.model.ts';
 import { revealOption } from '../../internal/listbox/use-list-window.hook.ts';
-import { optionId } from '../../internal/listbox/use-listbox.hook.ts';
+import { optionAt, optionId } from '../../internal/listbox/use-listbox.hook.ts';
 import { type CommandAction, groupActions } from './command-palette.model.ts';
 
 /**
@@ -27,17 +32,19 @@ export const useCommandPalette = ({
 }) => {
 	const [query, setQuery] = useState('');
 	const [place, setPlace] = useState<number>();
+	// the mark is where the pointer moved: a tint, without the ring of the keys
+	const [isPointed, setIsPointed] = useState(false);
 	const groups = groupActions(actions, query);
 	const results = groups.flatMap((group) => group.actions);
 	// before a move, the keys are on the first result that can run
 	const active = place ?? results.findIndex((action) => !action.disabled);
 
-	// the result the keys are on stays in sight
+	// the result the keys are on stays in sight; one under the pointer must not move from it
 	useEffect(() => {
-		if (active < 0) return;
+		if (active < 0 || isPointed) return;
 
 		revealOption(document.getElementById(optionId(listId, active)));
-	}, [active, listId]);
+	}, [active, isPointed, listId]);
 
 	const run = (index: number) => {
 		const action = results[index];
@@ -61,6 +68,7 @@ export const useCommandPalette = ({
 	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
+			setIsPointed(false);
 			setPlace(next(event.key === 'ArrowDown' ? 1 : -1));
 		} else if (event.key === 'Enter') {
 			event.preventDefault();
@@ -70,14 +78,28 @@ export const useCommandPalette = ({
 
 	const handleQueryChange = (text: string) => {
 		setQuery(text);
+		setIsPointed(false);
 		setPlace(undefined);
+	};
+
+	const handlePointerMove = (event: PointerEvent) => {
+		const index = optionAt(event.target);
+		const action = results[index];
+
+		if (!action || action.disabled || (isPointed && index === active))
+			return;
+
+		setIsPointed(true);
+		setPlace(index);
 	};
 
 	return {
 		active,
 		groups,
 		handleKeyDown,
+		handlePointerMove,
 		handleQueryChange,
+		isPointed,
 		query,
 		results,
 		run,

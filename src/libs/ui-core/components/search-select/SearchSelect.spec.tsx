@@ -363,4 +363,25 @@ describe(SearchSelect, () => {
 			),
 		).toBe(false);
 	});
+
+	test('starts on what is picked under a press, and on nothing without it', async () => {
+		renderSelect({ defaultValue: 'vina' });
+
+		await userEvent.click(field());
+
+		expect(active()).toBe(VINA);
+		expect(screen.getByRole('listbox')).toHaveAttribute('data-pointed');
+
+		cleanup();
+		renderSelect();
+		await userEvent.click(field());
+
+		expect(search()).not.toHaveAttribute(ACTIVE);
+
+		// a search puts the keys on its first result
+		await userEvent.type(search(), 'maip');
+
+		expect(active()).toBe('Maipú');
+		expect(screen.getByRole('listbox')).not.toHaveAttribute('data-pointed');
+	});
 });

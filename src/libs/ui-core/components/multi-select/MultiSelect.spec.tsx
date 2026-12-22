@@ -13,12 +13,14 @@ import { MultiSelect, type MultiSelectProps } from './MultiSelect.tsx';
 
 inChile();
 
+const REVIEW = 'En revisión';
+
 const STATES: MultiSelectProps['options'] = [
 	{
 		label: 'En curso',
 		options: [
 			{ label: 'Abierta', value: 'open' },
-			{ label: 'En revisión', value: 'review' },
+			{ label: REVIEW, value: 'review' },
 		],
 	},
 	{
@@ -30,9 +32,13 @@ const STATES: MultiSelectProps['options'] = [
 	},
 ];
 
+const CLEAR = 'Limpiar';
+const DOWN = '{ArrowDown}';
 const EXPANDED = 'aria-expanded';
 const SELECTED = 'aria-selected';
 const ACTIVE = 'aria-activedescendant';
+// the mark is of the pointer: it has no ring
+const POINTED = 'data-pointed';
 
 const renderSelect = (props: Partial<MultiSelectProps> = {}) => {
 	const onValueChange = vi.fn();
@@ -125,7 +131,7 @@ describe(MultiSelect, () => {
 		await userEvent.click(field());
 
 		const list = screen.getByRole('listbox');
-		const clear = screen.getByRole('button', { name: 'Limpiar' });
+		const clear = screen.getByRole('button', { name: CLEAR });
 
 		expect(screen.getByText('1 seleccionada')).toBeInTheDocument();
 
@@ -160,7 +166,7 @@ describe(MultiSelect, () => {
 		const onValueChange = renderSelect();
 
 		field().focus();
-		await userEvent.keyboard('{ArrowDown}');
+		await userEvent.keyboard(DOWN);
 
 		expect(active()).toBe('Abierta');
 
@@ -221,7 +227,7 @@ describe(MultiSelect, () => {
 		renderSelect();
 
 		field().focus();
-		await userEvent.keyboard('{ArrowDown}');
+		await userEvent.keyboard(DOWN);
 		fireEvent.keyDown(field(), { key: ' ' });
 
 		// not prevented, the browser would turn it into a click that closes the list
@@ -246,8 +252,8 @@ describe(MultiSelect, () => {
 
 		expect(
 			screen.getAllByRole('option').map((item) => item.textContent),
-		).toStrictEqual(['En revisión']);
-		expect(picked()).toStrictEqual(['En revisión']);
+		).toStrictEqual([REVIEW]);
+		expect(picked()).toStrictEqual([REVIEW]);
 	});
 
 	test('reaches its foot with Tab, and closes when the focus leaves it', async () => {
@@ -256,7 +262,7 @@ describe(MultiSelect, () => {
 		await userEvent.click(field());
 		await userEvent.tab();
 
-		expect(screen.getByRole('button', { name: 'Limpiar' })).toHaveFocus();
+		expect(screen.getByRole('button', { name: CLEAR })).toHaveFocus();
 		expect(field()).toHaveAttribute(EXPANDED, 'true');
 
 		await userEvent.tab();
@@ -299,7 +305,7 @@ describe(MultiSelect, () => {
 
 		expect(sent()).toStrictEqual(['open', 'closed']);
 
-		await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+		await userEvent.click(screen.getByRole('button', { name: CLEAR }));
 
 		// told of the last value going too: nothing is sent any more
 		expect(sent()).toStrictEqual([]);
@@ -357,7 +363,7 @@ describe(MultiSelect, () => {
 
 		expect(screen.getByText('1 seleccionada')).toBeInTheDocument();
 		expect(
-			screen.queryByRole('button', { name: 'Limpiar' }),
+			screen.queryByRole('button', { name: CLEAR }),
 		).not.toBeInTheDocument();
 	});
 
@@ -381,7 +387,7 @@ describe(MultiSelect, () => {
 		await userEvent.click(field());
 		await userEvent.click(option('Abierta'));
 		await userEvent.click(option('Cerrada'));
-		await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+		await userEvent.click(screen.getByRole('button', { name: CLEAR }));
 
 		expect(onSubmit.mock.calls).toStrictEqual([
 			[['open']],
@@ -419,7 +425,7 @@ describe(MultiSelect, () => {
 		await userEvent.click(field());
 
 		expect(screen.getByText('1 seleccionada')).toBeInTheDocument();
-		expect(screen.getByRole('button', { name: 'Limpiar' })).toBeVisible();
+		expect(screen.getByRole('button', { name: CLEAR })).toBeVisible();
 	});
 
 	test('reaches every option of a long list by the keys and by the search', async () => {
@@ -429,7 +435,8 @@ describe(MultiSelect, () => {
 		}));
 		const onValueChange = renderSelect({ options, searchable: true });
 
-		await userEvent.click(field());
+		field().focus();
+		await userEvent.keyboard(DOWN);
 
 		expect(screen.getAllByRole('option').length).toBeLessThan(60);
 
@@ -457,7 +464,8 @@ describe(MultiSelect, () => {
 
 		renderSelect({ defaultValue: ['c450'], options });
 
-		await userEvent.click(field());
+		field().focus();
+		await userEvent.keyboard('{Enter}');
 
 		expect(active()).toContain('Comuna 450');
 
@@ -465,6 +473,62 @@ describe(MultiSelect, () => {
 
 		expect(active()).toContain('Comuna 499');
 		expect(option('Comuna 499')).toHaveAttribute('aria-posinset', '500');
+	});
+
+	test('marks no option when a press opens it, so Enter takes none', async () => {
+		const onValueChange = renderSelect({ defaultValue: ['review'] });
+
+		await userEvent.click(field());
+
+		expect(active()).toBeUndefined();
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(onValueChange).not.toHaveBeenCalled();
+
+		await userEvent.keyboard(DOWN);
+
+		expect(active()).toBe('Abierta');
+	});
+
+	test('marks what is picked when Enter or Space open it', async () => {
+		renderSelect({ defaultValue: ['review'] });
+
+		field().focus();
+		await userEvent.keyboard('{Enter}');
+
+		expect(active()).toBe(REVIEW);
+		expect(screen.getByRole('listbox')).not.toHaveAttribute(POINTED);
+	});
+
+	test('has one mark: the pointer moves it, and the arrows go on from there', async () => {
+		renderSelect();
+
+		field().focus();
+		await userEvent.keyboard(DOWN);
+		await userEvent.hover(option(REVIEW));
+
+		expect(active()).toBe(REVIEW);
+		expect(screen.getByRole('listbox')).toHaveAttribute(POINTED);
+
+		// a disabled one never has it
+		await userEvent.hover(option('Anulada'));
+
+		expect(active()).toBe(REVIEW);
+	});
+
+	test('goes on with the arrows from the option pressed, the ring back', async () => {
+		renderSelect();
+
+		await userEvent.click(field());
+		await userEvent.click(option(REVIEW));
+
+		expect(active()).toBe(REVIEW);
+
+		await userEvent.keyboard(DOWN);
+
+		expect(active()).toBe('Cerrada');
+		expect(screen.getByRole('listbox')).not.toHaveAttribute(POINTED);
 	});
 });
 

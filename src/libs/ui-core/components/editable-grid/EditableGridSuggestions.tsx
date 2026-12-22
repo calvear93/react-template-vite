@@ -23,18 +23,24 @@ export const EditableGridSuggestions = ({
 	label,
 	list,
 	onPick,
+	onPoint,
 }: EditableGridSuggestionsProps) => {
 	const active = suggestionId(id, list.active);
+	const { isPointed } = list;
 
 	useEffect(() => {
+		// one under the pointer is in sight, and must not move from it
+		if (isPointed) return;
+
 		document.getElementById(active)?.scrollIntoView?.({ block: 'nearest' });
-	}, [active]);
+	}, [active, isPointed]);
 
 	return (
 		<Popup
 			anchor={list.anchor}
 			aria-label={label}
 			className={styles.suggestions}
+			data-pointed={isPointed || undefined}
 			id={id}
 			onMouseDown={(event) => {
 				// the focus stays in the cell while an option is pressed
@@ -52,6 +58,7 @@ export const EditableGridSuggestions = ({
 					onMouseDown={() => {
 						onPick(position);
 					}}
+					onPointerMove={() => onPoint(position)}
 					role='option'
 					tabIndex={-1}
 				>
@@ -85,4 +92,6 @@ interface EditableGridSuggestionsProps {
 	list: GridSuggestionList;
 	/** Takes the option at a place of the list. */
 	onPick: (position: number) => void;
+	/** The pointer moved over the option at a place of the list. */
+	onPoint: (position: number) => void;
 }

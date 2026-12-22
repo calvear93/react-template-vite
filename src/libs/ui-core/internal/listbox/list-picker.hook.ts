@@ -2,6 +2,7 @@ import {
 	type FocusEvent,
 	type KeyboardEvent,
 	type MouseEvent,
+	type PointerEvent,
 	type RefObject,
 	useEffect,
 	useId,
@@ -16,7 +17,7 @@ import {
 	type ListItem,
 	type ListOption,
 } from './listbox.model.ts';
-import { FIRST_OPTION, useListbox } from './use-listbox.hook.ts';
+import { FIRST_OPTION, optionAt, useListbox } from './use-listbox.hook.ts';
 
 /**
  * The behaviour of a picker of known options (SearchSelect, MultiSelect): its
@@ -93,14 +94,20 @@ export const useListPicker = ({
 		typeToJump: !searchable,
 	});
 
-	const open = () => {
+	/**
+	 * With the keys the mark starts on an option. With a press it is only where the one
+	 * value picked is: Enter must not take an option nobody went to.
+	 */
+	const open = (isPress = false) => {
 		const selected = all.findIndex(
 			(option) => !option.disabled && picked.has(option.value),
 		);
 
 		setQuery('');
 		setIsOpen(true);
-		listbox.setActive(selected >= 0 ? selected : firstEnabled(all));
+
+		if (isPress) listbox.setActive(multiple ? -1 : selected, 'open');
+		else listbox.setActive(selected >= 0 ? selected : firstEnabled(all));
 	};
 
 	useOutsidePress(isOpen, [root], () => setIsOpen(false));
@@ -138,6 +145,7 @@ export const useListPicker = ({
 		active: listbox.active,
 		handleKeyDown,
 		isOpen,
+		isPointed: listbox.isPointed,
 		items,
 		query,
 		selected: all.filter(({ value }) => picked.has(value)),
@@ -149,11 +157,7 @@ export const useListPicker = ({
 			if (!root.current?.contains(event.relatedTarget)) setIsOpen(false);
 		},
 		handleClick: (event: MouseEvent) => {
-			// a press on an option, wherever in it: the list tells its place
-			const node = (event.target as Element).closest<HTMLElement>(
-				'[data-index]',
-			);
-			const option = shown[Number(node?.dataset.index)];
+			const option = shown[optionAt(event.target)];
 
 			if (option && !option.disabled) pick(option);
 		},
@@ -164,14 +168,17 @@ export const useListPicker = ({
 
 			isSpaceTaken.current = false;
 		},
+		handlePointerMove: (event: PointerEvent) =>
+			listbox.point(optionAt(event.target)),
 		search: (text: string) => {
 			// on the first option left, once the list is filtered: one filter per key
 			setQuery(text);
 			listbox.setActive(FIRST_OPTION);
 		},
-		toggle: () => {
+		toggle: (event: MouseEvent) => {
 			if (isOpen) close(false);
-			else open();
+			// the click that Enter and Space make of a button counts no press
+			else open(event.detail > 0);
 		},
 	};
 };

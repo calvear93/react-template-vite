@@ -2,6 +2,7 @@ import {
 	type ChangeEvent,
 	type KeyboardEvent,
 	type MouseEvent,
+	type PointerEvent,
 	type RefObject,
 	useEffect,
 	useId,
@@ -9,6 +10,7 @@ import {
 	useState,
 } from 'react';
 import { clamp } from '../../internal/clamp.ts';
+import { optionAt } from '../../internal/listbox/use-listbox.hook.ts';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
 import { useDebouncedCallback } from '../../internal/use-debounced-callback.hook.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
@@ -79,6 +81,8 @@ export const useCombobox = <T>({
 	// what the results in sight were found for: it is what they mark, whatever is typed since
 	const [searched, setSearched] = useState('');
 	const [active, setActive] = useState(-1);
+	// the mark is where the pointer moved: a tint, without the ring of the keys
+	const [isPointed, setIsPointed] = useState(false);
 	const [isOpen, setIsOpen] = useState(false);
 	const [note, setNote] = useState<ComboboxNote>('none');
 	const [isChecked, setIsChecked] = useState(false);
@@ -105,6 +109,7 @@ export const useCombobox = <T>({
 
 			setItems(found);
 			setSearched(query);
+			setIsPointed(false);
 			setActive(found.length > 0 ? 0 : -1);
 			setIsOpen(found.length > 0);
 			setNote(found.length > 0 ? 'none' : 'empty');
@@ -123,12 +128,14 @@ export const useCombobox = <T>({
 	// a search still on its way has nobody to answer to
 	useEffect(() => () => request.current?.abort(), []);
 
-	// the result the arrows reach is brought into view
+	// the result the arrows reach is brought into view; one under the pointer is in it
 	useEffect(() => {
+		if (isPointed) return;
+
 		list.current
 			?.querySelector('[aria-selected="true"]')
 			?.scrollIntoView({ block: 'nearest' });
-	}, [active, list]);
+	}, [active, isPointed, list]);
 
 	/** Closing also drops the pending search: a late answer never reopens the list. */
 	const close = () => {
@@ -204,6 +211,7 @@ export const useCombobox = <T>({
 			// the arrows wait for the results of what is typed
 			if (note === 'searching') return;
 
+			setIsPointed(false);
 			setActive(clamp(active + step, 0, items.length - 1));
 		} else if (step > 0 && query.length >= minLength) {
 			// ↓ on a closed box looks again for what it holds
@@ -233,12 +241,20 @@ export const useCombobox = <T>({
 	};
 
 	const handleListClick = (event: MouseEvent<HTMLDivElement>) => {
-		const option =
-			event.target instanceof Element
-				? event.target.closest<HTMLElement>('[role="option"]')
-				: null;
+		const item = items[optionAt(event.target)];
 
-		if (option) pick(items[Number(option.dataset.index)]);
+		if (item) pick(item);
+	};
+
+	const handlePointerMove = (event: PointerEvent) => {
+		const index = optionAt(event.target);
+
+		// the results of an older text are not to be taken
+		if (index < 0 || note === 'searching') return;
+		if (isPointed && index === active) return;
+
+		setIsPointed(true);
+		setActive(index);
 	};
 
 	return {
@@ -249,8 +265,10 @@ export const useCombobox = <T>({
 		handleChange,
 		handleKeyDown,
 		handleListClick,
+		handlePointerMove,
 		isChecked,
 		isOpen,
+		isPointed,
 		items,
 		note,
 		searched,

@@ -336,6 +336,10 @@ Shared conventions:
   transition, and is gone from the page once it ends; with reduced motion (the person's choice
   in the settings, or the system's) nothing moves and it is gone at once. Spinners and progress
   bars keep running.
+- **One mark in a list**: a list whose focus stays in its field (`SearchSelect`, `MultiSelect`,
+  `Combobox`, `CommandPalette`, the suggestions of an `EditableGrid`) marks one option, the one
+  Enter takes. The arrows and the pointer move the same mark: a tint, with the ring only when the
+  keys put it there. A `MultiSelect` opened with a press starts with none.
 - **Long lists**: the list of a `SearchSelect`, a `MultiSelect`, a `Combobox` or a
   `CommandPalette` with more than 100 options (and a `Tree` or a `TreeSelect` with more than 100
   rows in sight) draws the ones in sight and a few around them (the
