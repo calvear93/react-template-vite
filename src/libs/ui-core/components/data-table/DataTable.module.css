@@ -196,6 +196,8 @@
 
 		& th {
 			@container (width < 640px) {
+				/* as wide as its button: the width an app gives to a column is of the table */
+				flex-basis: content;
 				padding: 0;
 				background: none;
 				border: 0;
@@ -441,6 +443,8 @@
 			padding-block: var(--ui-space-8);
 			text-align: end;
 			border-block-end: 0;
+			/* the whole card, whatever the width of its column in the table */
+			min-inline-size: 100%;
 		}
 
 		&[data-kind='state'] {
