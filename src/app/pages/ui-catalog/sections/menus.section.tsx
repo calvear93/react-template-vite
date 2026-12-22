@@ -147,6 +147,9 @@ export const MenusSection = () => {
 				<Tooltip content='To the left' side='left'>
 					<Button variant='ghost'>Left</Button>
 				</Tooltip>
+				<Tooltip arrow={false} content='Only the bubble'>
+					<Button variant='ghost'>Without arrow</Button>
+				</Tooltip>
 			</Example>
 
 			<Example

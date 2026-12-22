@@ -5,12 +5,14 @@ import {
 	type ReactNode,
 	useEffect,
 	useId,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from 'react';
 import { cx } from '../../internal/cx.ts';
 import { Popup } from '../../internal/popup/Popup.tsx';
 import { takeEscape } from '../../internal/use-panel-dismiss.hook.ts';
+import { handOver, setOrigin, type Sight, sightOf } from './tooltip.motion.ts';
 import styles from './Tooltip.module.css';
 
 /** A hint that follows another one this soon shows at once: the person is reading hints. */
@@ -19,8 +21,11 @@ const WARM_FOR = 400;
 /** How long the pointer rests on a control before its hint shows. */
 const HOVER_DELAY = 300;
 
-/** When a hint that was in sight went away, whichever tooltip of the page it was. */
-const seen = { at: Number.NEGATIVE_INFINITY };
+/** The last hint in sight, whichever tooltip of the page it was: its bubble, and when it went away. */
+const seen: { at: number; bubble: HTMLElement | null } = {
+	at: Number.NEGATIVE_INFINITY,
+	bubble: null,
+};
 
 /** What opened the hint: the focus and a warm pointer at once, a cold pointer once it has rested. */
 type OpenedBy = 'focus' | 'hover' | 'warm';
@@ -29,8 +34,8 @@ type OpenedBy = 'focus' | 'hover' | 'warm';
  * A short hint on hover or keyboard focus of a control: it describes it (the
  * control is `aria-describedby` the hint, whether the bubble shows or not). The
  * bubble shows at once on focus and after a moment on hover (at once when another
- * hint was just in sight: moving along a row of them reads fluidly), can be
- * hovered itself, and goes away with Escape (taken for itself: a dialog around it
+ * hint was just in sight, and then it glides from where that one was: moving along
+ * a row of them reads fluidly), can be hovered itself, and goes away with Escape (taken for itself: a dialog around it
  * stays open), with a press on the control or when
  * the focus is elsewhere. It is drawn in the top layer, so no container clips it,
  * and takes the opposite side when it does not fit. Never the only place of
@@ -50,6 +55,7 @@ type OpenedBy = 'focus' | 'hover' | 'warm';
  * @returns the control with its tooltip
  */
 export const Tooltip = ({
+	arrow = true,
 	children,
 	className,
 	content,
@@ -59,6 +65,9 @@ export const Tooltip = ({
 }: TooltipProps) => {
 	const id = useId();
 	const anchor = useRef<HTMLSpanElement>(null);
+	const bubble = useRef<HTMLDivElement>(null);
+	// where the last hint was when this one was asked for: what it glides from
+	const last = useRef<Sight>(undefined);
 	// a press focuses the control too: that focus does not ask for the hint
 	const isPressed = useRef(false);
 	// the wait of a cold pointer: until it is over there is no bubble, nothing drawn nor placed
@@ -78,6 +87,7 @@ export const Tooltip = ({
 
 	const open = (by: OpenedBy) => {
 		forget();
+		last.current = sightOf(seen.bubble);
 		setOpenedBy(by);
 	};
 
@@ -95,6 +105,18 @@ export const Tooltip = ({
 		forget();
 		waiting.current = setTimeout(() => open('hover'), HOVER_DELAY);
 	};
+
+	// the popup is placed by now (its effect runs first): the bubble learns where it comes from
+	useLayoutEffect(() => {
+		const node = bubble.current;
+
+		if (!isShown || !node || !anchor.current) return;
+
+		setOrigin(node, anchor.current);
+		handOver(last.current, node);
+		last.current = undefined;
+		seen.bubble = node;
+	}, [isShown]);
 
 	// a control that leaves the page takes the hint it was waiting for with it
 	useEffect(() => () => clearTimeout(waiting.current), []);
@@ -172,10 +194,12 @@ export const Tooltip = ({
 				anchor={anchor}
 				aria-hidden
 				className={styles.content}
+				data-arrow={arrow || undefined}
 				data-opened-by={openedBy}
 				gap={0}
 				minHeight={0}
 				open={isShown}
+				ref={bubble}
 				side={side}
 			>
 				<span className={styles.bubble}>{content}</span>
@@ -189,6 +213,8 @@ export interface TooltipProps {
 	children: ReactElement<Pick<AriaAttributes, 'aria-describedby'>>;
 	/** The hint: a few words. */
 	content: ReactNode;
+	/** The bubble points at its control with an arrow; on by default. */
+	arrow?: boolean;
 	className?: string;
 	/** `false` when the hint only repeats the name of its control: it is not read again. */
 	describes?: boolean;

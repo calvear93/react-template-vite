@@ -16,6 +16,7 @@ import {
 	test,
 	vi,
 } from 'vitest';
+import { mockAnimations } from '../../__mocks__/animations.mock.ts';
 import { mockPopover } from '../../__mocks__/popover.mock.ts';
 import { Dialog } from '../dialog/Dialog.tsx';
 import { Tooltip } from './Tooltip.tsx';
@@ -181,6 +182,30 @@ describe(Tooltip, () => {
 		expect(bubbles()).toBe(1);
 	});
 
+	test('points at its control with an arrow, unless told not to', async () => {
+		render(
+			<>
+				<Tooltip content='Uno'>
+					<button type='button'>Primero</button>
+				</Tooltip>
+				<Tooltip arrow={false} content='Dos'>
+					<button type='button'>Segundo</button>
+				</Tooltip>
+			</>,
+		);
+
+		const boxOf = (hint: string) =>
+			screen.getAllByText(hint).at(-1)?.parentElement?.dataset;
+
+		await userEvent.tab();
+
+		expect(boxOf('Uno')).toHaveProperty('arrow');
+
+		await userEvent.tab();
+
+		expect(boxOf('Dos')).not.toHaveProperty('arrow');
+	});
+
 	test('draws its bubble in the top layer, for the eyes only', async () => {
 		const popover = mockPopover();
 
@@ -303,6 +328,44 @@ describe(Tooltip, () => {
 		pass(WAIT);
 
 		expect(opened()).toBe('hover');
+	});
+
+	test('takes the bubble over from the control beside it, and from none once that one left', async () => {
+		const animations = mockAnimations();
+
+		render(
+			<>
+				<Tooltip content='Uno'>
+					<button type='button'>Primero</button>
+				</Tooltip>
+				<Tooltip content='Dos'>
+					<button type='button'>Segundo</button>
+				</Tooltip>
+			</>,
+		);
+
+		const [first, second] = screen.getAllByRole('button');
+		const stateOf = (hint: string) =>
+			screen.getAllByText(hint).at(-1)?.parentElement?.dataset;
+
+		fireEvent.mouseEnter(first);
+		pass(WAIT);
+
+		expect(stateOf('Uno')).not.toHaveProperty('gliding');
+
+		fireEvent.mouseLeave(first);
+		fireEvent.mouseEnter(second);
+
+		expect(stateOf('Dos')).toHaveProperty('gliding');
+		expect(stateOf('Uno')).toHaveProperty('handed');
+
+		await act(() => animations.finish());
+		fireEvent.mouseLeave(second);
+		await act(() => animations.finish());
+		fireEvent.mouseEnter(first);
+
+		expect(stateOf('Uno')).not.toHaveProperty('gliding');
+		expect(stateOf('Uno')).not.toHaveProperty('handed');
 	});
 
 	test.each([
