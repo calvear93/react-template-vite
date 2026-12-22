@@ -83,12 +83,12 @@ with its edge and what leaves do not.
 
 **Glass.** What floats over the page lets a little of it through, blurred: the bar of
 `AppShell` (the page scrolls under it) and its side bar, a panel afloat over the page; menus and
-every other popup; toasts and tooltips; the panel of a dialog and of a drawer, and the page
+every other popup; toasts; the panel of a dialog and of a drawer, and the page
 behind them (out of focus, hardly). It is one material in the tokens (`--ui-material-bar`,
 `--ui-material-popup`, `--ui-material-panel`: how much of its own color a surface keeps;
 `--ui-material-filter`, `--ui-material-veil`, `--ui-material-edge`), mixed by each of those
-components with its own surface. Cards, fields and tables are never glass. Behind it all the
-shell breathes a little of the color of the app into the page (`--ui-material-glow`): what the
+components with its own surface. Cards, fields, tables and tooltips are never glass. Behind it
+all the shell breathes a little of the color of the app into the page (`--ui-material-glow`): what the
 glass has to show. Glass and glow turn themselves off — the tokens become opaque, no component
 has a rule for it — with more contrast (`data-contrast='more'`), when the system asks for less
 transparency, with forced colors and in a browser without `backdrop-filter`; a pure black page

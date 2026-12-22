@@ -1,7 +1,7 @@
 /* The bubble hangs from its control in the top layer (a Popup): no container clips it. Its
-   box is transparent and touches the control (its padding is the gap), so the pointer can
-   travel onto the bubble without the tooltip going away. It comes in softly from the side of
-   its control and fades away. Whoever wraps it may set --ui-tooltip-gap (the distance) and
+   box is transparent, without the glass of a Popup, and touches the control (its padding is
+   the gap), so the pointer can travel onto the bubble without the tooltip going away. It comes
+   in softly from the side of its control and fades away. Whoever wraps it may set --ui-tooltip-gap (the distance) and
    --ui-tooltip-display (none: no bubble here). */
 @layer ui.components {
 	@keyframes appear {
@@ -30,6 +30,7 @@
 			background: none;
 			border: 0;
 			box-shadow: none;
+			backdrop-filter: none;
 			animation: appear var(--ui-duration-normal) var(--ui-easing-default)
 				backwards;
 			max-inline-size: min(272px, calc(100vw - 16px));
@@ -67,14 +68,9 @@
 		text-align: center;
 		text-transform: none;
 		overflow-wrap: anywhere;
-		background-color: color-mix(
-			in srgb,
-			var(--ui-color-foreground) var(--ui-material-panel),
-			transparent
-		);
+		background-color: var(--ui-color-foreground);
 		border-radius: var(--ui-radius-base);
 		box-shadow: var(--ui-shadow-md);
-		backdrop-filter: var(--ui-material-filter);
 		font-variant-numeric: normal;
 
 		@media (forced-colors: active) {
