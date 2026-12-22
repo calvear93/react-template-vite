@@ -4,7 +4,7 @@ import { routes } from './app.routes.tsx';
 
 // creates a router
 const Router = createRouter({
-	loading: <Loading size='lg' />,
+	loading: <Loading fill='screen' size='lg' />,
 	options: { basename: import.meta.env.BASE_URL },
 	routes: routes.app,
 });

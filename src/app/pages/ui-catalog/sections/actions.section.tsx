@@ -336,13 +336,13 @@ export const ActionsSection = () => {
 
 			<Example
 				layout='stack'
-				note='The drawing of a Spinner is one of twelve, in two tones: the one that keeps contrast and the accent. pulse is the one of the kit; ring, the arc it had. Inside a button both are the color of its text.'
+				note='The drawing of a loader is one of seven, in two tones: the one that keeps contrast and the signature. core is the one of a control, drops the one of an area, and any of them does for both. Inside a button both tones are the color of its text.'
 				title='Spinner: variants'
 			>
 				<div className={styles.variants}>
 					{SPINNER_VARIANTS.map((variant) => (
 						<div className={styles.variant} key={variant}>
-							{/* a catalog of drawings: one voice saying «Loading» thirty-six times is none */}
+							{/* a catalog of drawings: one voice saying «Loading» twenty-one times is none */}
 							<div aria-hidden className={styles.sizes}>
 								<Spinner role={undefined} variant={variant} />
 								<Spinner
@@ -372,10 +372,20 @@ export const ActionsSection = () => {
 
 			<Example
 				layout='stack'
-				note='Loading for an area or a page that loads: a mark with an arc going around it. When the wait grows long the text changes to say it is still loading; here the changes come at 1, 2.5 and 5 s instead of 4, 10 and 20.'
+				note='Loading for an area or a page that loads: the drops of the kit, or any other variant. When the wait grows long the text changes to say it is still loading; here the changes come at 1, 2.5 and 5 s instead of 4, 10 and 20.'
 				title='Loading'
 			>
-				<Loading label='Loading orders' messages={false} />
+				<div className={styles.variants}>
+					{SPINNER_VARIANTS.map((variant) => (
+						<Loading
+							key={variant}
+							label={variant}
+							messages={false}
+							role={undefined}
+							variant={variant}
+						/>
+					))}
+				</div>
 				<Separator />
 				<LongWaitExample />
 			</Example>

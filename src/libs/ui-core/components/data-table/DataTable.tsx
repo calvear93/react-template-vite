@@ -587,7 +587,7 @@ const TableArea = <Row,>({
 
 			{isReloading && (
 				<div aria-hidden className={styles.veil}>
-					<Spinner label={loadingLabel} />
+					<Spinner label={loadingLabel} size='md' variant='drops' />
 				</div>
 			)}
 		</div>

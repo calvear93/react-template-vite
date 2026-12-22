@@ -56,9 +56,9 @@ describe(ActionsSection, () => {
 			screen.getByRole('region', { name: 'Spinner: variants' }),
 		);
 
-		expect(variants.getByText('pulse')).toBeInTheDocument();
-		expect(variants.getByText('ring')).toBeInTheDocument();
-		expect(variants.getByText('flip')).toBeInTheDocument();
+		expect(variants.getByText('core')).toBeInTheDocument();
+		expect(variants.getByText('drops')).toBeInTheDocument();
+		expect(variants.getByText('ripple')).toBeInTheDocument();
 		expect(
 			variants.getByRole('button', { name: 'Save changes' }),
 		).toHaveAttribute('aria-busy', 'true');
@@ -77,7 +77,8 @@ describe(ActionsSection, () => {
 			loaders.getByRole('button', { name: 'Repeat the wait' }),
 		);
 
-		expect(loaders.getAllByText('Loading orders')).toHaveLength(2);
+		expect(loaders.getByText('drops')).toBeInTheDocument();
+		expect(loaders.getByText('Loading orders')).toBeInTheDocument();
 
 		await act(() => vi.advanceTimersByTimeAsync(1000));
 

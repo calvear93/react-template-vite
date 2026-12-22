@@ -7,6 +7,8 @@ import {
 } from 'react';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { cx } from '../../internal/cx.ts';
+import { LoaderMark } from '../../internal/loader-mark/LoaderMark.tsx';
+import { type SpinnerVariant } from '../spinner/spinner.variants.ts';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
 import {
 	type LoadingMessage,
@@ -15,9 +17,6 @@ import {
 	nextLoadingChange,
 } from './loading.model.ts';
 import styles from './Loading.module.css';
-
-/** The track the arc goes around: the square of the mark, a little apart from it. */
-const ORBIT = { height: 45, rx: 12.9, width: 45, x: 1.5, y: 1.5 };
 
 /** How long the text that leaves stays, in ms: more than its transition takes. */
 const LEAVE_MS = 600;
@@ -63,17 +62,19 @@ const useLoadingText = (
 };
 
 /**
- * An area or a page is loading: a mark with an arc going around it, and what is
- * loading in words. When the wait grows longer than usual, the text changes to say it
+ * An area or a page is loading: a drawing (`variant`, one of `SPINNER_VARIANTS`,
+ * `drops` by default) and what is loading in words. When the wait grows longer than usual, the text changes to say it
  * is still loading (`messages`, three by default, in the language of the page), each
- * one taking the place of the one before. `mark` puts the logo of the app in the
- * orbit. For a short wait inside a control use a `Spinner`; for content that reloads,
+ * one taking the place of the one before. `mark` puts the logo of the app in
+ * its place, with a light going around it. For a short wait inside a control use a `Spinner`; for content that reloads,
  * a `LoadingOverlay`.
  *
  * @example
  * ```tsx
  * <Loading label='Loading orders' />
+ * <Loading variant='orbits' />
  * <Loading mark={<img alt='' src={logo} />} size='lg' />
+ * <Loading fill='screen' size='lg' />
  * <Loading messages={[{ after: 3000, text: 'Reading the file' }]} />
  * ```
  *
@@ -81,11 +82,13 @@ const useLoadingText = (
  */
 export const Loading = ({
 	className,
+	fill,
 	label: given,
 	mark,
 	messages: givenMessages,
 	showLabel = true,
 	size = 'md',
+	variant = 'drops',
 	...props
 }: LoadingProps) => {
 	const texts = useTexts().loading;
@@ -114,21 +117,19 @@ export const Loading = ({
 	return (
 		<div
 			className={cx(styles.root, className)}
+			data-fill={fill}
 			data-size={size}
 			role='status'
 			{...props}
 		>
-			<span aria-hidden='true' className={styles.mark}>
-				<svg
-					className={styles.orbit}
-					focusable='false'
-					viewBox='0 0 48 48'
-				>
-					<rect className={styles.track} {...ORBIT} />
-					<rect className={styles.arc} pathLength={100} {...ORBIT} />
-				</svg>
-				{mark ?? <span className={styles.tile} />}
-			</span>
+			{mark === undefined ? (
+				<LoaderMark variant={variant} />
+			) : (
+				<span aria-hidden='true' className={styles.mark}>
+					<LoaderMark className={styles.orbit} variant='squircle' />
+					{mark}
+				</span>
+			)}
 
 			{showLabel ? (
 				<span className={styles.message}>
@@ -159,9 +160,15 @@ export const Loading = ({
 };
 
 export interface LoadingProps extends Omit<ComponentProps<'div'>, 'children'> {
+	/**
+	 * Takes the height of its place and stands in the middle of it: `screen` when nothing
+	 * else shows yet, `page` for the content of a page under its header. Without it, it is
+	 * as tall as what it draws.
+	 */
+	fill?: 'page' | 'screen';
 	/** What is loading, in words. Default: «Loading», in the language of the page. */
 	label?: string;
-	/** What sits in the orbit, as decoration: the logo of the app. Default: a plain tile. */
+	/** The logo of the app, as decoration, a light going around it: it takes the place of the `variant`. */
 	mark?: ReactNode;
 	/**
 	 * What it says as the wait grows longer, each from its `after` (ms) on. `false`
@@ -172,4 +179,6 @@ export interface LoadingProps extends Omit<ComponentProps<'div'>, 'children'> {
 	showLabel?: boolean;
 	/** `md` for an area of a page, `lg` for a whole page. */
 	size?: 'lg' | 'md';
+	/** Its drawing: one of `SPINNER_VARIANTS`. */
+	variant?: SpinnerVariant;
 }

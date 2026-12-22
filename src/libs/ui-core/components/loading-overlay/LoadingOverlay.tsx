@@ -46,7 +46,7 @@ export const LoadingOverlay = ({
 					data-leaving={isLeaving || undefined}
 					ref={veil}
 				>
-					<Spinner label={label} />
+					<Spinner label={label} size='md' variant='drops' />
 				</div>
 			)}
 		</div>

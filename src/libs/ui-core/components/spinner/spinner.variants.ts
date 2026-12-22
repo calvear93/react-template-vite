@@ -1,20 +1,16 @@
 /**
- * The drawings a spinner has, the first the one of the kit: `pulse`, a ring that beats
- * while another grows inside it. `ring` is the arc on its track the kit had alone.
+ * The drawings a loader has, each for a control or for an area. `core`, a dot that sends
+ * out waves, is the one of a `Spinner`; `drops`, two drops that melt into one, the one of
+ * a `Loading`.
  */
 export const SPINNER_VARIANTS = [
-	'pulse',
-	'ring',
-	'dual',
-	'orbit',
-	'comet',
-	'dotted',
+	'core',
+	'drops',
+	'spokes',
+	'orbits',
+	'squircle',
+	'lens',
 	'ripple',
-	'dots',
-	'swap',
-	'bars',
-	'square',
-	'flip',
 ] as const;
 
 export type SpinnerVariant = (typeof SPINNER_VARIANTS)[number];

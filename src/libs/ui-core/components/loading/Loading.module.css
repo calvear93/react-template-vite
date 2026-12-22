@@ -1,10 +1,4 @@
 @layer ui.components {
-	@keyframes orbit {
-		to {
-			stroke-dashoffset: -100;
-		}
-	}
-
 	@keyframes enter {
 		from {
 			translate: 0 0.6em;
@@ -21,6 +15,7 @@
 
 	.root {
 		--ui-loading-mark: 36px;
+		--ui-loader-size: 56px;
 
 		display: flex;
 		flex-direction: column;
@@ -34,55 +29,43 @@
 
 		&[data-size='lg'] {
 			--ui-loading-mark: 64px;
+			--ui-loader-size: 96px;
 
 			gap: var(--ui-space-24);
 			padding-block: var(--ui-space-48);
 			font-size: var(--ui-font-size-16);
 		}
+
+		&[data-fill='screen'] {
+			min-block-size: 100dvh;
+		}
+
+		/* what the header of the page and the one of the app leave, more or less */
+		&[data-fill='page'] {
+			min-block-size: 60dvh;
+		}
 	}
 
-	/* the mark in the middle of its orbit, which is half as wide again */
+	/* the logo of the app in the middle of the light that goes around it */
 	.mark {
 		position: relative;
 		display: grid;
 		flex: none;
 		place-items: center;
-		inline-size: calc(var(--ui-loading-mark) * 1.5);
-		block-size: calc(var(--ui-loading-mark) * 1.5);
-	}
+		inline-size: var(--ui-loader-size);
+		block-size: var(--ui-loader-size);
 
-	.orbit {
-		position: absolute;
-		inset: 0;
-		inline-size: 100%;
-		block-size: 100%;
-		overflow: visible;
-		fill: none;
-		stroke-width: 2.5;
-	}
-
-	.track {
-		stroke: var(--ui-color-secondary);
-	}
-
-	/* a quarter of the track, going around it: the lengths are of the 100 of pathLength */
-	.arc {
-		animation: orbit 1.7s linear infinite;
-		stroke: var(--ui-color-primary);
-		stroke-dasharray: 24 76;
-		stroke-linecap: round;
-
-		:root[data-motion='reduce'] & {
-			animation-duration: 5.1s;
+		& > :not(.orbit) {
+			max-inline-size: var(--ui-loading-mark);
+			max-block-size: var(--ui-loading-mark);
 		}
 	}
 
-	/* what stands in the orbit when the app gives no mark of its own */
-	.tile {
-		inline-size: var(--ui-loading-mark);
-		block-size: var(--ui-loading-mark);
-		background-color: var(--ui-color-primary);
-		border-radius: 20%;
+	.orbit {
+		--ui-loader-weight: 0.75;
+
+		position: absolute;
+		inset: 0;
 	}
 
 	/* the text that leaves and the one that comes share the place; two lines are kept

@@ -28,6 +28,19 @@ describe(Loading, () => {
 		expect(screen.getByRole('status')).toHaveTextContent('Cargando');
 	});
 
+	test('takes the height of its place only when asked', () => {
+		const { rerender } = render(<Loading label={LABEL} />);
+
+		expect(screen.getByRole('status')).not.toHaveAttribute('data-fill');
+
+		rerender(<Loading fill='screen' label={LABEL} />);
+
+		expect(screen.getByRole('status')).toHaveAttribute(
+			'data-fill',
+			'screen',
+		);
+	});
+
 	test('says the label given and takes a class and a size', () => {
 		render(<Loading className='extra' label={LABEL} size='lg' />);
 
@@ -38,8 +51,21 @@ describe(Loading, () => {
 		expect(loading).toHaveAttribute('data-size', 'lg');
 	});
 
+	test('is drawn as drops, or as the variant asked for', () => {
+		const { rerender } = render(<Loading />);
+		const drawn = () => screen.getByRole('status').innerHTML;
+
+		expect(drawn()).toContain('data-variant="drops"');
+
+		rerender(<Loading variant='orbits' />);
+
+		expect(drawn()).toContain('data-variant="orbits"');
+	});
+
 	test('puts the mark of the app in its orbit, as decoration', () => {
-		render(<Loading mark={<img alt='' src='/logo.svg' />} />);
+		render(
+			<Loading mark={<img alt='' src='/logo.svg' />} variant='lens' />,
+		);
 
 		expect(
 			screen.getByRole('presentation', { hidden: true }),

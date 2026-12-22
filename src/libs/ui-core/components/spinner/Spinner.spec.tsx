@@ -32,12 +32,12 @@ describe(Spinner, () => {
 		expect(spinner).toHaveClass('extra');
 	});
 
-	test('is the pulse of the kit, small and in the tones of the app, when nothing is asked', () => {
+	test('is the core of the kit, small and in the tones of the app, when nothing is asked', () => {
 		render(<Spinner />);
 
 		const spinner = screen.getByRole('status');
 
-		expect(spinner).toHaveAttribute('data-variant', 'pulse');
+		expect(spinner).toHaveAttribute('data-variant', 'core');
 		expect(spinner).toHaveAttribute('data-size', 'sm');
 		expect(spinner).toHaveAttribute('data-tone', 'brand');
 	});

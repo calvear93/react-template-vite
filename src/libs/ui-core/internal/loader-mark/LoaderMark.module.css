@@ -1,0 +1,315 @@
+/*
+ * The seven drawings of a loader, on two tones: the one that keeps contrast and the signature.
+ * `ripple` follows a loader of the CSS Loaders catalog (https://cssloaders.github.io — MIT,
+ * Copyright (c) 2021 CSS Loaders).
+ */
+@layer ui.components {
+	@keyframes turn {
+		to {
+			rotate: 360deg;
+		}
+	}
+
+	@keyframes fade {
+		from {
+			opacity: 1;
+		}
+
+		to {
+			opacity: 0.16;
+		}
+	}
+
+	/* a plain length: a browser does not interpolate this property from a calc() of numbers */
+	@keyframes run {
+		from {
+			stroke-dashoffset: 0;
+		}
+
+		to {
+			stroke-dashoffset: -100px;
+		}
+	}
+
+	@keyframes breathe {
+		50% {
+			scale: 0.68;
+		}
+	}
+
+	@keyframes wave {
+		from {
+			scale: 0.3;
+			opacity: 0.55;
+		}
+
+		to {
+			scale: 1;
+			opacity: 0;
+		}
+	}
+
+	@keyframes ripple {
+		from {
+			scale: 0;
+			opacity: 1;
+		}
+
+		to {
+			scale: 1;
+			opacity: 0;
+		}
+	}
+
+	/* from its side to the middle and back (--ui-loader-side) */
+	@keyframes meet {
+		0%,
+		100% {
+			transform: translateX(var(--ui-loader-side));
+		}
+
+		50% {
+			transform: translateX(0) scale(1.15);
+		}
+	}
+
+	.root {
+		--ui-loader-color: var(--ui-color-control-checked);
+		--ui-loader-accent: var(--ui-color-accent);
+		--ui-loader-slow: 1;
+
+		position: relative;
+		display: block;
+		flex: none;
+		inline-size: var(--ui-loader-size, var(--ui-size-icon-sm));
+		block-size: var(--ui-loader-size, var(--ui-size-icon-sm));
+
+		/* its shapes are fills, which forced colors would take away */
+		@media (forced-colors: active) {
+			--ui-loader-color: CanvasText;
+			--ui-loader-accent: CanvasText;
+
+			forced-color-adjust: none;
+		}
+
+		/* on a surface of a color the brand would not show: the color of the text */
+		&[data-tone='current'] {
+			@media (forced-colors: none) {
+				--ui-loader-color: currentcolor;
+				--ui-loader-accent: currentcolor;
+			}
+		}
+
+		:root[data-motion='reduce'] & {
+			--ui-loader-slow: 3;
+		}
+
+		& > svg {
+			display: block;
+			inline-size: 100%;
+			block-size: 100%;
+			overflow: visible;
+			fill: none;
+		}
+	}
+
+	/* core: a dot that breathes and sends out waves */
+	.wave {
+		position: absolute;
+		inset: 0;
+		background-color: var(--ui-loader-color);
+		border-radius: var(--ui-radius-full);
+		animation: wave calc(2.4s * var(--ui-loader-slow))
+			cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+
+		& + & {
+			background-color: var(--ui-loader-accent);
+			animation-delay: calc(-1.2s * var(--ui-loader-slow));
+		}
+	}
+
+	.dot {
+		position: absolute;
+		inset: 31%;
+		background-color: var(--ui-loader-color);
+		border-radius: var(--ui-radius-full);
+		animation: breathe calc(2.4s * var(--ui-loader-slow)) ease-in-out
+			infinite;
+	}
+
+	/* drops: two drops that melt into one and part, turning */
+	.pair {
+		transform-origin: 50px 50px;
+		animation: turn calc(3.2s * var(--ui-loader-slow)) linear infinite;
+	}
+
+	.drop {
+		--ui-loader-side: -27px;
+
+		transform-origin: 50px 50px;
+		animation: meet calc(1.6s * var(--ui-loader-slow)) ease-in-out infinite;
+		fill: var(--ui-loader-color);
+
+		& + & {
+			--ui-loader-side: 27px;
+
+			fill: var(--ui-loader-accent);
+		}
+	}
+
+	/* spokes: eight capsules in a circle that fade one after the other */
+	.spoke {
+		position: absolute;
+		background-color: var(--ui-loader-color);
+		border-radius: var(--ui-radius-full);
+		transform-origin: 50% 166.67%;
+		opacity: 0.16;
+		animation: fade calc(0.88s * var(--ui-loader-slow)) linear
+			calc(
+				(var(--ui-loader-index) - 8) * 0.11s * var(--ui-loader-slow)
+			)
+			infinite;
+		inset-block-start: 0;
+		inset-inline-start: 44%;
+		inline-size: 12%;
+		block-size: 30%;
+		rotate: calc(var(--ui-loader-index) * 45deg);
+	}
+
+	/* orbits: the two ellipses of the logo, a light going around each */
+	.orbits {
+		--ui-loader-line: calc(34px * var(--ui-loader-weight, 1));
+
+		& .track,
+		& .light {
+			stroke: var(--ui-loader-color);
+			stroke-width: var(--ui-loader-line);
+		}
+
+		& .track {
+			opacity: 0.2;
+		}
+
+		& .light {
+			animation: run calc(1.6s * var(--ui-loader-slow)) linear infinite;
+			stroke-dasharray: 30 70;
+			stroke-linecap: round;
+		}
+
+		& .second > * {
+			animation-delay: calc(-0.8s * var(--ui-loader-slow));
+			stroke: var(--ui-loader-accent);
+		}
+	}
+
+	.nucleus {
+		transform-origin: 256px 256px;
+		animation: breathe calc(1.6s * var(--ui-loader-slow)) ease-in-out
+			infinite;
+		fill: var(--ui-loader-color);
+	}
+
+	/* squircle: the outline of an icon, a light with a tail going around it */
+	.squircle {
+		--ui-loader-line: calc(36px * var(--ui-loader-weight, 1));
+
+		& path {
+			stroke: var(--ui-loader-color);
+			stroke-width: var(--ui-loader-line);
+			stroke-linecap: round;
+		}
+
+		& .track {
+			opacity: 0.16;
+		}
+
+		& .tail,
+		& .middle,
+		& .head {
+			animation: run calc(1.5s * var(--ui-loader-slow)) linear infinite;
+			stroke-dasharray: 34 66;
+		}
+
+		& .tail {
+			opacity: 0.25;
+		}
+
+		& .middle {
+			opacity: 0.4;
+			animation-delay: calc(-0.15s * var(--ui-loader-slow));
+			stroke-dasharray: 24 76;
+		}
+
+		& .head {
+			animation-delay: calc(-0.33s * var(--ui-loader-slow));
+			stroke-dasharray: 12 88;
+		}
+	}
+
+	/* lens: a disc of glass, the two tones turning under it */
+	.lens {
+		overflow: hidden;
+		background-color: color-mix(
+			in srgb,
+			var(--ui-loader-color) 14%,
+			transparent
+		);
+		border-radius: var(--ui-radius-full);
+		isolation: isolate;
+
+		&:before,
+		&:after {
+			position: absolute;
+			border-radius: var(--ui-radius-full);
+			content: '';
+		}
+
+		&:before {
+			inset: -12%;
+			background: conic-gradient(
+				transparent 5%,
+				var(--ui-loader-accent) 45%,
+				var(--ui-loader-color) 82%,
+				transparent 96%
+			);
+			filter: blur(calc(var(--ui-loader-size, 16px) * 0.07));
+			animation: turn calc(1.4s * var(--ui-loader-slow)) linear infinite;
+		}
+
+		&:after {
+			inset: 0;
+			background: radial-gradient(
+				60% 40% at 50% 12%,
+				rgb(255, 255, 255, 0.6),
+				transparent
+			);
+			box-shadow:
+				inset 0 0 0 1px
+					color-mix(in srgb, var(--ui-loader-color) 45%, transparent),
+				inset 0 calc(var(--ui-loader-size, 16px) * -0.08)
+					calc(var(--ui-loader-size, 16px) * 0.14)
+					rgb(255, 255, 255, 0.3);
+		}
+	}
+
+	/* ripple: two waves that spread and fade, one after the other */
+	.ripple {
+		&:before,
+		&:after {
+			position: absolute;
+			inset: 0;
+			box-sizing: border-box;
+			border: max(2px, calc(var(--ui-loader-size, 16px) / 9)) solid
+				var(--ui-loader-color);
+			border-radius: var(--ui-radius-full);
+			animation: ripple calc(1.4s * var(--ui-loader-slow))
+				cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+			content: '';
+		}
+
+		&:after {
+			border-color: var(--ui-loader-accent);
+			animation-delay: calc(-0.7s * var(--ui-loader-slow));
+		}
+	}
+}

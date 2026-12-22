@@ -119,7 +119,7 @@ describe(Button, () => {
 
 			const button = screen.getByRole('button', { name: 'Save' });
 
-			expect(button.innerHTML).toContain('data-variant="pulse"');
+			expect(button.innerHTML).toContain('data-variant="core"');
 			expect(button.innerHTML).toContain('data-tone="current"');
 			expect(screen.queryByRole('status')).not.toBeInTheDocument();
 		});

@@ -75,7 +75,6 @@ export const AsyncSection = ({
 		fallback ??
 		{
 			brand: <Loading label={texts.loading} />,
-			spinner: <Spinner block label={texts.loading} showLabel />,
 			skeleton: (
 				<div className={styles.skeleton}>
 					{Array.from({ length: skeletonLines }, (_, index) => (
@@ -89,6 +88,15 @@ export const AsyncSection = ({
 						{texts.loading}
 					</VisuallyHidden>
 				</div>
+			),
+			spinner: (
+				<Spinner
+					block
+					label={texts.loading}
+					showLabel
+					size='md'
+					variant='drops'
+				/>
 			),
 		}[loader];
 

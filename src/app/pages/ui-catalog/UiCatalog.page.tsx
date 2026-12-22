@@ -78,7 +78,7 @@ export const UiCatalogPage = () => {
 					/>
 
 					{/* the spinner says “Loading” in the language of the page */}
-					<Suspense fallback={<Loading />}>
+					<Suspense fallback={<Loading fill='page' />}>
 						<current.Component />
 					</Suspense>
 				</Page>
