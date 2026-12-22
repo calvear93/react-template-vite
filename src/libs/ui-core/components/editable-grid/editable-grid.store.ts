@@ -634,7 +634,9 @@ export const createGridStore = (
 				if (target) marks.set(target.id, error.message);
 			}
 
-			apply(state.rows, { errors: marks.size > 0 ? marks : NO_ERRORS });
+			// not a change of the rows: what is being typed, and its suggestions, go on
+			state = { ...state, errors: marks.size > 0 ? marks : NO_ERRORS };
+			emit();
 		},
 		/**
 		 * What a row draws of the selection, as one number (see `rowMask`).

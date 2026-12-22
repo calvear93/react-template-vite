@@ -406,6 +406,31 @@ describe(createGridStore, () => {
 		expect(store.totals().errors).toBe(0);
 	});
 
+	test('keeps the suggestions open while it marks: only a change of several rows closes them', () => {
+		const { store } = build();
+		const suggesting = {
+			listId: 'list',
+			active: 'list-0',
+			key: 'code' as const,
+			row: 0,
+		};
+
+		store.setSuggesting(suggesting);
+
+		const before = store.bulk();
+
+		store.markErrors([{ message: 'Sin stock', row: 2 }]);
+		store.markErrors([]);
+
+		expect(store.bulk()).toBe(before);
+		expect(store.viewOf(0)?.suggesting).toStrictEqual(suggesting);
+
+		store.setRows([{ code: 'A1' }]);
+
+		expect(store.bulk()).toBeGreaterThan(before);
+		expect(store.viewOf(0)?.suggesting).toBeUndefined();
+	});
+
 	test('marks many rows by where they came from: the first one each error names, by the keys it gives', () => {
 		const TOTAL = 2000;
 		let reads = 0;

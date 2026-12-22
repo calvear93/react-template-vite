@@ -110,6 +110,38 @@ describe('EditableGrid suggestions', () => {
 	});
 
 	// tests
+	test('keeps the search and the list when the rows are marked meanwhile', async () => {
+		const search = vi.fn<Search>(
+			() =>
+				new Promise((resolve) => {
+					setTimeout(() => resolve(ITEMS), 300);
+				}),
+		);
+		const { grid, cell } = build({ search });
+		const code = cell(1, 'Código');
+		const mark = () => {
+			act(() => {
+				grid.markErrors([{ message: 'Falta la cantidad', row: 1 }]);
+			});
+		};
+
+		typeIn(code, '2003');
+		await wait(100);
+		// while the typing rests, while the search is under way, and with the list open
+		mark();
+		await wait(200);
+		mark();
+		await wait(300);
+
+		expect(search).toHaveBeenCalledOnce();
+		expect(options()).toHaveLength(ITEMS.length);
+
+		mark();
+
+		expect(options()).toHaveLength(ITEMS.length);
+		expect(code).toHaveAttribute(EXPANDED, 'true');
+	});
+
 	test('asks once the typing stops, for the text the cell has by then', async () => {
 		const { cell, search } = build();
 		const code = cell(1, 'Código');
