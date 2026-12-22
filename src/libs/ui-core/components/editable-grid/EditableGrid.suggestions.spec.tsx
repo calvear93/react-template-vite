@@ -399,4 +399,31 @@ describe('EditableGrid suggestions', () => {
 		expect(onPick).not.toHaveBeenCalled();
 		expect(code).toHaveValue('2003');
 	});
+
+	test('forgets the option of the arrows once the pointer moves the mark', async () => {
+		const { cell, onPick } = build();
+		const code = cell(1, 'Código');
+
+		typeIn(code, '2003');
+		await wait();
+		press(code, 'ArrowDown');
+		fireEvent.pointerMove(suggestions()[2]);
+		press(code, 'Tab');
+
+		expect(onPick).not.toHaveBeenCalled();
+		expect(code).toHaveValue('2003');
+	});
+
+	test('takes with Tab the option of the arrows walked after the pointer', async () => {
+		const { cell, onPick } = build();
+		const code = cell(1, 'Código');
+
+		typeIn(code, '2003');
+		await wait();
+		fireEvent.pointerMove(suggestions()[0]);
+		press(code, 'ArrowDown');
+		press(code, 'Tab');
+
+		expect(onPick).toHaveBeenCalledWith(ITEMS[1]);
+	});
 });

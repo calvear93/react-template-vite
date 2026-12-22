@@ -21,7 +21,7 @@ export interface GridSuggestionList {
 	active: number;
 	anchor: RefObject<HTMLInputElement | null>;
 	column: GridColumn;
-	/** The arrows walked the list: only then Tab takes an option. */
+	/** The arrows chose the option marked: only then Tab takes it. */
 	hasMoved: boolean;
 	/** The mark is where the pointer moved: a tint, without the ring of the arrows. */
 	isPointed: boolean;
@@ -99,8 +99,8 @@ export const useGridSuggestions = ({
 		setList({
 			...current,
 			active,
-			// the pointer resting on the list does not make Tab take an option
-			hasMoved: current.hasMoved || !isPointed,
+			// one the pointer marked was not chosen: Tab does not take it
+			hasMoved: !isPointed,
 			isPointed,
 		});
 		store.setSuggesting({
