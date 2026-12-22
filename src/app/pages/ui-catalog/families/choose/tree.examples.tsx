@@ -16,6 +16,7 @@ export const TreeExample = () => {
 			<Tree
 				defaultExpanded={['S00-T98', 'S30-S39']}
 				label='ICD-10 chapters'
+				loadChildren={loadChapter}
 				nodes={ICD10}
 				onValueChange={setCode}
 				selectable

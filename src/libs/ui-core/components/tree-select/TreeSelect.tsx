@@ -15,6 +15,7 @@ import { Popup } from '../../internal/popup/Popup.tsx';
 import { useControllableState } from '../../internal/use-controllable-state.hook.ts';
 import { useFormReset } from '../../internal/use-form-reset.hook.ts';
 import { Button } from '../button/Button.tsx';
+import { Highlight } from '../highlight/Highlight.tsx';
 import { type TreeNode } from '../tree/tree.model.ts';
 import { Tree } from '../tree/Tree.tsx';
 import { useTreeSelect } from './tree-select.hook.ts';
@@ -23,6 +24,9 @@ import picker from '../../internal/listbox/ListPicker.module.css';
 import styles from './TreeSelect.module.css';
 
 const NONE: readonly string[] = [];
+
+/** The width of the tree under a narrow field: its labels are long, and indented. */
+const MIN_WIDTH = 384;
 
 /** The values as the field keeps them: a list, of one or of several. */
 const toList = (value: string | readonly string[] | undefined) => {
@@ -106,7 +110,7 @@ const Summary = ({
 	</>
 );
 
-/** The search box above the tree: what is typed leaves the matches, ↓ goes into the tree. */
+/** The search box above the tree: what is typed leaves the matches, ↓ or Enter go to the first. */
 const SearchBox = ({
 	label,
 	ref,
@@ -132,17 +136,28 @@ const SearchBox = ({
 	</div>
 );
 
-/** The tree of the field: one node is picked by a press, Enter or Space before the tree hears it. */
+/** Draws the label of a node with what was searched marked; none without a search. */
+const markIn = (query: string) =>
+	query.trim() === ''
+		? undefined
+		: (node: TreeNode) => <Highlight query={query} text={node.label} />;
+
+/**
+ * The tree of the field, what was searched marked in it: one node is picked by a press,
+ * Enter or Space before the tree hears it.
+ */
 const Branches = ({
 	checkable,
 	label,
 	onValuesChange,
+	pickParents,
 	ref,
 	select,
 	values,
 }: {
 	checkable: boolean;
 	label: string;
+	pickParents: boolean | undefined;
 	ref: RefObject<HTMLUListElement | null>;
 	select: Select;
 	values: readonly string[];
@@ -166,17 +181,23 @@ const Branches = ({
 				onCheckedChange={onValuesChange}
 				onExpandedChange={select.setExpanded}
 				ref={ref}
+				renderLabel={markIn(select.query)}
+				source={select.source}
+				startAt={select.startAt}
 			/>
 		) : (
 			<Tree
 				expanded={select.expanded}
 				id={select.treeId}
 				label={label}
+				leavesOnly={!pickParents}
 				loadChildren={select.load}
 				nodes={select.shown}
 				onExpandedChange={select.setExpanded}
 				ref={ref}
+				renderLabel={markIn(select.query)}
 				selectable
+				startAt={select.startAt}
 				value={values[0] ?? null}
 			/>
 		)}
@@ -216,8 +237,10 @@ const Foot = ({
  * an organization. Closed, the field says what is chosen in one line (its whole
  * path on hover); open, the kit's `Tree` hangs under it, with a search box
  * (`searchable`) that keeps what has every word typed, in any order (accents and
- * case aside), with the nodes above it, opened. A press, Enter or Space on a node
- * picks it and closes; `checkable` gives each node a box instead and the tree
+ * case aside), with the nodes above it, opened, and ↓ or Enter go to the first match.
+ * A press, Enter or Space on a node with nothing under it picks it and closes; on a
+ * parent, it opens it (`pickParents` picks parents too, and their chevron opens
+ * them). `checkable` gives each node a box instead and the tree
  * stays open, its foot counting what is checked (a checked parent stands for all
  * it holds, and is the one named). A node with `hasChildren` gets them from
  * `loadChildren` when it opens.
@@ -248,6 +271,7 @@ export const TreeSelect = ({
 	name,
 	nodes,
 	onValueChange,
+	pickParents,
 	placeholder,
 	searchable = false,
 	size = 'md',
@@ -274,6 +298,7 @@ export const TreeSelect = ({
 		loadChildren,
 		nodes,
 		onValuesChange: setValues,
+		pickParents,
 		root,
 		search,
 		searchable,
@@ -330,6 +355,7 @@ export const TreeSelect = ({
 				className={picker.popup}
 				matchWidth
 				maxHeight={400}
+				minWidth={MIN_WIDTH}
 				onKeyDown={select.handleKeyDown}
 				onMouseDown={(event) => {
 					// a press on the popup keeps the focus where it is; its search box takes it
@@ -349,6 +375,7 @@ export const TreeSelect = ({
 					checkable={checkable}
 					label={texts.tree}
 					onValuesChange={setValues}
+					pickParents={pickParents}
 					ref={tree}
 					select={select}
 					values={values}
@@ -402,6 +429,8 @@ interface SingleProps {
 	checkable?: false;
 	/** The id it starts with, and goes back to when its form is reset. */
 	defaultValue?: string;
+	/** A parent can be picked too: a press on it picks it, and only its chevron opens it. */
+	pickParents?: boolean;
 	/** The id of the node chosen; `''` for none. Makes it controlled. */
 	value?: string;
 	onValueChange?: (value: string) => void;
@@ -411,6 +440,7 @@ interface SingleProps {
 interface MultipleProps {
 	checkable: true;
 	defaultValue?: readonly string[];
+	pickParents?: never;
 	/** The checked ids, parents included. Makes it controlled. */
 	value?: readonly string[];
 	onValueChange?: (value: readonly string[]) => void;

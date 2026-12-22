@@ -161,6 +161,19 @@ describe(computePosition, () => {
 		).toBe(expected);
 	});
 
+	test('is as wide as its anchor, or as asked under a narrow one, if it fits', () => {
+		const widthIn = (width: number) =>
+			computePosition(
+				anchorAt(300),
+				POPUP,
+				{ ...VIEWPORT, width },
+				{ matchWidth: true, minWidth: 2000 },
+			).width;
+
+		expect(widthIn(3000)).toBe(2000);
+		expect(widthIn(1000)).toBe(984);
+	});
+
 	test('keeps a popup beside its anchor inside the viewport', () => {
 		expect(
 			computePosition(anchorAt(10), POPUP, VIEWPORT, { side: 'right' })

@@ -13,6 +13,7 @@ import { useControllableState } from '../../internal/use-controllable-state.hook
 import {
 	checkStates,
 	type ChildrenOf,
+	isAllChecked,
 	isParent,
 	toggleChecked,
 	type TreeNode,
@@ -46,6 +47,19 @@ const keyOf = (item: HTMLElement) => {
 	return retry === undefined ? node : retryKey(retry);
 };
 
+/** The node last focused; another place to start at takes the Tab stop there. */
+const useFocusedNode = (startAt: string | undefined) => {
+	const [focused, setFocused] = useState(startAt);
+	const [start, setStart] = useState(startAt);
+
+	if (start !== startAt) {
+		setStart(startAt);
+		setFocused(startAt);
+	}
+
+	return [focused, setFocused] as const;
+};
+
 /**
  * The behaviour of a Tree: which nodes are open, selected or checked (each its
  * parent's to own, or its own), the children loaded on demand, the one Tab stop
@@ -62,12 +76,15 @@ export const useTree = ({
 	defaultExpanded = NONE,
 	defaultValue = null,
 	expanded,
+	leavesOnly,
 	loadChildren,
 	nodes,
 	onCheckedChange,
 	onExpandedChange,
 	onValueChange,
 	selectable = false,
+	source = nodes,
+	startAt,
 	value,
 }: UseTreeOptions) => {
 	const [open, setOpen] = useControllableState({
@@ -91,7 +108,7 @@ export const useTree = ({
 		ReadonlyMap<string, readonly TreeNode[]>
 	>(new Map());
 	const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
-	const [focused, setFocused] = useState<string>();
+	const [focused, setFocused] = useFocusedNode(startAt);
 	// the row the focus goes to while it is not in the page (a long tree draws a part of itself)
 	const [wanted, setWanted] = useState<string>();
 	const inFlight = useRef(new Map<string, AbortController>());
@@ -112,9 +129,11 @@ export const useTree = ({
 	const byId = new Map(visible.map((entry) => [entry.node.id, entry]));
 	// the state of every box in one pass, not a walk of each subtree for every node
 	const states = checkable
-		? checkStates(nodes, new Set(checkedIds), childrenOf)
+		? checkStates(source, new Set(checkedIds), childrenOf)
 		: undefined;
 
+	const opens = (node: TreeNode) =>
+		isParent(node, childrenOf, Boolean(loadChildren));
 	const isLoading = (node: TreeNode) =>
 		Boolean(loadChildren) &&
 		openIds.has(node.id) &&
@@ -159,7 +178,7 @@ export const useTree = ({
 			if (checkable && checkedIds.includes(node.id))
 				setChecked(
 					toggleChecked(
-						nodes,
+						source,
 						checkedIds,
 						node,
 						true,
@@ -263,16 +282,16 @@ export const useTree = ({
 
 			setChecked(
 				toggleChecked(
-					nodes,
+					source,
 					checkedIds,
 					node,
-					states?.get(node.id) !== 'true',
+					!isAllChecked(node, new Set(checkedIds), childrenOf),
 					childrenOf,
 				),
 			);
-		} else if (selectable) {
+		} else if (selectable && !(leavesOnly && opens(node))) {
 			if (!node.disabled) setSelected(node.id);
-		} else if (isParent(node, childrenOf)) {
+		} else if (opens(node)) {
 			toggle(node);
 		}
 	};
@@ -340,7 +359,7 @@ export const useTree = ({
 	const moveAcross = (key: string, entry: VisibleNode) => {
 		const { node } = entry;
 		const isOpen = openIds.has(node.id);
-		const parent = isParent(node, childrenOf);
+		const parent = opens(node);
 
 		if (key === 'ArrowRight') {
 			if (!parent) return;
@@ -365,7 +384,7 @@ export const useTree = ({
 			.filter(
 				(other) =>
 					other.parentId === entry.parentId &&
-					isParent(other.node, childrenOf) &&
+					opens(other.node) &&
 					!openIds.has(other.node.id),
 			)
 			.map((other) => other.node.id);
@@ -473,16 +492,19 @@ export const useTree = ({
 
 	/** What a node says of itself: whether it opens and is open, loads, is checked or selected. */
 	const stateOf = (node: TreeNode) => {
-		const expandedState = isParent(node, childrenOf)
-			? openIds.has(node.id)
-			: undefined;
+		const expandedState = opens(node) ? openIds.has(node.id) : undefined;
 
 		return {
 			checked: states?.get(node.id),
 			expanded: expandedState,
 			isLoading: isLoading(node),
+			// a parent that cannot be selected does not say it is not
 			selected:
-				selectable && !checkable ? selected === node.id : undefined,
+				selectable &&
+				!checkable &&
+				(selected === node.id || !leavesOnly || !opens(node))
+					? selected === node.id
+					: undefined,
 		};
 	};
 
@@ -510,8 +532,14 @@ export interface UseTreeOptions {
 	defaultValue?: string | null;
 	/** The open nodes. Makes it controlled. */
 	expanded?: readonly string[];
+	/** With `selectable`, only a node with nothing under it: a press on a parent opens it. */
+	leavesOnly?: boolean;
 	/** One node can be selected. */
 	selectable?: boolean;
+	/** The whole tree, when `nodes` is what a search left of it: the boxes go by it. */
+	source?: readonly TreeNode[];
+	/** The node the Tab stop goes to, each time it is another one. */
+	startAt?: string;
 	/** The selected node. Makes it controlled. */
 	value?: string | null;
 	/** Brings the children of a node with `hasChildren`, the first time it opens. */

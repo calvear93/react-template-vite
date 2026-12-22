@@ -27,15 +27,48 @@ export interface VisibleNode {
 export type ChildrenOf = (node: TreeNode) => readonly TreeNode[] | undefined;
 
 /**
- * Whether a node opens: it has children, known or still to load.
+ * Whether a node opens: it has children, or some still to load and the way to do it.
+ * One whose load brought none is a leaf: nothing opens to show nothing.
  *
  * @param node - the node
  * @param childrenOf - its children, known or loaded
+ * @param canLoad - whether the tree loads children on demand
  *
  * @returns whether it is a parent
  */
-export const isParent = (node: TreeNode, childrenOf: ChildrenOf) =>
-	Boolean(node.hasChildren) || (childrenOf(node)?.length ?? 0) > 0;
+export const isParent = (
+	node: TreeNode,
+	childrenOf: ChildrenOf,
+	canLoad: boolean,
+) => {
+	const children = childrenOf(node);
+
+	return children
+		? children.length > 0
+		: canLoad && Boolean(node.hasChildren);
+};
+
+/**
+ * Whether checking a node would change nothing: it and all it holds are checked,
+ * disabled ones aside. Then a press unchecks it.
+ *
+ * @param node - the node
+ * @param checked - the checked ids
+ * @param childrenOf - the children of a node, known or loaded
+ *
+ * @returns whether there is nothing left to check
+ */
+export const isAllChecked = (
+	node: TreeNode,
+	checked: ReadonlySet<string>,
+	childrenOf: ChildrenOf,
+): boolean => {
+	const enabled = (childrenOf(node) ?? []).filter((child) => !child.disabled);
+
+	return enabled.length === 0
+		? checked.has(node.id)
+		: enabled.every((child) => isAllChecked(child, checked, childrenOf));
+};
 
 /**
  * The nodes in sight, in their order: the roots, and the children of every open
@@ -134,9 +167,10 @@ export const inTreeOrder = (
 /**
  * The checked nodes once one is checked or unchecked: the node and all it holds
  * follow it, and then every parent is checked only when all its children are.
- * Disabled nodes keep their state.
+ * Disabled nodes keep their state. A target filtered by a search (its children are the
+ * ones it shows) takes only those along: its parents are settled by the whole tree.
  *
- * @param nodes - the roots
+ * @param nodes - the roots of the whole tree
  * @param checked - the ids checked before
  * @param target - the node pressed
  * @param isChecked - whether it becomes checked

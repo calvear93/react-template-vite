@@ -321,7 +321,13 @@ export const TreeSelectExample = () => (
 		title='TreeSelect'
 	>
 		<Field label='Diagnosis'>
-			<TreeSelect clearable name='diagnosis' nodes={ICD10} searchable />
+			<TreeSelect
+				clearable
+				loadChildren={loadChapter}
+				name='diagnosis'
+				nodes={ICD10}
+				searchable
+			/>
 		</Field>
 		<Field label='Chapters'>
 			<TreeSelect

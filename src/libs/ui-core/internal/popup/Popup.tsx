@@ -38,6 +38,7 @@ export const Popup = ({
 	matchWidth,
 	maxHeight,
 	minHeight,
+	minWidth,
 	open,
 	ref,
 	side,
@@ -95,7 +96,15 @@ export const Popup = ({
 				anchorNode.getBoundingClientRect(),
 				natural,
 				{ height: window.innerHeight, width: window.innerWidth },
-				{ align, gap, matchWidth, maxHeight, minHeight, side },
+				{
+					align,
+					gap,
+					matchWidth,
+					maxHeight,
+					minHeight,
+					minWidth,
+					side,
+				},
 			);
 
 			if (node.dataset.side !== position.side)
@@ -153,7 +162,17 @@ export const Popup = ({
 			window.removeEventListener('resize', measure);
 			window.removeEventListener('scroll', follow, true);
 		};
-	}, [align, anchor, gap, matchWidth, maxHeight, minHeight, open, side]);
+	}, [
+		align,
+		anchor,
+		gap,
+		matchWidth,
+		maxHeight,
+		minHeight,
+		minWidth,
+		open,
+		side,
+	]);
 
 	if (!isPresent) return null;
 

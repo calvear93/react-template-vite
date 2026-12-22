@@ -6,6 +6,7 @@ import {
 	within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { type FormEvent } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
 import { Dialog } from '../dialog/Dialog.tsx';
@@ -14,6 +15,8 @@ import { type TreeNode } from '../tree/tree.model.ts';
 import { TreeSelect, type TreeSelectProps } from './TreeSelect.tsx';
 
 inChile();
+
+const SPRAIN = 'Esguince lumbar';
 
 const CIE10: TreeNode[] = [
 	{
@@ -24,7 +27,7 @@ const CIE10: TreeNode[] = [
 				id: 'S30',
 				label: 'Abdomen y región lumbar',
 				children: [
-					{ id: 'S33', description: 'S33', label: 'Esguince lumbar' },
+					{ id: 'S33', description: 'S33', label: SPRAIN },
 					{ id: 'S32', label: 'Fractura de pelvis' },
 				],
 			},
@@ -92,7 +95,7 @@ describe(TreeSelect, () => {
 	test('says where the chosen node is, and opens with it in sight', async () => {
 		renderSelect({ defaultValue: 'S33' });
 
-		expect(field()).toHaveTextContent('Esguince lumbar');
+		expect(field()).toHaveTextContent(SPRAIN);
 		expect(field()).toHaveAttribute(
 			'title',
 			`${TRAUMA} › ${LUMBAR} › Esguince lumbar`,
@@ -100,12 +103,9 @@ describe(TreeSelect, () => {
 
 		await userEvent.click(field());
 
-		expect(item('Esguince lumbar')).toHaveAttribute(
-			'aria-selected',
-			'true',
-		);
+		expect(item(SPRAIN)).toHaveAttribute('aria-selected', 'true');
 		// without a search box the focus goes into the tree, on the node chosen
-		expect(item('Esguince lumbar')).toHaveFocus();
+		expect(item(SPRAIN)).toHaveFocus();
 	});
 
 	test('opens a node with its chevron, and picks nothing', async () => {
@@ -141,7 +141,7 @@ describe(TreeSelect, () => {
 	});
 
 	test('picks with Space, and the field it goes back to does not open again', async () => {
-		renderSelect();
+		renderSelect({ pickParents: true });
 
 		field().focus();
 		await userEvent.keyboard('{ArrowDown}');
@@ -169,7 +169,8 @@ describe(TreeSelect, () => {
 
 		await userEvent.keyboard('{ArrowDown}');
 
-		expect(item(TRAUMA)).toHaveFocus();
+		// past the node above it, to what was found
+		expect(item(LUMBAR)).toHaveFocus();
 	});
 
 	test('searches by words, in any order', async () => {
@@ -359,6 +360,7 @@ describe(TreeSelect, () => {
 					aria-label='Diagnóstico'
 					defaultValue='Z00'
 					nodes={CIE10}
+					pickParents
 				/>
 				<button type='reset'>Limpiar formulario</button>
 			</form>,
@@ -375,6 +377,141 @@ describe(TreeSelect, () => {
 		);
 
 		expect(field()).toHaveTextContent(HEALTH);
+	});
+
+	test('opens a parent with a press, Enter or Space, and picks only what is under it', async () => {
+		const onValueChange = vi.fn();
+
+		renderSelect({ onValueChange });
+
+		await userEvent.click(field());
+		await userEvent.click(item(TRAUMA));
+
+		expect(item(TRAUMA)).toHaveAttribute(EXPANDED, 'true');
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(item(TRAUMA)).toHaveAttribute(EXPANDED, 'false');
+
+		await userEvent.keyboard(' {ArrowDown}{Enter}');
+
+		expect(item(LUMBAR)).toHaveAttribute(EXPANDED, 'true');
+		expect(onValueChange).not.toHaveBeenCalled();
+
+		await userEvent.keyboard('{ArrowDown}{Enter}');
+
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith('S33');
+	});
+
+	test('goes from its search to the match with Enter, which picks it next, and sends no form', async () => {
+		const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+
+		render(
+			<form onSubmit={onSubmit}>
+				<TreeSelect aria-label='Diagnóstico' nodes={CIE10} searchable />
+				<button type='submit'>Enviar</button>
+			</form>,
+		);
+
+		await userEvent.click(field());
+		await userEvent.keyboard('esguince{Enter}');
+
+		expect(items()).toStrictEqual(['S00', 'S30', 'S33']);
+		expect(within(tree()).getAllByRole('treeitem').at(-1)).toHaveFocus();
+		expect(screen.getByText('Esguince')).toHaveProperty('tagName', 'MARK');
+
+		await userEvent.keyboard('{Enter}');
+
+		expect(field()).toHaveTextContent(SPRAIN);
+		expect(onSubmit).not.toHaveBeenCalled();
+	});
+
+	test('reaches a match that is out of the rows drawn', async () => {
+		const nodes = Array.from({ length: 300 }, (_, at) => ({
+			id: `n${at}`,
+			label: at === 250 ? 'Unidad meta' : `Unidad ${at}`,
+		}));
+
+		renderSelect({ nodes, searchable: true });
+
+		await userEvent.click(field());
+		await userEvent.keyboard('unidad meta{Enter}{Enter}');
+
+		expect(field()).toHaveTextContent('Unidad meta');
+	});
+
+	test('is open as it was once the search is cleared', async () => {
+		renderSelect({ searchable: true });
+
+		await userEvent.click(field());
+		await userEvent.keyboard('esguince');
+		await userEvent.clear(screen.getByRole('searchbox'));
+
+		expect(items()).toStrictEqual(['S00', 'M00', 'Z00']);
+	});
+
+	test('checks with a search only what it shows: the node above is in part', async () => {
+		const onValueChange = vi.fn();
+
+		renderSelect({
+			checkable: true,
+			onValueChange,
+			searchable: true,
+		} as Partial<TreeSelectProps>);
+
+		await userEvent.click(field());
+		await userEvent.keyboard('esguince');
+		await userEvent.click(item(LUMBAR));
+
+		expect(onValueChange).toHaveBeenLastCalledWith(['S33']);
+		expect(item(LUMBAR)).toHaveAttribute('aria-checked', 'mixed');
+
+		await userEvent.click(item(LUMBAR));
+
+		expect(onValueChange).toHaveBeenLastCalledWith([]);
+	});
+
+	test('scrolls to what a node holds when it opens at the bottom of the list', async () => {
+		renderSelect();
+
+		await userEvent.click(field());
+
+		// a box 100px high, each row 40px: the node opened is the first, what it holds overflows
+		const box = screen.getByRole('presentation');
+		const rect = vi
+			.spyOn(Element.prototype, 'getBoundingClientRect')
+			.mockImplementation(function (this: Element) {
+				const row = items().indexOf(
+					this.getAttribute('data-node') ?? '',
+				);
+
+				return row === -1
+					? new DOMRect(0, 0, 200, 100)
+					: new DOMRect(0, 20 + row * 40, 200, 40);
+			});
+
+		await userEvent.click(item(TRAUMA));
+		rect.mockRestore();
+
+		// its last child ends at 140, 40 out of sight; the node has only 20 to go up
+		expect(box.scrollTop).toBe(20);
+	});
+
+	test('keeps what it loaded: opened again, it does not ask for it twice', async () => {
+		const loadChildren = vi.fn(() =>
+			Promise.resolve([{ id: 'M54', label: 'Dorsalgia' }]),
+		);
+
+		renderSelect({ loadChildren });
+
+		await userEvent.click(field());
+		await openNode('Osteomuscular');
+		await screen.findByRole('treeitem', { name: 'Dorsalgia' });
+		await userEvent.keyboard('{Escape}');
+		await userEvent.click(field());
+
+		expect(item('Dorsalgia')).toBeVisible();
+		expect(loadChildren).toHaveBeenCalledOnce();
 	});
 
 	test('names a node it loaded, once picked', async () => {

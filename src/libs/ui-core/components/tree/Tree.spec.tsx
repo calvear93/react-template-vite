@@ -4,6 +4,7 @@ import {
 	fireEvent,
 	render,
 	screen,
+	waitFor,
 	within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -108,7 +109,7 @@ describe(Tree, () => {
 	});
 
 	test('says the level, the place and the state of each node', () => {
-		renderTree();
+		renderTree({ loadChildren: pending });
 
 		const first = item(TRAUMA);
 
@@ -270,7 +271,7 @@ describe(Tree, () => {
 	});
 
 	test('selects one node with a press, leaving a parent closed', async () => {
-		renderTree({ selectable: true });
+		renderTree({ loadChildren: pending, selectable: true });
 
 		expect(screen.getByRole('tree')).not.toHaveAttribute(
 			'aria-multiselectable',
@@ -582,12 +583,46 @@ describe(Tree, () => {
 		expect(screen.queryByRole('tree')).not.toBeInTheDocument();
 	});
 
-	test('a node to load with no loader stays empty', async () => {
+	test('a node to load with no loader is a leaf: no chevron that opens nothing', async () => {
 		renderTree();
 		await pressOn(MUSCLE);
 
-		expect(item(MUSCLE)).not.toHaveAttribute('aria-busy');
-		expect(screen.getAllByRole('treeitem')).toHaveLength(3);
+		expect(item(MUSCLE)).not.toHaveAttribute(EXPANDED);
+		expect(
+			within(item(MUSCLE)).queryByTitle('Abrir'),
+		).not.toBeInTheDocument();
+	});
+
+	test('a node whose load brings nothing is a leaf from then on', async () => {
+		renderTree({ loadChildren: () => Promise.resolve([]) });
+		await pressOn(MUSCLE);
+
+		await waitFor(() => expect(item(MUSCLE)).not.toHaveAttribute(EXPANDED));
+	});
+
+	test('with leavesOnly a parent opens and only a leaf is selected', async () => {
+		const onValueChange = vi.fn();
+
+		renderTree({ leavesOnly: true, onValueChange, selectable: true });
+		await pressOn(TRAUMA);
+
+		expect(item(TRAUMA)).toHaveAttribute(EXPANDED, 'true');
+		expect(item(TRAUMA)).not.toHaveAttribute(SELECTED);
+		expect(onValueChange).not.toHaveBeenCalled();
+
+		await pressOn(FACTORS);
+
+		expect(onValueChange).toHaveBeenCalledExactlyOnceWith('Z00-Z99');
+	});
+
+	test('a press on a parent with all it can hold checked unchecks it', async () => {
+		const onCheckedChange = vi.fn();
+
+		renderTree({ checkable: true, onCheckedChange });
+		await pressOn(TRAUMA);
+		await pressOn(TRAUMA);
+
+		expect(onCheckedChange).toHaveBeenLastCalledWith([]);
 	});
 
 	test('draws the label it is given and takes the texts given', async () => {

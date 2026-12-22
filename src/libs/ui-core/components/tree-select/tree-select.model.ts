@@ -15,6 +15,29 @@ const childrenOf = (node: TreeNode, loaded: LoadedChildren) =>
 	node.children ?? loaded.get(node.id);
 
 /**
+ * The tree with the children loaded so far in their place: a tree drawn again does not
+ * ask for them twice.
+ *
+ * @param nodes - the roots
+ * @param loaded - the children loaded on demand
+ *
+ * @returns the roots, the same ones while nothing was loaded
+ */
+export const withLoaded = (
+	nodes: readonly TreeNode[],
+	loaded: LoadedChildren,
+): readonly TreeNode[] =>
+	loaded.size === 0
+		? nodes
+		: nodes.map((node) => {
+				const children = childrenOf(node, loaded);
+
+				return children
+					? { ...node, children: withLoaded(children, loaded) }
+					: node;
+			});
+
+/**
  * Every node the field knows (those given, and those loaded since), by its id, with
  * the node it hangs from: what names a value, and what tells a parent.
  *
@@ -85,6 +108,8 @@ const foldedText = (node: TreeNode) => {
 /** What a search leaves of a tree: the nodes, and the ids of those to open to show the matches. */
 export interface FilteredTree {
 	expand: readonly string[];
+	/** The first match that is not disabled: where the keys go from the search. */
+	first: string | undefined;
 	nodes: readonly TreeNode[];
 }
 
@@ -97,7 +122,7 @@ const FILTERED = new WeakMap<
 /**
  * The tree a search leaves: a node whose label and description hold every word
  * typed (in any order, accents and case aside) stays whole, so it can still be
- * opened; one that does not stays only to hold a match under it, with those
+ * opened (and is, when it holds another match); one that does not stays only to hold a match under it, with those
  * alone, and opens. A node still to load is searched by its own words. Asked
  * again for the same nodes and search, it gives what it gave.
  *
@@ -105,7 +130,7 @@ const FILTERED = new WeakMap<
  * @param loaded - the children loaded on demand
  * @param query - what was typed
  *
- * @returns the nodes left, and the ids of those to open to show the matches
+ * @returns the nodes left, the ids of those to open to show the matches, and the first match
  */
 export const filterTree = (
 	nodes: readonly TreeNode[],
@@ -118,19 +143,23 @@ export const filterTree = (
 
 	const words = searchWords(query);
 	const expand: string[] = [];
+	let first: string | undefined;
 	const keep = (level: readonly TreeNode[]): TreeNode[] =>
 		level.flatMap((node) => {
-			if (hasWords(foldedText(node), words)) return [node];
+			const isMatch = hasWords(foldedText(node), words);
+
+			if (isMatch && !node.disabled) first ??= node.id;
 
 			const kept = keep(childrenOf(node, loaded) ?? []);
 
+			if (kept.length > 0) expand.push(node.id);
+			if (isMatch) return [node];
 			if (kept.length === 0) return [];
-
-			expand.push(node.id);
 
 			return [{ ...node, children: kept, hasChildren: false }];
 		});
-	const result = { expand, nodes: words.length === 0 ? nodes : keep(nodes) };
+	const left = words.length === 0 ? nodes : keep(nodes);
+	const result = { expand, first, nodes: left };
 
 	FILTERED.set(nodes, { loaded, query, result });
 

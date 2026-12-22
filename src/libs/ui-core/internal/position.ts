@@ -24,6 +24,8 @@ export interface PositionOptions {
 	maxHeight?: number;
 	/** The popup keeps at least this height, even when it does not fit. */
 	minHeight?: number;
+	/** With `matchWidth`, the popup of a narrow anchor is this wide, if it fits. */
+	minWidth?: number;
 	/** The side of the anchor the popup prefers; it takes the opposite one when it fits better. */
 	side?: Side;
 }
@@ -51,6 +53,7 @@ const settle = ({
 	matchWidth = false,
 	maxHeight = Number.POSITIVE_INFINITY,
 	minHeight = 120,
+	minWidth = 0,
 	side = 'bottom',
 }: PositionOptions): Settings => ({
 	align,
@@ -59,6 +62,7 @@ const settle = ({
 	matchWidth,
 	maxHeight,
 	minHeight,
+	minWidth,
 	side,
 });
 
@@ -184,7 +188,16 @@ export const computePosition = (
 	const settings = settle(options);
 	const { side } = settings;
 	const size = settings.matchWidth
-		? { height: popup.height, width: anchor.width }
+		? {
+				height: popup.height,
+				width: Math.max(
+					anchor.width,
+					Math.min(
+						settings.minWidth,
+						viewport.width - 2 * settings.margin,
+					),
+				),
+			}
 		: popup;
 
 	if (side === 'left' || side === 'right')

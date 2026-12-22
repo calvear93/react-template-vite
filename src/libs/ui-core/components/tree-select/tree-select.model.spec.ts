@@ -6,6 +6,7 @@ import {
 	indexNodes,
 	pathOf,
 	topChecked,
+	withLoaded,
 } from './tree-select.model.ts';
 
 inChile();
@@ -54,6 +55,13 @@ describe(indexNodes, () => {
 	});
 });
 
+describe(withLoaded, () => {
+	test('puts the children loaded in their place, and leaves the rest as it is', () => {
+		expect(withLoaded(NODES, new Map())).toBe(NODES);
+		expect(ids(withLoaded(NODES, LOADED))).toStrictEqual([...index.keys()]);
+	});
+});
+
 describe(pathOf, () => {
 	test('names a node by the labels from its root', () => {
 		expect(pathOf('S33', index)).toStrictEqual([
@@ -72,6 +80,7 @@ describe(filterTree, () => {
 	test('leaves the tree as it is without a search', () => {
 		expect(filterTree(NODES, LOADED, '  ')).toStrictEqual({
 			expand: [],
+			first: undefined,
 			nodes: NODES,
 		});
 	});
@@ -150,6 +159,20 @@ describe(filterTree, () => {
 		const { nodes } = filterTree(NODES, new Map(), 'osteo');
 
 		expect(nodes).toStrictEqual([NODES[1]]);
+	});
+
+	test('says the first match, disabled ones aside', () => {
+		const nodes: TreeNode[] = [
+			{ id: 'a', disabled: true, label: 'Cadera' },
+			{ id: 'b', label: 'Cadera derecha' },
+		];
+
+		expect(filterTree(nodes, new Map(), 'cadera').first).toBe('b');
+		expect(filterTree(NODES, LOADED, 'pelvis').first).toBe('S32');
+	});
+
+	test('opens a match that holds another', () => {
+		expect(filterTree(NODES, LOADED, 'lumbar').expand).toContain('S30');
 	});
 
 	test('leaves nothing when nothing matches', () => {

@@ -193,7 +193,8 @@ const isTall = (row: TreeRow) =>
  * Home and End, `*` opens the siblings, and a letter (or a word typed quickly)
  * goes to the next node that starts with it, accents aside.
  *
- * `selectable` lets one node be chosen (`value`); `checkable` gives each a box,
+ * `selectable` lets one node be chosen (`value`), with `leavesOnly` one that holds
+ * nothing (a press on a parent opens it); `checkable` gives each a box,
  * and checking a parent checks all it holds, so a parent is in part when some of
  * it is (`checked` lists every checked node, parents included). Without either, a
  * press opens and closes. A node with `hasChildren` gets them from `loadChildren`
@@ -222,6 +223,7 @@ export const Tree = ({
 	expanded,
 	label,
 	labels,
+	leavesOnly,
 	loadChildren,
 	nodes,
 	onCheckedChange,
@@ -230,6 +232,8 @@ export const Tree = ({
 	ref,
 	renderLabel,
 	selectable,
+	source,
+	startAt,
 	value,
 	...props
 }: TreeProps) => {
@@ -243,12 +247,15 @@ export const Tree = ({
 		defaultExpanded,
 		defaultValue,
 		expanded,
+		leavesOnly,
 		loadChildren,
 		nodes,
 		onCheckedChange,
 		onExpandedChange,
 		onValueChange,
 		selectable,
+		source,
+		startAt,
 		value,
 	});
 	const pieces = useTreeWindow(list, tree.rows.map(isTall), tree.pinned);

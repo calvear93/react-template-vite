@@ -4,6 +4,7 @@ import {
 	checkStates,
 	type ChildrenOf,
 	inTreeOrder,
+	isAllChecked,
 	isParent,
 	subtreeIds,
 	toggleChecked,
@@ -47,8 +48,38 @@ const find = (id: string, level: readonly TreeNode[] = NODES) => {
 describe('tree model', () => {
 	test('a node opens when it has children, known or to load', () => {
 		expect(
-			['a', 'b', 'c', 'a1'].map((id) => isParent(find(id), known)),
+			['a', 'b', 'c', 'a1'].map((id) => isParent(find(id), known, true)),
 		).toStrictEqual([true, true, false, false]);
+	});
+
+	test('a node with nothing to show does not open: no way to load, or nothing came', () => {
+		const loadedEmpty: ChildrenOf = () => [];
+
+		expect(isParent(find('b'), known, false)).toBe(false);
+		expect(isParent(find('b'), loadedEmpty, true)).toBe(false);
+	});
+
+	test('all is checked in a node when what can be is, disabled ones aside', () => {
+		const node: TreeNode = {
+			id: 'p',
+			label: 'P',
+			children: [
+				{ id: 'p1', label: 'P1' },
+				{ id: 'p2', disabled: true, label: 'P2' },
+			],
+		};
+
+		expect(isAllChecked(node, new Set(['p1']), known)).toBe(true);
+		expect(isAllChecked(node, new Set(), known)).toBe(false);
+		expect(isAllChecked(find('c'), new Set(['c']), known)).toBe(true);
+	});
+
+	test('checking what a search left of a node does not check what it hides', () => {
+		const shown = { ...find('a2'), children: [find('a2x')] };
+
+		expect(toggleChecked(NODES, [], shown, true, known)).toStrictEqual([
+			'a2x',
+		]);
 	});
 
 	test('shows the roots and the children of the open nodes, with their place', () => {

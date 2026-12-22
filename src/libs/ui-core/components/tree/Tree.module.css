@@ -36,15 +36,21 @@
 		}
 	}
 
+	/* as tall as its row and wider than its icon: a press meant to open does not miss it */
 	.toggle {
 		display: inline-flex;
 		flex: none;
 		align-items: center;
+		align-self: stretch;
 		justify-content: center;
 		color: var(--ui-color-foreground-soft);
-		transition: rotate var(--ui-duration-fast) var(--ui-easing-default);
-		inline-size: var(--ui-size-icon-md);
-		block-size: var(--ui-size-icon-md);
+		margin-block: calc(-1 * var(--ui-space-4));
+		margin-inline: calc(-1 * var(--ui-space-4));
+		inline-size: calc(var(--ui-size-icon-md) + 2 * var(--ui-space-4));
+
+		& > svg {
+			transition: rotate var(--ui-duration-fast) var(--ui-easing-default);
+		}
 
 		&:dir(rtl) {
 			scale: -1 1;
@@ -152,7 +158,7 @@
 			opacity: var(--ui-opacity-disabled);
 		}
 
-		&[aria-expanded='true'] > .row > .toggle {
+		&[aria-expanded='true'] > .row > .toggle > svg {
 			rotate: 90deg;
 		}
 	}
