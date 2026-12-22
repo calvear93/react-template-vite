@@ -22,7 +22,7 @@
 		margin: 0;
 		background-color: var(--ui-color-card);
 		border: 1.5px solid var(--ui-color-input);
-		border-radius: var(--ui-space-4);
+		border-radius: 5.5px;
 		cursor: inherit;
 		transition:
 			background-color var(--ui-duration-fast) var(--ui-easing-default),
@@ -53,12 +53,10 @@
 			border-color: var(--ui-color-control-checked);
 		}
 
-		/* the mark is always there and grows into place: a check, or the dash of a mixed state */
+		/* the mark draws itself, from its elbow up, and goes at once: a check, or the dash of a
+		   mixed state */
 		&:after {
 			opacity: 0;
-			transition:
-				opacity var(--ui-duration-fast) var(--ui-easing-default),
-				scale var(--ui-duration-fast) var(--ui-easing-default);
 			content: '';
 			inline-size: 5px;
 			block-size: 10px;
@@ -68,13 +66,15 @@
 			border-inline-end: 2px solid
 				var(--ui-color-control-checked-foreground);
 			rotate: 45deg;
-			scale: 0.6;
+			clip-path: inset(100% -1px -1px);
 		}
 
 		&:checked:after,
 		&:indeterminate:after {
 			opacity: 1;
-			scale: 1;
+			transition: clip-path var(--ui-duration-slow)
+				var(--ui-easing-default);
+			clip-path: inset(-1px);
 		}
 
 		&:indeterminate:after {

@@ -1,0 +1,65 @@
+@layer ui.components {
+	.root {
+		--ui-tile-size: 26px;
+		--ui-tile-color: var(--ui-accent-default);
+
+		display: inline-grid;
+		flex: none;
+		place-items: center;
+		color: var(--ui-color-on-fill);
+		background-image: linear-gradient(
+			color-mix(in srgb, var(--ui-tile-color) 88%, white),
+			var(--ui-tile-color)
+		);
+		border-radius: calc(var(--ui-tile-size) * 0.27);
+		box-shadow: inset 0 0.5px 0 rgb(255, 255, 255, 0.4);
+		inline-size: var(--ui-tile-size);
+		block-size: var(--ui-tile-size);
+
+		@supports (corner-shape: squircle) {
+			border-radius: calc(var(--ui-tile-size) * 0.42);
+			corner-shape: squircle;
+		}
+
+		@media (forced-colors: active) {
+			color: CanvasText;
+			border: 1px solid CanvasText;
+		}
+
+		&[data-size='md'] {
+			--ui-tile-size: 36px;
+		}
+
+		&[data-size='lg'] {
+			--ui-tile-size: 52px;
+		}
+
+		&[data-color='purple'] {
+			--ui-tile-color: var(--ui-accent-purple);
+		}
+
+		&[data-color='pink'] {
+			--ui-tile-color: var(--ui-accent-pink);
+		}
+
+		&[data-color='red'] {
+			--ui-tile-color: var(--ui-tile-red);
+		}
+
+		&[data-color='orange'] {
+			--ui-tile-color: var(--ui-accent-orange);
+		}
+
+		&[data-color='green'] {
+			--ui-tile-color: var(--ui-accent-green);
+		}
+
+		&[data-color='teal'] {
+			--ui-tile-color: var(--ui-tile-teal);
+		}
+
+		&[data-color='graphite'] {
+			--ui-tile-color: var(--ui-accent-graphite);
+		}
+	}
+}

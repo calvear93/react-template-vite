@@ -222,13 +222,13 @@ export const FieldsSection = () => {
 				note='One height per size, the same for Input, Select and the domain fields.'
 				title='Sizes'
 			>
-				<Field label='Small (36 px)'>
+				<Field label='Small (30 px)'>
 					<Input placeholder='sm' size='sm' />
 				</Field>
-				<Field label='Medium (42 px)'>
+				<Field label='Medium (36 px)'>
 					<Input placeholder='md' />
 				</Field>
-				<Field label='Large (48 px)'>
+				<Field label='Large (42 px)'>
 					<Input placeholder='lg' size='lg' />
 				</Field>
 			</Example>

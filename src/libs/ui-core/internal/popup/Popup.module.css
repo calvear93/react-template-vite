@@ -8,6 +8,7 @@
 		from {
 			opacity: 0;
 			translate: var(--ui-popup-from);
+			scale: 0.97;
 		}
 	}
 
@@ -34,10 +35,11 @@
 		);
 		border: 1px solid var(--ui-color-line-soft);
 		border-radius: var(--ui-radius-control);
+		corner-shape: var(--ui-corner-shape);
 		box-shadow: var(--ui-material-edge), var(--ui-shadow-lg);
 		backdrop-filter: var(--ui-material-filter);
 		inset: auto;
-		animation: enter var(--ui-duration-fast) var(--ui-easing-default);
+		animation: enter var(--ui-duration-slow) var(--ui-easing-spring);
 		inline-size: max-content;
 		max-inline-size: calc(100vw - var(--ui-space-16));
 

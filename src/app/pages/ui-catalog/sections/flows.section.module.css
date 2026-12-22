@@ -15,6 +15,7 @@
 	background-color: var(--ui-color-page);
 	border: 1px solid var(--ui-color-line);
 	border-radius: var(--ui-radius-surface);
+	corner-shape: var(--ui-corner-shape);
 }
 
 .options {

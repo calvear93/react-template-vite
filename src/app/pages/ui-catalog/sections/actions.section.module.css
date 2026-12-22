@@ -10,6 +10,7 @@
 	padding: var(--ui-space-8) var(--ui-space-12);
 	background-color: var(--ui-color-primary-fill);
 	border-radius: var(--ui-radius-surface);
+	corner-shape: var(--ui-corner-shape);
 }
 
 .skeleton {

@@ -17,8 +17,16 @@
 		--ui-accent-green: #1e8449;
 		--ui-accent-graphite: #5f6168;
 
+		/* the color worn with the color of the app: never the same one */
+		--ui-accent-signature: var(--ui-accent-purple);
+
+		/* the tiles of the icons, besides the accents: a white drawing reads on each */
+		--ui-tile-red: #c12a3a;
+		--ui-tile-teal: #0b7395;
+
 		&[data-accent='purple'] {
 			--ui-color-primary: var(--ui-accent-purple);
+			--ui-accent-signature: var(--ui-accent-default);
 		}
 
 		&[data-accent='pink'] {

@@ -70,6 +70,7 @@
 		background-color: var(--ui-color-card);
 		border: 1px solid var(--ui-color-input);
 		border-radius: var(--ui-radius-control);
+		corner-shape: var(--ui-corner-shape);
 		transition:
 			background-color var(--ui-duration-fast) var(--ui-easing-default),
 			border-color var(--ui-duration-fast) var(--ui-easing-default);

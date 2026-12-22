@@ -27,6 +27,9 @@
 		/* the edge of a control is what tells it from the page: 3:1 on every surface */
 		--ui-color-input: var(--ui-color-neutral-300);
 		--ui-color-input-hover: var(--ui-color-neutral-400);
+
+		/* the rest of a track (a slider): its knob and its fill tell the value, not this */
+		--ui-color-input-subtle: var(--ui-color-neutral-100);
 		--ui-color-placeholder: #6e6e73;
 
 		/* a hovered row, item or day: a breath of its own ink, visible on any surface */
@@ -39,6 +42,9 @@
 		--ui-color-on-fill: #ffffff;
 		--ui-color-knob: #ffffff;
 		--ui-color-knob-checked: #ffffff;
+
+		/* the thumb that slides under the chosen segment */
+		--ui-color-thumb: var(--ui-color-card);
 
 		/* destructive: a red for accents, a deeper fill for buttons with white text */
 		--ui-color-destructive: #d93848;

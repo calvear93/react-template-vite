@@ -103,7 +103,13 @@ export const AlertDialog = ({
 			role='alertdialog'
 			{...props}
 		>
-			<div className={cx(styles.panel, className)}>
+			<div
+				className={cx(
+					styles.panel,
+					requireText !== undefined && styles.asks,
+					className,
+				)}
+			>
 				<DialogToneIcon tone={tone} />
 				<h2 className={styles.title} id={`${id}-title`}>
 					{title}
@@ -141,7 +147,7 @@ export const AlertDialog = ({
 						<Button
 							onClick={() => answer(false)}
 							ref={cancel}
-							variant='ghost'
+							variant='filled'
 						>
 							{texts.cancel}
 						</Button>

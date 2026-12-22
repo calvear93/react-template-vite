@@ -18,6 +18,7 @@
 		background-color: var(--ui-color-card);
 		border: 1px solid var(--ui-color-line-soft);
 		border-radius: var(--ui-radius-surface);
+		corner-shape: var(--ui-corner-shape);
 		min-inline-size: 0;
 
 		@media (forced-colors: active) {
@@ -147,6 +148,7 @@
 		&:after {
 			position: absolute;
 			border-radius: inherit;
+			corner-shape: inherit;
 			content: '';
 			inset: 0;
 		}

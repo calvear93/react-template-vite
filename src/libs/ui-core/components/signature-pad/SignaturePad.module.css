@@ -21,6 +21,7 @@
 		background-color: var(--ui-color-card);
 		border: 1px dashed var(--ui-color-input);
 		border-radius: var(--ui-radius-control);
+		corner-shape: var(--ui-corner-shape);
 
 		@media (forced-colors: active) {
 			border-color: CanvasText;

@@ -132,6 +132,7 @@
 		background-color: var(--ui-radio-option-fill);
 		border: 1px solid var(--ui-radio-option-border);
 		border-radius: var(--ui-radius-control);
+		corner-shape: var(--ui-corner-shape);
 		cursor: pointer;
 		transition:
 			border-color var(--ui-duration-fast) var(--ui-easing-default),
@@ -164,6 +165,9 @@
 	}
 
 	.input {
+		/* an even number of pixels, or its circle is drawn as an oval */
+		--ui-radio-dot: round(calc(var(--ui-radio-size) * 0.4), 2px);
+
 		display: inline-flex;
 		flex: none;
 		align-items: center;
@@ -173,8 +177,9 @@
 		border: 1.5px solid var(--ui-color-input);
 		border-radius: var(--ui-radius-full);
 		cursor: inherit;
-		transition: border-color var(--ui-duration-fast)
-			var(--ui-easing-default);
+		transition:
+			background-color var(--ui-duration-fast) var(--ui-easing-default),
+			border-color var(--ui-duration-fast) var(--ui-easing-default);
 		appearance: none;
 		inline-size: var(--ui-radio-size);
 		block-size: var(--ui-radio-size);
@@ -195,14 +200,19 @@
 			border-color: var(--ui-color-control-checked);
 		}
 
-		/* the dot is always there and grows into place */
-		&:after {
+		&:checked {
 			background-color: var(--ui-color-control-checked);
+		}
+
+		/* the dot is always there and springs into place */
+		&:after {
+			background-color: var(--ui-color-control-checked-foreground);
 			border-radius: var(--ui-radius-full);
-			transition: scale var(--ui-duration-fast) var(--ui-easing-default);
+			transition: scale var(--ui-duration-spring)
+				var(--ui-easing-spring);
 			content: '';
-			inline-size: 50%;
-			block-size: 50%;
+			inline-size: var(--ui-radio-dot);
+			block-size: var(--ui-radio-dot);
 			scale: 0;
 		}
 

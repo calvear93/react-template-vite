@@ -20,6 +20,7 @@
 	background-color: var(--ui-color-card);
 	border: 1px solid var(--ui-color-line);
 	border-radius: var(--ui-radius-control);
+	corner-shape: var(--ui-corner-shape);
 }
 
 .shape {

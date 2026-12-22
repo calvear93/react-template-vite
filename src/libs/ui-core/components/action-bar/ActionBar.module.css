@@ -9,6 +9,7 @@
 		background-color: var(--ui-color-card);
 		border: 1px solid var(--ui-color-line-soft);
 		border-radius: var(--ui-radius-surface);
+		corner-shape: var(--ui-corner-shape);
 		transition: box-shadow var(--ui-duration-normal)
 			var(--ui-easing-default);
 

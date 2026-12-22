@@ -58,6 +58,29 @@ describe(AppShell, () => {
 	});
 
 	// tests
+	test('puts the icon of an item on a tile only when it asks for one', () => {
+		render(
+			shell({
+				menu: [
+					{
+						items: [
+							{
+								href: '/a',
+								icon: 'list',
+								label: 'Con',
+								tile: 'orange',
+							},
+							{ href: '/b', icon: 'users', label: 'Sin' },
+						],
+					},
+				],
+			}),
+		);
+
+		expect(link('Con').innerHTML).toContain('data-color="orange"');
+		expect(link('Sin').innerHTML).not.toContain('data-color');
+	});
+
 	test('frames the page: the header, the menu and the content', () => {
 		render(shell({ className: 'extra', utilities: <span>DEV</span> }));
 

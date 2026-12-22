@@ -57,6 +57,7 @@ kit before writing any element, and never redraw one it already has. API referen
 | The patient of a clinical screen, always in sight                               | `PatientBanner` (`name`, `documentNumber`, `birthDate`; `flags`: typed clinical alerts by `kind` and `severity`; `alerts`: the screen's own `Badge`s); folds to a line once stuck                   |
 | Loading / empty / error                                                         | `Spinner` or `Skeleton` (a refresh over what is shown → `LoadingOverlay`) / `EmptyState` / `Alert tone='danger'` or `ErrorAlert`                                                                    |
 | How a wait is drawn                                                             | `variant` of `Spinner` (`core`) or of `Loading` (`drops`): one of `SPINNER_VARIANTS`; the logo of the app → `Loading mark`; the wait of a whole page → `Loading fill`                               |
+| The places of a menu told apart at a glance                                     | `tile` in the items of `AppShell`; elsewhere `IconTile` (decoration: the name goes next to it)                                                                                                      |
 | An area that loads its own data: loader, error with «Retry», empty              | `AsyncSection` (`isLoading`, `error`, `isEmpty`, `onRetry`)                                                                                                                                         |
 | A status                                                                        | `Badge`, `StatusDot`; a count or a dot on an icon or an avatar → `Indicator`                                                                                                                        |
 | A modal task / a form that saves                                                | `Dialog` / `FormDialog` (`isDirty` asks before dropping changes, `load` waits for its data); beside the page → `Drawer`                                                                             |
@@ -92,7 +93,8 @@ under `src/libs/**`: non-trivial, with a change record.
   `var(--ui-font-size-*)`, `var(--ui-radius-*)`, `var(--ui-shadow-xs … xl)` (`side-*` for a
   surface at an edge),
   `var(--ui-duration-*)` — never a hex. A focus ring is
-  `outline: var(--ui-ring-width) solid var(--ui-color-ring)`; a state is never told by a color
+  `outline: var(--ui-ring-width) solid var(--ui-color-ring)`; a corner of `--ui-radius-control` or
+  `-surface` also says `corner-shape: var(--ui-corner-shape)`, a circle never; a state is never told by a color
   alone.
 - **The color of the app is an accent, never a surface:** a page, a card or a quiet fill is
   neutral (`--ui-color-page`, `-card`, `-muted`, `-secondary`); royal blue is for what acts, what
@@ -105,7 +107,8 @@ under `src/libs/**`: non-trivial, with a change record.
   is a size (a box, a dot, an icon) is a `--ui-size-icon-*` token or a length of its own, never a
   space token. Check a new component at `/ui` with the compact density too.
 - **Motion:** animate with `var(--ui-duration-*)` and nothing else is needed for reduced motion
-  (the tokens become `0s`). Never `@media (prefers-reduced-motion)`: what needs its own rule uses
+  (the tokens become `0s`). What slides or comes in takes `--ui-easing-spring` with
+  `--ui-duration-spring`; a color never does. Never `@media (prefers-reduced-motion)`: what needs its own rule uses
   `:root[data-motion='reduce'] &`. The kit's CSS lives in cascade layers, so a class passed
   through `className` always wins: no `!important`, no deeper selectors.
 - **Links:** give `href` to the kit's components; they render through `RouterLink` (set once in

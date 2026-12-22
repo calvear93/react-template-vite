@@ -16,8 +16,15 @@
 
 			&:focus-within {
 				border-color: var(--ui-color-ring);
-				outline: var(--ui-ring-width) solid var(--ui-color-ring);
-				outline-offset: -1px;
+				outline: 2px solid transparent;
+				box-shadow:
+					0 0 0 var(--ui-focus-line) var(--ui-color-ring),
+					0 0 0 calc(var(--ui-focus-line) + 3.5px)
+						color-mix(
+							in srgb,
+							var(--ui-color-ring) var(--ui-focus-halo),
+							transparent
+						);
 			}
 
 			&[data-invalid] {
@@ -25,7 +32,15 @@
 
 				&:focus-within {
 					border-color: var(--ui-color-danger-line);
-					outline-offset: 1px;
+					box-shadow:
+						0 0 0 var(--ui-focus-line) var(--ui-color-danger-line),
+						0 0 0 calc(var(--ui-focus-line) + 3.5px)
+							color-mix(
+								in srgb,
+								var(--ui-color-danger-line)
+									var(--ui-focus-halo),
+								transparent
+							);
 				}
 			}
 
@@ -61,7 +76,7 @@
 		background: transparent;
 		border: 0;
 		outline: none;
-		block-size: 1.75rem;
+		block-size: 1.5rem;
 
 		&::placeholder {
 			color: var(--ui-color-placeholder);

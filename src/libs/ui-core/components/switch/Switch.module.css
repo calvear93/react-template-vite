@@ -1,8 +1,8 @@
 @layer ui.components {
 	.root {
-		--ui-switch-width: 40px;
-		--ui-switch-height: 22px;
-		--ui-switch-knob: 16px;
+		--ui-switch-width: 42px;
+		--ui-switch-height: 24px;
+		--ui-switch-knob: 20px;
 
 		display: flex;
 		gap: var(--ui-space-10);
@@ -22,6 +22,9 @@
 		/* the way its knob travels: to the end of the text, which a text written to the left has
 		   at the left */
 		--ui-switch-way: 1;
+
+		/* the knob as it is now: wider while it is pressed */
+		--ui-switch-knob-now: var(--ui-switch-knob);
 
 		position: relative;
 		flex: none;
@@ -60,26 +63,30 @@
 			position: absolute;
 			background-color: var(--ui-color-knob);
 			border-radius: var(--ui-radius-full);
-			box-shadow: var(--ui-shadow-xs);
+			box-shadow: 0 1px 3px rgb(0, 0, 0, 0.3);
 			transition:
-				translate var(--ui-duration-normal) var(--ui-easing-default),
+				translate var(--ui-duration-spring) var(--ui-easing-spring),
+				inline-size var(--ui-duration-normal) var(--ui-easing-default),
 				background-color var(--ui-duration-normal)
 					var(--ui-easing-default);
 			content: '';
-			inset-block-start: 2px;
-			inset-inline-start: 2px;
-			inline-size: var(--ui-switch-knob);
+			inset-block-start: 1px;
+			inset-inline-start: 1px;
+			inline-size: var(--ui-switch-knob-now);
 			block-size: var(--ui-switch-knob);
 		}
 
 		&:checked {
-			background-color: var(--ui-color-control-checked);
+			/* the line keeps the track apart from a dark page, where the fill is close to it */
+			background-color: var(--ui-color-primary-fill);
 			border-color: var(--ui-color-control-checked);
 
 			&:after {
 				background-color: var(--ui-color-knob-checked);
 				translate: calc(
-						(var(--ui-switch-width) - var(--ui-switch-knob) - 6px) *
+						(
+								var(--ui-switch-width) - var(--ui-switch-knob-now) - 4px
+							) *
 							var(--ui-switch-way)
 					)
 					0;
@@ -93,6 +100,14 @@
 		&:focus-visible {
 			outline: var(--ui-ring-width) solid var(--ui-color-ring);
 			outline-offset: 2px;
+		}
+
+		.root:active &:not(:disabled) {
+			--ui-switch-knob-now: calc(var(--ui-switch-knob) + 5px);
+
+			:root[data-motion='reduce'] & {
+				--ui-switch-knob-now: var(--ui-switch-knob);
+			}
 		}
 	}
 
@@ -125,8 +140,8 @@
 
 	.sm {
 		--ui-switch-width: 34px;
-		--ui-switch-height: 19px;
-		--ui-switch-knob: 13px;
+		--ui-switch-height: 20px;
+		--ui-switch-knob: 16px;
 
 		min-block-size: 0;
 		padding-block: var(--ui-space-4);

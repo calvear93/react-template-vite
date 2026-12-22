@@ -21,9 +21,10 @@
 		/* a text in the color of the app: a step deeper, to be read on every surface */
 		--ui-color-link: color-mix(in srgb, var(--ui-color-primary) 78%, black);
 
-		/* a gold: what royal blue is worn with. For what must be found at a glance, sparingly */
-		--ui-color-accent: #f0b23c;
-		--ui-color-accent-foreground: #1d1d1f;
+		/* the signature: the second color of the logo, worn with the color of the app. For what
+		   makes the kit itself (a loader), sparingly */
+		--ui-color-accent: var(--ui-accent-signature);
+		--ui-color-accent-foreground: #ffffff;
 
 		/* the quiet fill of a second action or of what is chosen in a list, and the ink on it:
 		   a gray, not a tint of the app's color */
@@ -51,13 +52,9 @@
 		--ui-color-line: #d2d2d7;
 		--ui-color-line-soft: #e5e5ea;
 
-		/* the head of a table: a grey band, as a Mac draws one, with a touch of the accent; it
-		   stands out from its card (1.3:1 or more with every accent) and keeps its ink at 7:1 */
-		--ui-color-table-head: color-mix(
-			in srgb,
-			var(--ui-color-primary) 6%,
-			#e4e4e8
-		);
+		/* the head of a table: no band, its titles are told by their ink and the line under
+		   them. An app that wants one gives it a color here */
+		--ui-color-table-head: transparent;
 
 		/* elevation: one scale, each step a hairline, a contact shadow and a wide ambient one,
 		   as a window casts them. Soft: what floats is told by its edge first */

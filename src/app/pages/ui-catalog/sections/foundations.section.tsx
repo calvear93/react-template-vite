@@ -1,4 +1,10 @@
-import { Button, Icon, ICON_NAMES } from '#libs/ui-core';
+import {
+	Button,
+	Icon,
+	ICON_NAMES,
+	ICON_TILE_COLORS,
+	IconTile,
+} from '#libs/ui-core';
 import { Example } from '../components/example/Example.tsx';
 import styles from './foundations.section.module.css';
 
@@ -186,7 +192,7 @@ export const FoundationsSection = () => (
 
 		<Example
 			layout='grid'
-			note='Line icons (lucide) in the color of the text. Decorative by default; with a label they say something on their own.'
+			note='Line icons (lucide) in the color of the text, with a stroke of 1.75. Decorative by default; with a label they say something on their own.'
 			title={`Icons (${ICON_NAMES.length})`}
 		>
 			{ICON_NAMES.map((name) => (
@@ -194,6 +200,21 @@ export const FoundationsSection = () => (
 					<Icon name={name} size='lg' />
 					<figcaption>
 						<code>{name}</code>
+					</figcaption>
+				</figure>
+			))}
+		</Example>
+
+		<Example
+			layout='grid'
+			note='An icon in white on a tile of a color, for the places of a menu (tile in an item of AppShell) or the subject of a dialog. Its color says nothing by itself: the name goes next to it.'
+			title='IconTile'
+		>
+			{ICON_TILE_COLORS.map((color) => (
+				<figure className={styles.icon} key={color}>
+					<IconTile color={color} icon='home' size='md' />
+					<figcaption>
+						<code>{color}</code>
 					</figcaption>
 				</figure>
 			))}

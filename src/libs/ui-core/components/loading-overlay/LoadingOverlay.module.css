@@ -33,6 +33,7 @@
 			transparent
 		);
 		border-radius: inherit;
+		corner-shape: inherit;
 		animation: enter var(--ui-duration-normal) var(--ui-easing-default);
 		inset: 0;
 

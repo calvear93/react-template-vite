@@ -26,6 +26,7 @@
 		background: none;
 		border: 0;
 		border-radius: calc(var(--ui-radius-control) - 1px);
+		corner-shape: var(--ui-corner-shape);
 		cursor: pointer;
 		inset-block: 1px;
 		inset-inline-end: 1px;

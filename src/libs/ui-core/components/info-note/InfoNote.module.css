@@ -14,6 +14,7 @@
 		line-height: 1.5;
 		background-color: var(--ui-info-note-fill);
 		border-radius: var(--ui-radius-control);
+		corner-shape: var(--ui-corner-shape);
 		border-inline-start: 3px solid var(--ui-info-note-line);
 	}
 

@@ -86,7 +86,7 @@ export const PromptDialog = ({
 			{...props}
 		>
 			<form
-				className={cx(styles.panel, className)}
+				className={cx(styles.panel, styles.asks, className)}
 				noValidate
 				onSubmit={handleSubmit}
 			>
@@ -122,7 +122,10 @@ export const PromptDialog = ({
 				</Field>
 
 				<div className={styles.actions}>
-					<Button onClick={() => onOpenChange(false)} variant='ghost'>
+					<Button
+						onClick={() => onOpenChange(false)}
+						variant='filled'
+					>
 						{texts.cancel}
 					</Button>
 					<Button

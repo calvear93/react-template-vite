@@ -31,25 +31,26 @@
 
 	/* a large sans sets tighter: the bigger the heading, the closer its letters */
 	h1 {
-		font-weight: bold;
-		font-size: var(--ui-font-size-32);
-		letter-spacing: -0.02em;
+		font-weight: var(--ui-heading-1-weight);
+		font-size: var(--ui-heading-1-size);
+		letter-spacing: -0.026em;
 	}
 
 	h2 {
-		font-weight: 600;
-		font-size: var(--ui-font-size-24);
-		letter-spacing: -0.015em;
+		font-weight: var(--ui-heading-2-weight);
+		font-size: var(--ui-heading-2-size);
+		letter-spacing: -0.02em;
 	}
 
 	h3 {
-		font-weight: 600;
-		font-size: var(--ui-font-size-17);
+		font-weight: var(--ui-heading-3-weight);
+		font-size: var(--ui-heading-3-size);
+		letter-spacing: -0.01em;
 	}
 
 	h4 {
-		font-weight: bold;
-		font-size: var(--ui-font-size-14);
+		font-weight: var(--ui-heading-4-weight);
+		font-size: var(--ui-heading-4-size);
 		font-family: var(--ui-font-body);
 	}
 

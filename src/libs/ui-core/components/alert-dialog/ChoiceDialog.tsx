@@ -124,7 +124,7 @@ export const ChoiceDialog = <Value extends string = string>({
 					<Button
 						onClick={() => onOpenChange(false)}
 						ref={cancel}
-						variant='ghost'
+						variant='filled'
 					>
 						{texts.cancel}
 					</Button>

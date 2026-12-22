@@ -29,6 +29,9 @@
 		--ui-modal-to: 100% 0;
 		--ui-modal-scale: 1;
 
+		/* no spring: past its end it would part from the edge it hangs from */
+		--ui-modal-easing: var(--ui-easing-default);
+
 		inset-inline-end: 0;
 		border-inline-start: 1px solid var(--ui-color-line-soft);
 		box-shadow: var(--ui-shadow-side-end);
@@ -45,6 +48,7 @@
 		--ui-modal-from: -100% 0;
 		--ui-modal-to: -100% 0;
 		--ui-modal-scale: 1;
+		--ui-modal-easing: var(--ui-easing-default);
 
 		inset-inline-start: 0;
 		border-inline-end: 1px solid var(--ui-color-line-soft);

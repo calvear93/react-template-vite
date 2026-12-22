@@ -77,6 +77,7 @@ export type { SectionStatus } from './components/form-sections/section-status.mo
 export * from './components/group-header/GroupHeader.tsx';
 export * from './components/highlight/Highlight.tsx';
 export * from './components/hover-card/HoverCard.tsx';
+export * from './components/icon-tile/IconTile.tsx';
 export {
 	IDLE_CHANNEL,
 	useIdle,

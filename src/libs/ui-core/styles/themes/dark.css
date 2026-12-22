@@ -30,10 +30,13 @@
 		--ui-color-disabled: #48484a;
 		--ui-color-disabled-subtle: #242426;
 
-		/* a knob painted with the card would vanish on the dark track; on the light track of
-		   a switch that is on, a dark one */
+		/* a knob painted with the card would vanish on the dark track; the track of a switch
+		   that is on keeps the fill of the app, and its knob is white */
 		--ui-color-knob: #e5e5ea;
-		--ui-color-knob-checked: #0b0b0c;
+		--ui-color-knob-checked: #ffffff;
+
+		/* the thumb over the chosen segment: lighter than its track, as the card is in light */
+		--ui-color-thumb: #636366;
 
 		/* status: tinted dark fills, light texts (AA on their fill and on the card) */
 		--ui-color-info-strong: #4fc3e8;
@@ -80,7 +83,11 @@
 			var(--ui-color-primary) 42%,
 			#ffffff
 		);
-		--ui-color-accent: #f2c35f;
+		--ui-color-accent: color-mix(
+			in srgb,
+			var(--ui-accent-signature) 64%,
+			#ffffff
+		);
 		--ui-color-accent-foreground: #0b0b0c;
 		--ui-color-secondary: #343437;
 		--ui-color-foreground: #f5f5f7;
@@ -90,14 +97,6 @@
 		--ui-color-surface-2: #18181a;
 		--ui-color-line: #38383a;
 		--ui-color-line-soft: #2c2c2e;
-
-		/* the head of a table: a grey band lighter than the card, with a touch of the accent's
-		   light tint (1.3:1 or more from the card with every accent) */
-		--ui-color-table-head: color-mix(
-			in srgb,
-			var(--ui-color-control-checked) 6%,
-			#2e2e31
-		);
 
 		/* elevation on the dark: shadows of black with a lit top edge, since a shadow alone
 		   hardly shows on a near-black page */
@@ -134,6 +133,7 @@
 		--ui-color-neutral-200: #3a3a3c;
 		--ui-color-background: #000000;
 		--ui-color-card: #0a0a0b;
+		--ui-color-thumb: #48484a;
 		--ui-color-popover: #161618;
 		--ui-color-muted: #111113;
 		--ui-color-border: #262628;
@@ -144,10 +144,5 @@
 		--ui-color-surface-2: #070708;
 		--ui-color-line: #262628;
 		--ui-color-line-soft: #1c1c1e;
-		--ui-color-table-head: color-mix(
-			in srgb,
-			var(--ui-color-control-checked) 6%,
-			#262628
-		);
 	}
 }

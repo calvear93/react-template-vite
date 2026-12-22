@@ -21,14 +21,10 @@
 
 	.title {
 		margin: 0;
-		font-weight: bold;
-		font-size: var(--ui-font-size-30);
-		letter-spacing: -0.02em;
+		font-weight: var(--ui-heading-1-weight);
+		font-size: var(--ui-heading-1-size);
+		letter-spacing: -0.026em;
 		overflow-wrap: anywhere;
-
-		@media (width <= 600px) {
-			font-size: var(--ui-font-size-28);
-		}
 	}
 
 	.meta {

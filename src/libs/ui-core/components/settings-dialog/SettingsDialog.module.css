@@ -73,6 +73,7 @@
 		);
 		border: 1px solid var(--ui-color-line-soft);
 		border-radius: var(--ui-radius-surface);
+		corner-shape: var(--ui-corner-shape);
 		box-shadow: var(--ui-material-edge), var(--ui-shadow-xl);
 		backdrop-filter: var(--ui-material-filter);
 		inline-size: min(780px, 100%);
@@ -135,7 +136,8 @@
 		flex: none;
 		gap: var(--ui-space-10);
 		align-items: center;
-		padding: 9px var(--ui-space-10);
+		padding: var(--ui-space-6) var(--ui-space-10);
+		min-block-size: var(--ui-size-control-md);
 		color: var(--ui-color-foreground);
 		font-size: var(--ui-font-size-14);
 		font-family: inherit;
@@ -273,6 +275,7 @@
 		background-color: var(--ui-color-card);
 		border: 1px solid var(--ui-color-line-soft);
 		border-radius: var(--ui-radius-surface);
+		corner-shape: var(--ui-corner-shape);
 
 		@media (forced-colors: active) {
 			border-color: CanvasText;
@@ -364,10 +367,10 @@
 
 	/* a picture of a theme, not of the page: its colors are fixed, whatever theme the page wears */
 	.sample {
-		--ui-sample-page: #eef5ef;
+		--ui-sample-page: #f5f5f7;
 		--ui-sample-surface: #ffffff;
-		--ui-sample-side: #e1efe4;
-		--ui-sample-line: #c9d6cc;
+		--ui-sample-side: #e8e8ed;
+		--ui-sample-line: #d2d2d7;
 
 		display: flex;
 		flex: 1;
@@ -377,10 +380,10 @@
 	}
 
 	.dark {
-		--ui-sample-page: #101512;
-		--ui-sample-surface: #1b231e;
-		--ui-sample-side: #151c18;
-		--ui-sample-line: #34423a;
+		--ui-sample-page: #111112;
+		--ui-sample-surface: #2c2c2e;
+		--ui-sample-side: #1c1c1e;
+		--ui-sample-line: #48484a;
 	}
 
 	.sampleBar {

@@ -15,13 +15,20 @@ const MENU: readonly AppShellSection[] = [
 	{
 		title: 'Examples',
 		items: [
-			{ href: '/', icon: 'home', label: 'Home' },
-			{ href: '/detail', icon: 'document', label: 'Detail' },
+			{ href: '/', icon: 'home', label: 'Home', tile: 'blue' },
+			{
+				href: '/detail',
+				icon: 'document',
+				label: 'Detail',
+				tile: 'orange',
+			},
 		],
 	},
 	{
-		items: [{ href: '/ui', icon: 'list', label: 'UI catalog' }],
 		title: 'UI kit',
+		items: [
+			{ href: '/ui', icon: 'list', label: 'UI catalog', tile: 'purple' },
+		],
 	},
 ];
 

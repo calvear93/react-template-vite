@@ -1,10 +1,11 @@
 /* Joined buttons over native radios: each radio covers its segment, unseen, so the press, the
-   focus and the arrows are the browser's. The chosen segment is a raised card with a border and
-   a heavier text: never a tint alone. The group is as wide as its buttons; its hint and its
+   focus and the arrows are the browser's. A raised thumb slides under the
+   chosen segment, whose text is heavier: never a tint alone. The segments are not of one width,
+   so the thumb is anchored to the chosen one; without anchors the segment draws it, still. The group is as wide as its buttons; its hint and its
    error go under them. */
 @layer ui.components {
 	.root {
-		--ui-segmented-height: var(--ui-size-control-sm);
+		--ui-segmented-height: calc(var(--ui-size-control-md) - 6px);
 		--ui-segmented-padding: var(--ui-space-16);
 		--ui-segmented-font-size: var(--ui-font-size-14);
 
@@ -22,33 +23,50 @@
 		}
 
 		&[data-size='sm'] {
-			--ui-segmented-height: calc(
-				var(--ui-size-control-xs) - var(--ui-space-4)
-			);
+			--ui-segmented-height: calc(var(--ui-size-control-sm) - 6px);
 			--ui-segmented-padding: var(--ui-space-12);
 		}
 
-		/* with the room around its buttons, as tall as a large control */
 		&[data-size='lg'] {
-			--ui-segmented-height: calc(
-				var(--ui-size-control-lg) - var(--ui-space-8)
-			);
+			--ui-segmented-height: calc(var(--ui-size-control-lg) - 6px);
 			--ui-segmented-padding: var(--ui-space-20);
 			--ui-segmented-font-size: var(--ui-font-size-16);
 		}
 	}
 
 	.options {
+		/* with this around them, its buttons are as tall as a control of their size */
+		position: relative;
 		display: flex;
-		gap: var(--ui-space-2);
 		align-items: center;
-		min-inline-size: 0;
-		padding: var(--ui-space-4);
+		padding: 3px;
 		background-color: var(--ui-color-muted);
 		border-radius: var(--ui-radius-control);
+		isolation: isolate;
+		min-inline-size: 0;
+		corner-shape: var(--ui-corner-shape);
+
+		@supports (anchor-scope: all) {
+			anchor-scope: --ui-segment;
+		}
 
 		@media (forced-colors: active) {
 			border: 1px solid CanvasText;
+		}
+
+		&:has(.input:checked):before {
+			@supports (anchor-scope: all) {
+				position: absolute;
+				z-index: -1;
+				background-color: var(--ui-color-thumb);
+				border-radius: 7px;
+				box-shadow: var(--ui-thumb-shadow);
+				transition: inset var(--ui-duration-spring)
+					var(--ui-easing-spring);
+				content: '';
+				inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+				position-anchor: --ui-segment;
+			}
 		}
 
 		[aria-invalid='true'] > & {
@@ -101,7 +119,7 @@
 		font-size: var(--ui-segmented-font-size);
 		line-height: 1.2;
 		white-space: nowrap;
-		border-radius: 6px;
+		border-radius: 7px;
 		transition:
 			color var(--ui-duration-fast) var(--ui-easing-default),
 			background-color var(--ui-duration-normal) var(--ui-easing-default),
@@ -112,10 +130,14 @@
 		.input:checked + & {
 			color: var(--ui-color-secondary-foreground);
 			font-weight: 600;
-			background-color: var(--ui-color-card);
-			box-shadow:
-				inset 0 0 0 1px var(--ui-color-input),
-				var(--ui-shadow-xs);
+			background-color: var(--ui-color-thumb);
+			box-shadow: var(--ui-thumb-shadow);
+
+			@supports (anchor-scope: all) {
+				background-color: transparent;
+				box-shadow: none;
+				anchor-name: --ui-segment;
+			}
 
 			@media (forced-colors: active) {
 				outline: 2px solid Highlight;

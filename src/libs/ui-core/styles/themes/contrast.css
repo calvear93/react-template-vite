@@ -28,6 +28,12 @@
 		--ui-color-link: color-mix(in srgb, var(--ui-color-primary) 45%, black);
 		--ui-color-ring: #000000;
 		--ui-ring-width: 3px;
+		--ui-focus-line: 3px;
+		--ui-focus-halo: 0%;
+		--ui-icon-stroke: 2;
+
+		/* a thumb is not told by its shadow: it has an edge */
+		--ui-thumb-shadow: inset 0 0 0 1px var(--ui-color-input);
 
 		/* status texts a step deeper: well over AA on their fills */
 		--ui-color-info-text: #084a61;
@@ -67,6 +73,7 @@
 		--ui-color-primary-foreground: #000000;
 		--ui-color-control-checked: var(--ui-color-primary-fill);
 		--ui-color-control-checked-foreground: #000000;
+		--ui-color-thumb: #111111;
 		--ui-color-knob: #0b0b0b;
 		--ui-color-knob-checked: #0b0b0b;
 		--ui-color-info-text: #c9ecf8;

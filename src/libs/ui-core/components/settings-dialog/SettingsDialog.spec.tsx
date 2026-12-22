@@ -96,6 +96,14 @@ describe(SettingsDialog, () => {
 	});
 
 	// tests
+	test('puts the icon of a category on a tile only when it asks for one', () => {
+		render(<Opener sections={NOTIFICATIONS} />);
+
+		expect(tab(APPEARANCE).innerHTML).toContain('data-color="orange"');
+		expect(tab(ACCESSIBILITY).innerHTML).toContain('data-color="blue"');
+		expect(tab(NOTICES).innerHTML).not.toContain('data-color');
+	});
+
 	test('is a dialog with its categories as tabs, the first one chosen and focused', () => {
 		render(<Opener className='extra' />);
 

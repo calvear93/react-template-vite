@@ -1,7 +1,8 @@
 /* The native <dialog> as a full-screen stage painted as the veil: the panel of each
    component (a centered box, a side panel) is drawn inside it. The veil fades and the panel
    comes from a few pixels away, both ways: a component moves its panel otherwise through
-   --ui-modal-from / --ui-modal-to / --ui-modal-scale (set on the panel) and takes longer to
+   --ui-modal-from / --ui-modal-to / --ui-modal-scale (set on the panel), without the spring
+   through --ui-modal-easing, and takes longer to
    leave through --ui-modal-leave. The keyframes name only the far end, so a panel at rest
    carries no transform. */
 @layer ui.components {
@@ -20,7 +21,7 @@
 	@keyframes rise {
 		from {
 			translate: var(--ui-modal-from, 0 8px);
-			scale: var(--ui-modal-scale, 0.98);
+			scale: var(--ui-modal-scale, 0.96);
 		}
 	}
 
@@ -51,7 +52,8 @@
 		animation: veil var(--ui-duration-normal) var(--ui-easing-default);
 
 		& > * {
-			animation: rise var(--ui-duration-normal) var(--ui-easing-default);
+			animation: rise var(--ui-duration-spring)
+				var(--ui-modal-easing, var(--ui-easing-spring));
 		}
 
 		&[data-leaving] {

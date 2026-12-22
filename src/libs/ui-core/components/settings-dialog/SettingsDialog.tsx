@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 import { type UiTexts } from '../../i18n/en.ts';
 import { type IconName } from '../../icon/icon.registry.ts';
+import { type IconTileColor } from '../icon-tile/IconTile.tsx';
 import { useSettingsWindow } from './settings-dialog.hook.ts';
 import { type SettingsLanguage } from './settings.languages.ts';
 
@@ -60,6 +61,8 @@ export interface SettingsSection {
 	label: string;
 	/** One line under the name: what the category is about. */
 	description?: string;
+	/** Puts its icon on a tile of that color. */
+	tile?: IconTileColor;
 }
 
 export interface SettingsDialogProps {

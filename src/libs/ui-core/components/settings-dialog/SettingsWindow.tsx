@@ -7,6 +7,7 @@ import { Modal } from '../../internal/modal/Modal.tsx';
 import { moveRovingFocus } from '../../internal/roving-focus.ts';
 import { ScrollArea } from '../../internal/scroll-area/ScrollArea.tsx';
 import { Button } from '../button/Button.tsx';
+import { IconTile } from '../icon-tile/IconTile.tsx';
 import { SETTINGS_LANGUAGES } from './settings.languages.ts';
 import {
 	AccessibilitySettings,
@@ -47,6 +48,7 @@ export const SettingsWindow = ({
 			description: texts.appearanceHint,
 			icon: 'sun',
 			label: texts.appearance,
+			tile: 'orange',
 		},
 		{
 			id: 'accessibility',
@@ -54,6 +56,7 @@ export const SettingsWindow = ({
 			description: texts.accessibilityHint,
 			icon: 'contrast',
 			label: texts.accessibility,
+			tile: 'blue',
 		},
 		...sections,
 	];
@@ -112,7 +115,14 @@ export const SettingsWindow = ({
 								tabIndex={section === current ? 0 : -1}
 								type='button'
 							>
-								<Icon name={section.icon} size='sm' />
+								{section.tile ? (
+									<IconTile
+										color={section.tile}
+										icon={section.icon}
+									/>
+								) : (
+									<Icon name={section.icon} size='sm' />
+								)}
 								<span>{section.label}</span>
 							</button>
 						))}

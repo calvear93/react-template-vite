@@ -14,6 +14,7 @@
 		background-color: var(--ui-file-upload-fill);
 		border: 1.5px dashed var(--ui-file-upload-border);
 		border-radius: var(--ui-radius-control);
+		corner-shape: var(--ui-corner-shape);
 		transition: border-color var(--ui-duration-fast)
 			var(--ui-easing-default);
 

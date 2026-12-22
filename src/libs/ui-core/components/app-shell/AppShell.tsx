@@ -7,6 +7,7 @@ import { Anchor } from '../../internal/anchor/Anchor.tsx';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
 import { Button } from '../button/Button.tsx';
+import { IconTile, type IconTileColor } from '../icon-tile/IconTile.tsx';
 import { Tooltip } from '../tooltip/Tooltip.tsx';
 import { useAppShell } from './app-shell.hook.ts';
 import styles from './AppShell.module.css';
@@ -34,15 +35,22 @@ const ShellLink = ({
 	>
 		<Anchor
 			aria-current={item.current ? 'page' : undefined}
-			className={styles.item}
+			className={cx(styles.item, item.tile && styles.tiled)}
 			href={item.href}
 			onClick={onFollow}
 		>
-			<Icon
-				className={styles.itemIcon}
-				name={item.icon ?? 'chevron-right'}
-				size='sm'
-			/>
+			{item.tile ? (
+				<IconTile
+					color={item.tile}
+					icon={item.icon ?? 'chevron-right'}
+				/>
+			) : (
+				<Icon
+					className={styles.itemIcon}
+					name={item.icon ?? 'chevron-right'}
+					size='sm'
+				/>
+			)}
 			<span className={styles.itemLabel}>{item.label}</span>
 		</Anchor>
 	</Tooltip>
@@ -231,6 +239,8 @@ export interface AppShellItem {
 	/** Marks the item as the current page, whatever the link component makes of the route. */
 	current?: boolean;
 	icon?: IconName;
+	/** Puts its icon on a tile of that color. */
+	tile?: IconTileColor;
 }
 
 /** A group of links of the menu of an AppShell, under its title when it has one. */
