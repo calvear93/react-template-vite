@@ -314,6 +314,15 @@ describe(SectionNav, () => {
 		expect(screen.queryByText(/completa/u)).not.toBeInTheDocument();
 	});
 
+	test('moves the bar of its summary to its share, without laying anything out', () => {
+		render(<SectionNav items={ITEMS} summary />);
+
+		expect(document.body.innerHTML).toContain(
+			'--ui-section-nav-share: 25%',
+		);
+		expect(document.body.innerHTML).not.toContain('inline-size');
+	});
+
 	test('is a row over the form, without the place of each section', () => {
 		render(<SectionNav items={ITEMS} placement='top' />);
 

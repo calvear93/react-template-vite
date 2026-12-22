@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useId, useRef } from 'react';
 import { type UiTexts } from '../../i18n/en.ts';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { type IconName } from '../../icon/icon.registry.ts';
@@ -105,8 +105,15 @@ export const AppShell = ({
 	const sidebar = useRef<HTMLElement>(null);
 	const navigation = useRef<HTMLElement>(null);
 	const menuButton = useRef<HTMLButtonElement>(null);
-	const { closeMenu, isFolded, isMenuOpen, toggleFold, toggleMenu } =
-		useAppShell({ main, menuButton, navigation, pageKey, sidebar });
+	const {
+		closeMenu,
+		isFolded,
+		isMenuOpen,
+		movesFrom,
+		settle,
+		toggleFold,
+		toggleMenu,
+	} = useAppShell({ main, menuButton, navigation, pageKey, sidebar });
 	// the logo is the way home: drawn in the header and at the top of the menu panel
 	const homeLink = logo && (
 		<Anchor aria-label={texts.home} className={styles.logo} href={home}>
@@ -119,6 +126,12 @@ export const AppShell = ({
 			className={cx(styles.root, className)}
 			data-folded={isFolded}
 			data-menu-open={isMenuOpen}
+			data-moving={movesFrom === undefined ? undefined : true}
+			style={
+				movesFrom === undefined
+					? undefined
+					: ({ '--ui-shell-from': `${movesFrom}px` } as CSSProperties)
+			}
 		>
 			<a
 				className={styles.skip}
@@ -223,6 +236,10 @@ export const AppShell = ({
 				className={styles.content}
 				id={mainId}
 				inert={isMenuOpen}
+				onAnimationEnd={(event) => {
+					// its own, not one of what it holds
+					if (event.target === event.currentTarget) settle();
+				}}
 				ref={main}
 				tabIndex={-1}
 			>

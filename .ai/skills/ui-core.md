@@ -107,7 +107,8 @@ under `src/libs/**`: non-trivial, with a change record.
   is a size (a box, a dot, an icon) is a `--ui-size-icon-*` token or a length of its own, never a
   space token. Check a new component at `/ui` with the compact density too.
 - **Motion:** animate with `var(--ui-duration-*)` and nothing else is needed for reduced motion
-  (the tokens become `0s`). What slides or comes in takes `--ui-easing-spring` with
+  (the tokens become `0s`). Keyframes move only `opacity` and transforms (`styles/motion.spec.ts`).
+  What slides or comes in takes `--ui-easing-spring` with
   `--ui-duration-spring`; a color never does. Never `@media (prefers-reduced-motion)`: what needs its own rule uses
   `:root[data-motion='reduce'] &`. The kit's CSS lives in cascade layers, so a class passed
   through `className` always wins: no `!important`, no deeper selectors.

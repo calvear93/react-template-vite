@@ -43,6 +43,13 @@ describe(Progress, () => {
 		},
 	);
 
+	test('moves its fill to its share, without laying anything out', () => {
+		const { container } = render(<Progress label='Avance' value={40} />);
+
+		expect(container.innerHTML).toContain('--ui-progress-share: 40%');
+		expect(container.innerHTML).not.toContain('inline-size');
+	});
+
 	test.each([
 		{ case: 'no value', props: {} },
 		{ case: 'a value that is not a number', props: { value: Number.NaN } },

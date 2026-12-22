@@ -82,6 +82,12 @@ slides or comes in (a thumb, a knob, a popup, a dialog) takes the spring; a colo
 with its edge and what leaves do not. A `Tooltip` springs from the tip of its arrow, and glides
 to the next one, without the spring, when the pointer moves along a row of them.
 
+Keyframes move `opacity`, `transform`, `translate`, `scale` or `rotate` and nothing else
+(`styles/motion.spec.ts` checks it; the edge of the side bar is the one exception): the browser draws those without the page, so a loader goes on
+while the page is busy. A light along a line is a gradient that turns under a still mask, and a
+bar that fills is moved, not widened. Glass only sees what is behind the nearest ancestor that
+blurs, fades or masks: a surface of glass never goes inside one.
+
 **Glass.** What floats over the page lets a little of it through, blurred: the bar of
 `AppShell` (the page scrolls under it) and its side bar, a panel afloat over the page; menus and
 every other popup; toasts; the panel of a dialog and of a drawer, and the page

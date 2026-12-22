@@ -49,16 +49,26 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	/* as wide as its track, which clips it, and moved to where it is: nothing is laid out */
 	.indicator {
+		--ui-progress-way: 1;
+
 		display: block;
 		block-size: 100%;
 		background-color: var(--ui-progress-fill);
 		border-radius: inherit;
-		transition: inline-size var(--ui-duration-normal)
-			var(--ui-easing-default);
+		transition: translate var(--ui-duration-normal) var(--ui-easing-default);
+		translate: calc(
+				(var(--ui-progress-share) - 100%) * var(--ui-progress-way)
+			)
+			0;
 
 		@media (forced-colors: active) {
 			background-color: Highlight;
+		}
+
+		&:dir(rtl) {
+			--ui-progress-way: -1;
 		}
 	}
 

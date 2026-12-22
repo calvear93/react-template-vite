@@ -1,4 +1,10 @@
-import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react';
+import {
+	type ComponentProps,
+	type CSSProperties,
+	type ReactNode,
+	useEffect,
+	useRef,
+} from 'react';
 import { useLocale } from '../../format/locale.hook.ts';
 import { formatNumber } from '../../format/number.ts';
 import { type UiTexts } from '../../i18n/en.ts';
@@ -106,9 +112,11 @@ const Summary = ({
 				<span aria-hidden className={styles.track}>
 					<span
 						className={styles.fill}
-						style={{
-							inlineSize: `${(100 * complete) / asked.length}%`,
-						}}
+						style={
+							{
+								'--ui-section-nav-share': `${(100 * complete) / asked.length}%`,
+							} as CSSProperties
+						}
 					/>
 				</span>
 			</div>

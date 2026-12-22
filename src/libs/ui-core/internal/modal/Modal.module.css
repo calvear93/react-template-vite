@@ -1,9 +1,10 @@
-/* The native <dialog> as a full-screen stage painted as the veil: the panel of each
-   component (a centered box, a side panel) is drawn inside it. The veil fades and the panel
-   comes from a few pixels away, both ways: a component moves its panel otherwise through
-   --ui-modal-from / --ui-modal-to / --ui-modal-scale (set on the panel), without the spring
-   through --ui-modal-easing, and takes longer to
-   leave through --ui-modal-leave. The keyframes name only the far end, so a panel at rest
+/* The native <dialog> as a full-screen stage: the panel of each component (a centered box, a
+   side panel) is drawn inside it, over the veil, which is a layer of its own. It has to be: a
+   panel is glass over the page, and on a stage that blurred or faded it would only see that
+   stage. The veil and the panel fade, and the panel comes from a few pixels away, both ways: a
+   component moves its panel otherwise through --ui-modal-from / --ui-modal-to /
+   --ui-modal-scale (set on the panel), without the spring through --ui-modal-easing, and takes
+   longer to leave through --ui-modal-leave. The keyframes name only the far end, so a panel at rest
    carries no transform. */
 @layer ui.components {
 	@keyframes veil {
@@ -15,6 +16,15 @@
 	@keyframes unveil {
 		to {
 			opacity: 0;
+		}
+	}
+
+	/* nothing to see: the stage itself has to take the time its panel does to leave, since its
+	   own animations are the ones Modal waits for. Not an opacity: a stage that fades is all
+	   the glass of the panel sees */
+	@keyframes hold {
+		to {
+			translate: 0 0;
 		}
 	}
 
@@ -41,29 +51,46 @@
 		overflow: visible;
 		color: inherit;
 		font-family: var(--ui-font-body);
-		background-color: var(--ui-color-overlay);
+		background: none;
 		border: 0;
 		inset: 0;
-		backdrop-filter: var(--ui-material-veil);
 		inline-size: 100%;
 		max-inline-size: none;
 		block-size: 100%;
 		max-block-size: none;
-		animation: veil var(--ui-duration-normal) var(--ui-easing-default);
+
+		&:before {
+			position: absolute;
+			inset: 0;
+			z-index: -1;
+			background-color: var(--ui-color-overlay);
+			backdrop-filter: var(--ui-material-veil);
+			animation: veil var(--ui-duration-normal) var(--ui-easing-default);
+			content: '';
+		}
 
 		& > * {
-			animation: rise var(--ui-duration-spring)
-				var(--ui-modal-easing, var(--ui-easing-spring));
+			animation:
+				rise var(--ui-duration-spring)
+					var(--ui-modal-easing, var(--ui-easing-spring)),
+				veil var(--ui-duration-normal) var(--ui-easing-default);
 		}
 
 		&[data-leaving] {
-			animation: unveil var(--ui-modal-leave, var(--ui-duration-fast))
-				var(--ui-easing-exit) forwards;
+			animation: hold var(--ui-modal-leave, var(--ui-duration-fast));
 			pointer-events: none;
 
-			& > * {
-				animation: sink var(--ui-modal-leave, var(--ui-duration-fast))
+			&:before {
+				animation: unveil var(--ui-modal-leave, var(--ui-duration-fast))
 					var(--ui-easing-exit) forwards;
+			}
+
+			& > * {
+				animation:
+					sink var(--ui-modal-leave, var(--ui-duration-fast))
+						var(--ui-easing-exit) forwards,
+					unveil var(--ui-modal-leave, var(--ui-duration-fast))
+						var(--ui-easing-exit) forwards;
 			}
 		}
 

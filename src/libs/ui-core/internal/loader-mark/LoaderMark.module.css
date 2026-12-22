@@ -1,5 +1,8 @@
 /*
  * The seven drawings of a loader, on two tones: the one that keeps contrast and the signature.
+ * Only transforms and opacities move, on boxes of their own: the compositor draws them, so a
+ * loader goes on while the page is busy, which is when it is in sight. A light that goes around
+ * a line is a gradient that turns under a still mask, never a dash that runs along it.
  * `ripple` follows a loader of the CSS Loaders catalog (https://cssloaders.github.io — MIT,
  * Copyright (c) 2021 CSS Loaders).
  */
@@ -17,17 +20,6 @@
 
 		to {
 			opacity: 0.16;
-		}
-	}
-
-	/* a plain length: a browser does not interpolate this property from a calc() of numbers */
-	@keyframes run {
-		from {
-			stroke-dashoffset: 0;
-		}
-
-		to {
-			stroke-dashoffset: -100px;
 		}
 	}
 
@@ -103,14 +95,6 @@
 		:root[data-motion='reduce'] & {
 			--ui-loader-slow: 3;
 		}
-
-		& > svg {
-			display: block;
-			inline-size: 100%;
-			block-size: 100%;
-			overflow: visible;
-			fill: none;
-		}
 	}
 
 	/* core: a dot that breathes and sends out waves */
@@ -137,23 +121,39 @@
 			infinite;
 	}
 
-	/* drops: two drops that melt into one and part, turning */
+	/* drops: two drops that melt into one and part, turning. The box around them is still: it
+	   blurs the two and hardens the result (the filter of LoaderMark.tsx), so where they touch
+	   they are one */
+	.melt {
+		position: absolute;
+		inset: 0;
+		filter: blur(calc(var(--ui-loader-size, 16px) * 0.05))
+			var(--ui-loader-harden);
+	}
+
+	.filter {
+		position: absolute;
+	}
+
 	.pair {
-		transform-origin: 50px 50px;
+		position: absolute;
+		inset: 0;
 		animation: turn calc(3.2s * var(--ui-loader-slow)) linear infinite;
 	}
 
 	.drop {
-		--ui-loader-side: -27px;
+		--ui-loader-side: -71%;
 
-		transform-origin: 50px 50px;
+		position: absolute;
+		inset: 31%;
+		background-color: var(--ui-loader-color);
+		border-radius: var(--ui-radius-full);
 		animation: meet calc(1.6s * var(--ui-loader-slow)) ease-in-out infinite;
-		fill: var(--ui-loader-color);
 
 		& + & {
-			--ui-loader-side: 27px;
+			--ui-loader-side: 71%;
 
-			fill: var(--ui-loader-accent);
+			background-color: var(--ui-loader-accent);
 		}
 	}
 
@@ -165,9 +165,7 @@
 		transform-origin: 50% 166.67%;
 		opacity: 0.16;
 		animation: fade calc(0.88s * var(--ui-loader-slow)) linear
-			calc(
-				(var(--ui-loader-index) - 8) * 0.11s * var(--ui-loader-slow)
-			)
+			calc((var(--ui-loader-index) - 8) * 0.11s * var(--ui-loader-slow))
 			infinite;
 		inset-block-start: 0;
 		inset-inline-start: 44%;
@@ -176,74 +174,113 @@
 		rotate: calc(var(--ui-loader-index) * 45deg);
 	}
 
-	/* orbits: the two ellipses of the logo, a light going around each */
-	.orbits {
-		--ui-loader-line: calc(34px * var(--ui-loader-weight, 1));
+	/* a light with a tail, turning: seen through the line of who holds it */
+	.light {
+		position: absolute;
+		background: conic-gradient(
+			transparent 52%,
+			var(--ui-loader-tone) 90%,
+			var(--ui-loader-tone) 99%,
+			transparent
+		);
+		border-radius: var(--ui-radius-full);
+		animation: turn calc(var(--ui-loader-lap, 1.6s) * var(--ui-loader-slow))
+			linear calc(var(--ui-loader-lead, 0s) * var(--ui-loader-slow))
+			infinite;
+		inset: var(--ui-loader-reach, 0);
+	}
 
-		& .track,
-		& .light {
-			stroke: var(--ui-loader-color);
-			stroke-width: var(--ui-loader-line);
-		}
+	/* orbits: the two ellipses of the logo, a light going around each. The line is what the
+	   padding leaves uncovered */
+	.orbit {
+		--ui-loader-tone: var(--ui-loader-color);
+		--ui-loader-line: calc(
+			var(--ui-loader-size, 16px) * 0.081 * var(--ui-loader-weight, 1)
+		);
 
-		& .track {
-			opacity: 0.2;
-		}
+		position: absolute;
+		box-sizing: border-box;
+		margin: auto;
+		padding: var(--ui-loader-line);
+		overflow: hidden;
+		background-color: color-mix(
+			in srgb,
+			var(--ui-loader-tone) 20%,
+			transparent
+		);
+		border-radius: 50%;
+		inset: 0;
+		mask:
+			linear-gradient(#000000 0 0) content-box exclude,
+			linear-gradient(#000000 0 0);
+		inline-size: calc(
+			var(--ui-loader-size, 16px) * 0.914 + var(--ui-loader-line)
+		);
+		block-size: calc(
+			var(--ui-loader-size, 16px) * 0.39 + var(--ui-loader-line)
+		);
+		rotate: -45deg;
 
-		& .light {
-			animation: run calc(1.6s * var(--ui-loader-slow)) linear infinite;
-			stroke-dasharray: 30 70;
-			stroke-linecap: round;
-		}
+		& + & {
+			--ui-loader-tone: var(--ui-loader-accent);
+			--ui-loader-lead: -0.8s;
 
-		& .second > * {
-			animation-delay: calc(-0.8s * var(--ui-loader-slow));
-			stroke: var(--ui-loader-accent);
+			rotate: 45deg;
 		}
+	}
+
+	/* the circle the light goes around, seen from the side as its ellipse */
+	.tilt {
+		position: absolute;
+		inset-block: 50% auto;
+		inset-inline: -1%;
+		aspect-ratio: 1;
+		translate: 0 -50%;
+		scale: 1 0.52;
 	}
 
 	.nucleus {
-		transform-origin: 256px 256px;
+		position: absolute;
+		inset: 39%;
+		background-color: var(--ui-loader-color);
+		border-radius: var(--ui-radius-full);
 		animation: breathe calc(1.6s * var(--ui-loader-slow)) ease-in-out
 			infinite;
-		fill: var(--ui-loader-color);
 	}
 
-	/* squircle: the outline of an icon, a light with a tail going around it */
-	.squircle {
-		--ui-loader-line: calc(36px * var(--ui-loader-weight, 1));
+	/* squircle: the outline of an icon, a light with a tail going around it. The line is the
+	   shape less the same one, smaller */
+	.outline {
+		--ui-loader-tone: var(--ui-loader-color);
+		--ui-loader-line: calc(
+			var(--ui-loader-size, 16px) * 0.0625 * var(--ui-loader-weight, 1)
+		);
+		--ui-loader-lap: 1.5s;
 
-		& path {
-			stroke: var(--ui-loader-color);
-			stroke-width: var(--ui-loader-line);
-			stroke-linecap: round;
-		}
+		/* its corners are further from the middle than its sides */
+		--ui-loader-reach: -22%;
+		--ui-loader-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 0C460 0 512 52 512 256S460 512 256 512 0 460 0 256 52 0 256 0Z'/%3E%3C/svg%3E");
 
-		& .track {
-			opacity: 0.16;
-		}
-
-		& .tail,
-		& .middle,
-		& .head {
-			animation: run calc(1.5s * var(--ui-loader-slow)) linear infinite;
-			stroke-dasharray: 34 66;
-		}
-
-		& .tail {
-			opacity: 0.25;
-		}
-
-		& .middle {
-			opacity: 0.4;
-			animation-delay: calc(-0.15s * var(--ui-loader-slow));
-			stroke-dasharray: 24 76;
-		}
-
-		& .head {
-			animation-delay: calc(-0.33s * var(--ui-loader-slow));
-			stroke-dasharray: 12 88;
-		}
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		overflow: hidden;
+		background-color: color-mix(
+			in srgb,
+			var(--ui-loader-tone) 16%,
+			transparent
+		);
+		mask:
+			var(--ui-loader-shape) center /
+				calc(100% - 2 * var(--ui-loader-line))
+				calc(100% - 2 * var(--ui-loader-line)) no-repeat exclude,
+			var(--ui-loader-shape) center / 100% 100% no-repeat;
+		inline-size: calc(
+			var(--ui-loader-size, 16px) * 0.889 + var(--ui-loader-line)
+		);
+		block-size: calc(
+			var(--ui-loader-size, 16px) * 0.889 + var(--ui-loader-line)
+		);
 	}
 
 	/* lens: a disc of glass, the two tones turning under it */

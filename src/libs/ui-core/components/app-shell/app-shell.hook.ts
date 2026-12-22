@@ -50,6 +50,8 @@ export const useAppShell = ({
 	const shownPage = useRef(pageKey);
 	const returnsFocus = useRef(false);
 	const [isFolded, setIsFolded] = useState(readFolded);
+	// the width the side bar had when it was asked to fold or unfold, while it does
+	const [movesFrom, setMovesFrom] = useState<number>();
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const [lastPageKey, setLastPageKey] = useState(pageKey);
 
@@ -111,6 +113,8 @@ export const useAppShell = ({
 	return {
 		isFolded,
 		isMenuOpen,
+		movesFrom,
+		settle: () => setMovesFrom(undefined),
 		toggleMenu: () => setIsMenuOpen(!isMenuOpen),
 		closeMenu: (returnFocus = false) => {
 			returnsFocus.current = returnFocus;
@@ -118,6 +122,7 @@ export const useAppShell = ({
 		},
 		toggleFold: () => {
 			writeFolded(!isFolded);
+			setMovesFrom(sidebar.current?.getBoundingClientRect().width);
 			setIsFolded(!isFolded);
 		},
 	};

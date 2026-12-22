@@ -208,14 +208,25 @@
 		}
 	}
 
+	/* as wide as its track, which clips it, and moved to where it is: nothing is laid out */
 	.fill {
+		--ui-section-nav-way: 1;
+
 		display: block;
 		block-size: 100%;
 		background-color: var(--ui-color-success-base);
-		transition: inline-size var(--ui-duration-fast) var(--ui-easing-default);
+		transition: translate var(--ui-duration-fast) var(--ui-easing-default);
+		translate: calc(
+				(var(--ui-section-nav-share) - 100%) * var(--ui-section-nav-way)
+			)
+			0;
 
 		@media (forced-colors: active) {
 			background-color: Highlight;
+		}
+
+		&:dir(rtl) {
+			--ui-section-nav-way: -1;
 		}
 	}
 

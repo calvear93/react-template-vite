@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import {
+	act,
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
@@ -179,6 +186,28 @@ describe(AppShell, () => {
 		expect(link('Órdenes')).toBeInTheDocument();
 
 		unmount();
+	});
+
+	test('moves only while it folds or unfolds, never as it opens', async () => {
+		localStorage.setItem(SHELL_FOLDED_STORAGE_KEY, 'true');
+		render(shell());
+
+		const moving = () => document.body.innerHTML.includes('data-moving');
+
+		expect(moving()).toBeFalsy();
+
+		await userEvent.click(foldButton());
+
+		expect(moving()).toBeTruthy();
+
+		// something the page holds ended its own animation: the page is still on its way
+		fireEvent.animationEnd(screen.getByText('Contenido'));
+
+		expect(moving()).toBeTruthy();
+
+		fireEvent.animationEnd(screen.getByRole('main'));
+
+		expect(moving()).toBeFalsy();
 	});
 
 	test('remembers its side bar folded', async () => {

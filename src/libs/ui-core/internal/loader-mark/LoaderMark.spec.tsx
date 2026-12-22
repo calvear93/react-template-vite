@@ -28,7 +28,7 @@ describe(LoaderMark, () => {
 			...markup.matchAll(/<filter[^>]* id="(?<id>[^"]+)"/gu),
 		].map(({ groups }) => groups?.id);
 		const used = [
-			...markup.matchAll(/filter="url\(#(?<id>[^)]+)\)"/gu),
+			...markup.matchAll(/--ui-loader-harden: url\(#(?<id>[^)]+)\)/gu),
 		].map(({ groups }) => groups?.id);
 
 		expect(new Set(ids).size).toBe(2);

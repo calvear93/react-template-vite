@@ -1,13 +1,51 @@
 /* The frame of an application: the header across the page, the side bar and the content, the
    only area that scrolls: it does so under the header, which is glass. The side bar is a panel
    of glass too, afloat over the page, and behind it all the page breathes a little of the color
-   of the app: what the glass has to show. Below 900 px the side bar leaves the grid and becomes a panel over
-   the page; folding it to icons is of the desktop only. Folding moves nothing but the edge of
-   the side bar: the icons, the titles and the fold button keep their place, the texts fade. */
+   of the app: what the glass has to show. Below 900 px the side bar leaves the grid and becomes
+   a panel over the page; folding it to icons is of the desktop only. Folding moves nothing but
+   the edge of the side bar: the icons, the titles and the fold button keep their place, the texts
+   fade. The page takes its new width at once and slides after that edge, so it is laid out a
+   single time: a column that grew did it again at every frame. */
 @layer ui.components {
+	/* from the width the side bar had, folded half way too (--ui-shell-from) */
+	@keyframes edge {
+		from {
+			inline-size: var(--ui-shell-from);
+		}
+	}
+
+	/* each one twice, so that a way back begins again */
+	@keyframes edge-back {
+		from {
+			inline-size: var(--ui-shell-from);
+		}
+	}
+
+	@keyframes fold {
+		from {
+			translate: calc(
+					(var(--ui-shell-from) - var(--ui-shell-bar)) *
+						var(--ui-shell-way)
+				)
+				0;
+		}
+	}
+
+	@keyframes unfold {
+		from {
+			translate: calc(
+					(var(--ui-shell-from) - var(--ui-shell-bar)) *
+						var(--ui-shell-way)
+				)
+				0;
+		}
+	}
+
 	.root {
 		/* the side bar and the air around it: 8 + 248 + 8 */
 		--ui-shell-sidebar: 264px;
+		--ui-shell-bar: calc(var(--ui-shell-sidebar) - var(--ui-space-16));
+		--ui-shell-way: 1;
 		--ui-shell-header: calc(var(--ui-size-control-md) + var(--ui-space-14));
 
 		position: relative;
@@ -20,15 +58,16 @@
 		overflow: hidden;
 		font-family: var(--ui-font-body);
 		background-color: var(--ui-color-page);
-		transition: grid-template-columns var(--ui-duration-slow)
-			var(--ui-easing-default);
 
 		@media (width <= 900px) {
 			grid-template:
 				'header' auto
 				'content' minmax(0, 1fr)
 				/ minmax(0, 1fr);
-			transition: none;
+		}
+
+		&:dir(rtl) {
+			--ui-shell-way: -1;
 		}
 
 		&[data-folded='true'] {
@@ -229,6 +268,19 @@
 		backdrop-filter: var(--ui-material-filter);
 		min-inline-size: 0;
 		min-block-size: 0;
+
+		@media (width > 900px) {
+			inline-size: var(--ui-shell-bar);
+
+			[data-moving][data-folded='true'] > & {
+				animation: edge var(--ui-duration-slow) var(--ui-easing-default);
+			}
+
+			[data-moving][data-folded='false'] > & {
+				animation: edge-back var(--ui-duration-slow)
+					var(--ui-easing-default);
+			}
+		}
 
 		/* the panel of a narrow screen comes from the edge, and is flush with it */
 		@media (width <= 900px) {
@@ -508,6 +560,17 @@
 		min-block-size: 0;
 		padding-block-start: calc(var(--ui-shell-header) + var(--ui-space-32));
 		scroll-padding-block-start: var(--ui-shell-header);
+
+		@media (width > 900px) {
+			[data-moving][data-folded='true'] > & {
+				animation: fold var(--ui-duration-slow) var(--ui-easing-default);
+			}
+
+			[data-moving][data-folded='false'] > & {
+				animation: unfold var(--ui-duration-slow)
+					var(--ui-easing-default);
+			}
+		}
 
 		@media (width <= 900px) {
 			padding: var(--ui-space-16);

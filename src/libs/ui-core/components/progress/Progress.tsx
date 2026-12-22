@@ -1,4 +1,4 @@
-import { type ComponentProps, useId } from 'react';
+import { type ComponentProps, type CSSProperties, useId } from 'react';
 import { useLocale } from '../../format/locale.hook.ts';
 import { byLocale } from '../../format/locale.ts';
 import { clamp } from '../../internal/clamp.ts';
@@ -61,7 +61,13 @@ export const Progress = ({
 			>
 				<span
 					className={styles.indicator}
-					style={isKnown ? { inlineSize: `${percent}%` } : undefined}
+					style={
+						isKnown
+							? ({
+									'--ui-progress-share': `${percent}%`,
+								} as CSSProperties)
+							: undefined
+					}
 				/>
 			</div>
 		</div>
