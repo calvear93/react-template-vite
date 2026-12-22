@@ -198,3 +198,15 @@ export const loadChapter = (_node: TreeNode, signal: AbortSignal) =>
 			reject(new DOMException('Load aborted', 'AbortError'));
 		});
 	});
+
+/**
+ * The time a demo service takes to answer.
+ *
+ * @param ms - milliseconds
+ *
+ * @returns promise that resolves after them
+ */
+export const wait = (ms: number) =>
+	new Promise<void>((resolve) => {
+		setTimeout(resolve, ms);
+	});

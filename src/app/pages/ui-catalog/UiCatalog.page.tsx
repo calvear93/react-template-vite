@@ -1,93 +1,71 @@
 import { useParams } from '#libs/router';
-import {
-	AppShell,
-	type AppShellSection,
-	Button,
-	Loading,
-	Page,
-	PageHeader,
-	SettingsDialog,
-} from '#libs/ui-core';
-import { Suspense, useState } from 'react';
-import logoUrl from '../../assets/logo.svg';
-import { CATALOG_SECTIONS } from './catalog.sections.ts';
+import { Button, Kbd, Page } from '#libs/ui-core';
+import { useState } from 'react';
+import { CATALOG_FAMILIES } from './catalog.families.ts';
+import { CatalogSearch } from './components/catalog-search/CatalogSearch.tsx';
 import { CatalogToolbar } from './components/catalog-toolbar/CatalogToolbar.tsx';
+import { FamilyMosaic } from './components/family-mosaic/FamilyMosaic.tsx';
+import { FamilyView } from './components/family-view/FamilyView.tsx';
+import styles from './UiCatalog.page.module.css';
+
+const EXAMPLE_COUNT = CATALOG_FAMILIES.reduce(
+	(total, { examples }) => total + examples.length,
+	0,
+);
+
+/** The front of the catalog: the search, the appearance and the families. */
+const Gallery = ({ onSearch }: { onSearch: () => void }) => (
+	<Page>
+		<div className={styles.hero}>
+			<h1 className={styles.name}>UI catalog</h1>
+			<p className={styles.lead}>
+				{EXAMPLE_COUNT} live examples of #libs/ui-core, by what a person
+				does with them.
+			</p>
+			<Button
+				className={styles.search}
+				icon='search'
+				onClick={onSearch}
+				size='lg'
+				variant='outlined'
+			>
+				Search a component
+				<Kbd keys={['mod', 'K']} />
+			</Button>
+			<CatalogToolbar />
+		</div>
+
+		<FamilyMosaic />
+	</Page>
+);
 
 /**
- * The live catalog of the UI kit (#libs/ui-core): every component in the language,
- * the theme and the contrast chosen in its toolbar, inside the shell of the kit. A
- * sample: a project that does not want it deletes this folder and its route in
- * `app.routes.tsx`.
+ * The live catalog of the UI kit (#libs/ui-core): a gallery of families and, in
+ * `/ui/<family>`, the examples of one, in the language, the theme and the contrast
+ * chosen in its toolbar. A sample: a project that does not want it deletes this folder,
+ * its route in `app.routes.tsx` and its link in the menu of `App.layout.tsx`.
  *
  * @returns page
  */
 export const UiCatalogPage = () => {
-	const { section } = useParams();
-	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-	const current =
-		CATALOG_SECTIONS.find(({ id }) => id === section) ??
-		CATALOG_SECTIONS[0];
-	const menu: readonly AppShellSection[] = [
-		{
-			title: 'Components',
-			items: CATALOG_SECTIONS.map(({ id, icon, title }) => ({
-				current: id === current.id,
-				href: `/ui/${id}`,
-				icon,
-				label: title,
-			})),
-		},
-		{
-			title: 'Application',
-			items: [
-				{
-					href: '/',
-					icon: 'arrow-left',
-					label: 'Back to the application',
-				},
-			],
-		},
-	];
+	const { family } = useParams();
+	const [isSearchOpen, setIsSearchOpen] = useState(false);
+	const current = CATALOG_FAMILIES.find(({ id }) => id === family);
+	const openSearch = () => setIsSearchOpen(true);
 
 	return (
 		<>
-			<title>{`${current.title} · UI catalog`}</title>
+			<title>
+				{current ? `${current.title} · UI catalog` : 'UI catalog'}
+			</title>
 
-			<AppShell
-				logo={<img alt='' src={logoUrl} />}
-				menu={menu}
-				pageKey={current.id}
-				subtitle='#libs/ui-core'
-				title='UI catalog'
-				utilities={
-					<Button
-						icon='settings'
-						iconOnly
-						onClick={() => setIsSettingsOpen(true)}
-						size='sm'
-						variant='ghost'
-					>
-						Settings
-					</Button>
-				}
-			>
-				<Page>
-					<PageHeader
-						actions={<CatalogToolbar />}
-						title={current.title}
-					/>
+			{current ? (
+				<FamilyView family={current} onSearch={openSearch} />
+			) : (
+				<Gallery onSearch={openSearch} />
+			)}
 
-					{/* the spinner says “Loading” in the language of the page */}
-					<Suspense fallback={<Loading fill='page' />}>
-						<current.Component />
-					</Suspense>
-				</Page>
-			</AppShell>
-
-			<SettingsDialog
-				onOpenChange={setIsSettingsOpen}
-				open={isSettingsOpen}
-			/>
+			<CatalogSearch onOpenChange={setIsSearchOpen} open={isSearchOpen} />
 		</>
 	);
 };

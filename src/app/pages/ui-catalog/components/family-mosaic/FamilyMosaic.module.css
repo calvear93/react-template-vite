@@ -1,0 +1,125 @@
+/* six columns, the wide cells changing side from one row to the next */
+.mosaic {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: var(--ui-space-16);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	@media (width <= 1100px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (width <= 640px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.cell {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background-color: var(--ui-color-card);
+	border: 1px solid var(--ui-color-line-soft);
+	border-radius: var(--ui-radius-surface);
+	corner-shape: var(--ui-corner-shape);
+	transition:
+		border-color var(--ui-duration-normal) var(--ui-easing-default),
+		box-shadow var(--ui-duration-normal) var(--ui-easing-default);
+
+	@media (width > 1100px) {
+		grid-column: span 2;
+
+		&:nth-child(7),
+		&:nth-child(10) {
+			grid-column: span 4;
+		}
+
+		&:nth-child(8),
+		&:nth-child(9) {
+			grid-column: span 3;
+		}
+	}
+
+	@media (forced-colors: active) {
+		border-color: CanvasText;
+	}
+
+	/* eleven cells in two columns: the first one takes a row of its own */
+	&:first-child {
+		grid-column: 1 / -1;
+
+		@media (width > 1100px) {
+			grid-column: span 4;
+		}
+	}
+
+	&:hover {
+		border-color: var(--ui-color-line);
+		box-shadow: var(--ui-shadow-md);
+	}
+
+	&:has(:focus-visible) {
+		outline: var(--ui-ring-width) solid var(--ui-color-ring);
+		outline-offset: 2px;
+	}
+}
+
+.text {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--ui-space-12);
+	align-items: start;
+	padding: var(--ui-space-16);
+}
+
+.head {
+	display: flex;
+	gap: var(--ui-space-12);
+	align-items: baseline;
+	justify-content: space-between;
+}
+
+.words {
+	min-inline-size: 0;
+}
+
+.title,
+.description {
+	margin: 0;
+}
+
+.title {
+	font-size: var(--ui-font-size-18);
+	line-height: 1.3;
+}
+
+.link {
+	color: inherit;
+	text-decoration: none;
+
+	&:focus-visible {
+		outline: none;
+	}
+
+	/* the whole cell is the link */
+	&:after {
+		position: absolute;
+		inset: 0;
+		content: '';
+	}
+}
+
+.description {
+	color: var(--ui-color-foreground-soft);
+	font-size: var(--ui-font-size-14);
+}
+
+.count {
+	color: var(--ui-color-foreground-soft);
+	font-size: var(--ui-font-size-12);
+	line-height: 2;
+	white-space: nowrap;
+}

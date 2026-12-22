@@ -1,9 +1,11 @@
 import { type PropsWithChildren, type ReactNode, useId } from 'react';
+import { exampleId } from '../../catalog.families.ts';
 import styles from './Example.module.css';
 
 /**
- * An example of the catalog: a titled card with the live components inside,
- * and a note on when to use them.
+ * An example of the catalog: its title, a note on when to use it and the live
+ * components, straight on the page. Its id comes from the title: the index of the
+ * family and the search lead to it.
  *
  * @returns example
  */
@@ -16,7 +18,11 @@ export const Example = ({
 	const titleId = useId();
 
 	return (
-		<section aria-labelledby={titleId} className={styles.example}>
+		<section
+			aria-labelledby={titleId}
+			className={styles.example}
+			id={exampleId(title)}
+		>
 			<header className={styles.header}>
 				<h2 className={styles.title} id={titleId}>
 					{title}

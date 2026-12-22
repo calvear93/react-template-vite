@@ -1,11 +1,18 @@
 import { createRouter } from '#libs/router';
 import { setLocale, UiProvider } from '#libs/ui-core';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+	cleanup,
+	render,
+	screen,
+	waitFor,
+	within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test } from 'vitest';
+import { RouterLink } from '../../components/atoms/router-link/RouterLink.tsx';
+import { AppLayout } from '../../layouts/app/App.layout.tsx';
+import { CATALOG_FAMILIES, exampleId } from './catalog.families.ts';
 import { UiCatalogPage } from './UiCatalog.page.tsx';
-
-const FOUNDATIONS = 'Foundations';
 
 /** The name of Spanish in the language switch: each language is named in itself. */
 const SPANISH = 'Español';
@@ -13,17 +20,25 @@ const SPANISH = 'Español';
 const renderAt = (path: string) => {
 	const Router = createRouter({
 		options: { initialEntries: [path] },
-		routes: [{ Component: UiCatalogPage, path: 'ui/:section?' }],
 		type: 'memory',
+		routes: [
+			{
+				children: [{ Component: UiCatalogPage, path: 'ui/:family?' }],
+				Layout: AppLayout,
+			},
+		],
 	});
 
-	// as in the app: the kit's provider around the router
+	// as in the app: the kit's provider around the router, the page in its layout
 	render(
-		<UiProvider>
+		<UiProvider link={RouterLink}>
 			<Router />
 		</UiProvider>,
 	);
 };
+
+/** A family is a lazy module: its first load, in a busy run, can take over a second. */
+const LOADS = { timeout: 5000 };
 
 describe(UiCatalogPage, () => {
 	const root = document.documentElement;
@@ -42,67 +57,147 @@ describe(UiCatalogPage, () => {
 	});
 
 	// tests
-	test('opens on its first section, marked as the current one', async () => {
+	test('opens on the gallery, each family a link of its own', () => {
 		renderAt('/ui');
 
+		const families = within(screen.getByRole('list', { name: 'Families' }));
+
 		expect(
-			within(screen.getByRole('banner')).getByText('UI catalog'),
+			screen.getByRole('heading', { level: 1, name: 'UI catalog' }),
 		).toBeInTheDocument();
+		// the specimens are pictures: nothing of them is a link or a button
 		expect(
-			screen.getByRole('heading', { level: 1, name: FOUNDATIONS }),
-		).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: FOUNDATIONS })).toHaveAttribute(
-			'aria-current',
-			'page',
-		);
-		await expect(
-			screen.findByRole('region', { name: 'Typography' }),
-		).resolves.toBeInTheDocument();
+			families
+				.getAllByRole('link')
+				.map((link) => link.getAttribute('href')),
+		).toStrictEqual(CATALOG_FAMILIES.map(({ id }) => `/ui/${id}`));
+		expect(families.queryByRole('button')).not.toBeInTheDocument();
+		expect(
+			screen.getByRole('link', { name: 'UI catalog' }),
+		).toHaveAttribute('aria-current', 'page');
 	});
 
-	test('opens the section of the route, and the first one for an unknown one', async () => {
+	test('shows the gallery for a family there is not', () => {
 		renderAt('/ui/nope');
 
 		expect(
-			screen.getByRole('heading', { level: 1, name: FOUNDATIONS }),
+			screen.getByRole('list', { name: 'Families' }),
 		).toBeInTheDocument();
+	});
+
+	test.each(CATALOG_FAMILIES)(
+		'draws in $id the examples it declares, in their order, each id once',
+		async ({ id, examples, title }) => {
+			renderAt(`/ui/${id}`);
+
+			expect(
+				screen.getByRole('heading', { level: 1, name: title }),
+			).toBeInTheDocument();
+
+			const index = await screen.findByRole(
+				'navigation',
+				{ name: `Examples of ${title}` },
+				LOADS,
+			);
+			const ids = [
+				...document.body.innerHTML.matchAll(/\sid="(?<id>[^"]+)"/gu),
+			].map(({ groups }) => groups!.id!);
+			const declared = examples.map(exampleId);
+
+			expect(
+				within(index)
+					.getAllByRole('link')
+					.map((link) => link.getAttribute('href')),
+			).toStrictEqual(declared.map((example) => `#${example}`));
+			expect(ids.filter((each) => declared.includes(each))).toStrictEqual(
+				declared,
+			);
+			expect(new Set(ids).size).toBe(ids.length);
+
+			for (const example of examples)
+				expect(
+					screen
+						.getAllByRole('region', { name: example })
+						.map((region) => region.id),
+				).toContain(exampleId(example));
+		},
+	);
+
+	test('goes from a family to the ones next to it', async () => {
+		renderAt('/ui/foundations');
+
+		const pager = () =>
+			within(screen.getByRole('navigation', { name: 'Other families' }));
+
+		// the first one has none before it
+		expect(pager().getAllByRole('link')).toHaveLength(1);
+
+		await userEvent.click(pager().getByRole('link', { name: 'Act' }));
+
 		await expect(
-			screen.findByRole('region', { name: 'Motion' }),
+			screen.findByRole('heading', { level: 1, name: 'Act' }),
 		).resolves.toBeInTheDocument();
+		expect(
+			pager()
+				.getAllByRole('link')
+				.map((link) => link.textContent),
+		).toStrictEqual(['Foundations', 'Enter']);
+	});
+
+	test('finds an example with the shortcut and takes the focus to it', async () => {
+		renderAt('/ui');
+
+		await userEvent.keyboard('{Control>}k{/Control}');
+		await userEvent.keyboard('sparkl{Enter}');
+
+		const example = await screen.findByRole(
+			'region',
+			{ name: 'Sparkline' },
+			LOADS,
+		);
+
+		expect(
+			screen.getByRole('heading', { level: 1, name: 'Analyze' }),
+		).toBeInTheDocument();
+		await waitFor(() => {
+			expect(example).toHaveFocus();
+		});
+	});
+
+	test('finds an example of the page it is on, once the search has gone', async () => {
+		renderAt('/ui/ask');
+
+		const example = await screen.findByRole(
+			'region',
+			{ name: 'HoverCard' },
+			LOADS,
+		);
+
+		await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+		await userEvent.keyboard('hovercard{Enter}');
+
+		await waitFor(() => {
+			expect(example).toHaveFocus();
+		});
+		expect(screen.getByRole('link', { name: 'HoverCard' })).toHaveAttribute(
+			'aria-current',
+			'location',
+		);
 	});
 
 	test.each([
-		{ id: 'foundations', example: 'Typography', title: FOUNDATIONS },
-		{ id: 'actions', example: 'Badge', title: 'Actions and status' },
-		{ id: 'fields', example: 'Switch', title: 'Fields' },
-		{ id: 'pickers', example: 'Calendar', title: 'Pickers' },
-		{ id: 'content', example: 'Timeline', title: 'Content and messages' },
-		{ id: 'overlays', example: 'Drawer', title: 'Dialogs and toasts' },
-		{ id: 'menus', example: 'Tooltip', title: 'Menus and tabs' },
-		{
-			id: 'navigation',
-			example: 'Stepper',
-			title: 'Navigation and tables',
-		},
-		{ id: 'grid', example: 'EditableGrid', title: 'Editable grid' },
-		{ id: 'shell', example: 'PageHeader', title: 'Page and shell' },
+		{ button: /^Search a component/u, path: '/ui' },
+		{ button: 'Search', path: '/ui/act' },
 	])(
-		'opens the section $id from its route',
-		async ({ id, example, title }) => {
-			renderAt(`/ui/${id}`);
+		'opens the search from its button in $path',
+		async ({ button, path }) => {
+			renderAt(path);
 
-			expect(screen.getByRole('link', { name: title })).toHaveAttribute(
-				'aria-current',
-				'page',
-			);
-			// a section is a lazy module: its first load, in a busy run, can take over a second
-			await expect(
-				screen.findByRole(
-					'region',
-					{ name: example },
-					{ timeout: 5000 },
-				),
-			).resolves.toBeInTheDocument();
+			await userEvent.click(screen.getByRole('button', { name: button }));
+
+			expect(
+				within(screen.getByRole('dialog')).getByRole('combobox'),
+			).toHaveFocus();
 		},
 	);
 
@@ -158,7 +253,7 @@ describe(UiCatalogPage, () => {
 	});
 
 	test('changes the language of the page: the texts and the formats of the kit, and its lang', async () => {
-		renderAt('/ui/navigation');
+		renderAt('/ui/analyze');
 
 		const table = within(
 			await screen.findByRole('region', {
@@ -182,7 +277,7 @@ describe(UiCatalogPage, () => {
 	});
 
 	test('goes back to English from the language switch', async () => {
-		renderAt('/ui/navigation');
+		renderAt('/ui/analyze');
 
 		const language = screen.getByRole('combobox', { name: 'Language' });
 

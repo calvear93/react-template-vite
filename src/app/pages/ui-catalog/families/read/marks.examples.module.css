@@ -1,0 +1,6 @@
+.inline {
+	display: inline-flex;
+	gap: var(--ui-space-8);
+	align-items: center;
+	font-size: var(--ui-font-size-14);
+}

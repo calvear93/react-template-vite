@@ -1,0 +1,19 @@
+/* a page in small: what scrolls, so the bar and the nav stick to it */
+.scroller {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ui-space-16);
+	max-block-size: 26rem;
+	padding: var(--ui-space-16);
+	overflow-y: auto;
+	background-color: var(--ui-color-page);
+	border: 1px solid var(--ui-color-line);
+	border-radius: var(--ui-radius-surface);
+	corner-shape: var(--ui-corner-shape);
+}
+
+.fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: var(--ui-space-16);
+}

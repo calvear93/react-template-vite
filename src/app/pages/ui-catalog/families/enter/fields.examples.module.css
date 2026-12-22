@@ -1,0 +1,11 @@
+.wide {
+	grid-column: 1 / -1;
+}
+
+.status {
+	align-self: end;
+	margin: 0;
+	color: var(--ui-color-foreground-soft);
+	font-size: var(--ui-font-size-14);
+	overflow-wrap: anywhere;
+}

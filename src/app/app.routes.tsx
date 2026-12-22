@@ -33,14 +33,14 @@ export const routes = {
 					lazy: () => import('./pages/detail/Detail.page.tsx'),
 					loader: () => Promise.resolve('a promise'),
 				},
+				{
+					// sample: the live catalog of the UI kit (#libs/ui-core). A project that does
+					// not want it deletes this route, src/app/pages/ui-catalog/ and its link in
+					// App.layout.tsx
+					path: 'ui/:family?',
+					lazy: () => import('./pages/ui-catalog/UiCatalog.page.tsx'),
+				},
 			],
-		},
-		{
-			// sample: the live catalog of the UI kit (#libs/ui-core). A project that does
-			// not want it deletes this route and src/app/pages/ui-catalog/
-			ErrorBoundary: ErrorPage,
-			path: 'ui/:section?',
-			lazy: () => import('./pages/ui-catalog/UiCatalog.page.tsx'),
 		},
 	],
 } satisfies Record<string, RouteDefinition[]>;

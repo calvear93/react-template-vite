@@ -185,8 +185,9 @@ under `src/libs/**`: non-trivial, with a change record.
 2. Follow the lib README → _Conventions for components_ (native first, zero dependencies, no
    text outside `i18n/en.ts` and `i18n/es.ts`, `className` / `ref` passthrough, behaviour in a
    hook).
-3. Add its example to a section of the catalog (`src/app/pages/ui-catalog/sections/`) and its row
-   to the README table.
+3. Add its example to a family of the catalog (`src/app/pages/ui-catalog/families/<family>/`), its
+   title to that family in `catalog.families.ts` (the index and the search read it there) and its
+   row to the README table.
 4. Check it in the browser in light, dark and high contrast, in both languages, at 1280 and
    390 px, and with the keyboard only.
 

@@ -1,0 +1,45 @@
+.body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 15rem;
+	gap: var(--ui-space-48);
+	padding-block-start: var(--ui-space-24);
+	border-block-start: 1px solid var(--ui-color-line);
+
+	@media (width <= 900px) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--ui-space-16);
+		padding-block-start: 0;
+	}
+}
+
+.examples {
+	min-inline-size: 0;
+}
+
+/* first in the page, so the keyboard meets it before the examples; at their side in sight */
+.index {
+	/* a bar right under the header: the examples do not show over it as they pass */
+	@media (width <= 900px) {
+		--ui-section-nav-top: calc(-1 * var(--ui-space-16));
+	}
+
+	@media (width > 900px) {
+		grid-row: 1;
+		grid-column: 2;
+		max-block-size: calc(100dvh - 8rem);
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+}
+
+.pager {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ui-space-12);
+	padding-block-start: var(--ui-space-24);
+	border-block-start: 1px solid var(--ui-color-line);
+}
+
+.next {
+	margin-inline-start: auto;
+}
