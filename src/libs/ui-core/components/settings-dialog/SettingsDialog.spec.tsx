@@ -9,6 +9,7 @@ import {
 	CONTRAST_STORAGE_KEY,
 	DENSITY_STORAGE_KEY,
 	LINKS_STORAGE_KEY,
+	MATERIAL_STORAGE_KEY,
 	MOTION_STORAGE_KEY,
 	TEXT_STORAGE_KEY,
 	THEME_STORAGE_KEY,
@@ -19,6 +20,7 @@ import {
 	setDensity,
 	setMotion,
 	setPureBlack,
+	setReducedTransparency,
 	setTextSize,
 	setTheme,
 	setUnderlineLinks,
@@ -90,6 +92,7 @@ describe(SettingsDialog, () => {
 		setTextSize('normal');
 		setDensity('normal');
 		setUnderlineLinks(false);
+		setReducedTransparency(false);
 		setPureBlack(false);
 		setAccent(null);
 		localStorage.clear();
@@ -313,6 +316,25 @@ describe(SettingsDialog, () => {
 		await userEvent.click(screen.getByText('Subrayar enlaces'));
 
 		expect(root).not.toHaveAttribute('data-links');
+	});
+
+	test('turns the glass off for who asks, and on again', async () => {
+		render(<Opener defaultSection={A11Y} />);
+
+		const glass = screen.getByRole('switch', {
+			name: 'Reducir transparencia',
+		});
+
+		expect(glass).not.toBeChecked();
+
+		await userEvent.click(glass);
+
+		expect(root).toHaveAttribute('data-material', 'reduced');
+		expect(localStorage.getItem(MATERIAL_STORAGE_KEY)).toBe('reduced');
+
+		await userEvent.click(glass);
+
+		expect(root).not.toHaveAttribute('data-material');
 	});
 
 	test('says what the system asks for, only when it asks', () => {

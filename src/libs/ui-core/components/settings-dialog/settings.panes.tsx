@@ -225,9 +225,11 @@ export const AccessibilitySettings = ({ texts }: { texts: SettingsLabels }) => {
 		contrast,
 		density,
 		motion,
+		reducedTransparency,
 		setContrast,
 		setDensity,
 		setMotion,
+		setReducedTransparency,
 		setUnderlineLinks,
 		system,
 		underlineLinks,
@@ -268,6 +270,17 @@ export const AccessibilitySettings = ({ texts }: { texts: SettingsLabels }) => {
 						checked={underlineLinks}
 						onChange={(event) =>
 							setUnderlineLinks(event.target.checked)
+						}
+					/>
+				</SettingsRow>
+				<SettingsRow
+					hint={texts.reduceTransparencyHint}
+					label={texts.reduceTransparency}
+				>
+					<Switch
+						checked={reducedTransparency}
+						onChange={(event) =>
+							setReducedTransparency(event.target.checked)
 						}
 					/>
 				</SettingsRow>

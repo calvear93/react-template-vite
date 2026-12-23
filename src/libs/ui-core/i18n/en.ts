@@ -694,6 +694,7 @@ export const UI_TEXTS_EN = {
 		normal: 'Normal',
 		pureBlack: 'Pure black',
 		reading: 'Reading',
+		reduceTransparency: 'Reduce transparency',
 		screen: 'Screen',
 		sections: 'Sections of the settings',
 		systemContrast: 'Your system asks for more contrast.',
@@ -715,6 +716,8 @@ export const UI_TEXTS_EN = {
 			'Compact: smaller margins, paddings and controls, so more fits on the screen; the text keeps its size. On touch screens it stays normal.',
 		pureBlackHint:
 			'In the dark theme, a truly black background: for OLED screens.',
+		reduceTransparencyHint:
+			'Bars, menus and dialogs are opaque: nothing is blurred behind them.',
 	},
 	signaturePad: {
 		clear: 'Clear',

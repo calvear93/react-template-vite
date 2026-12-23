@@ -60,6 +60,16 @@
 			--ui-material-glow: 0%;
 		}
 
+		/* the person turned it off (the theme store): the same as the system asking */
+		&[data-material='reduced'] {
+			--ui-material-bar: 100%;
+			--ui-material-popup: 100%;
+			--ui-material-panel: 100%;
+			--ui-material-filter: none;
+			--ui-material-veil: none;
+			--ui-material-glow: 0%;
+		}
+
 		/* on the dark the light that catches the edge is faint. Only the edge: how much
 		   shows through is said above, where asking for less transparency undoes it */
 		&[data-theme='dark'] {

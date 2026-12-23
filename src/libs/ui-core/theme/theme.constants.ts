@@ -13,6 +13,9 @@ export const TEXT_STORAGE_KEY = 'ui.text';
 /** Storage key of the links the person wants always underlined (absent: as each one is drawn). */
 export const LINKS_STORAGE_KEY = 'ui.links';
 
+/** Storage key of the glass the person turned off (absent: surfaces let the page through). */
+export const MATERIAL_STORAGE_KEY = 'ui.material';
+
 /** Storage key of the accent the person chose (absent: the color of the app). */
 export const ACCENT_STORAGE_KEY = 'ui.accent';
 

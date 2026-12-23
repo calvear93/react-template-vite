@@ -569,6 +569,7 @@ export const UI_TEXTS_ES: UiTexts = {
 		normal: 'Normal',
 		pureBlack: 'Negro puro',
 		reading: 'Lectura',
+		reduceTransparency: 'Reducir transparencia',
 		screen: 'Pantalla',
 		sections: 'Secciones de la configuración',
 		systemContrast: 'Su sistema pide más contraste.',
@@ -591,6 +592,8 @@ export const UI_TEXTS_ES: UiTexts = {
 			'Compacta: menos márgenes, rellenos y alto de los controles para ver más en pantalla; el texto mantiene su tamaño. En pantallas táctiles se mantiene normal.',
 		pureBlackHint:
 			'En el tema oscuro, un fondo negro de verdad: para pantallas OLED.',
+		reduceTransparencyHint:
+			'Las barras, los menús y los diálogos son opacos: nada se desenfoca detrás de ellos.',
 		underlineLinksHint:
 			'Los enlaces se distinguen por algo más que su color.',
 	},

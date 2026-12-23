@@ -12,6 +12,7 @@ import {
 	type Density,
 	DENSITY_STORAGE_KEY,
 	LINKS_STORAGE_KEY,
+	MATERIAL_STORAGE_KEY,
 	MOTION_STORAGE_KEY,
 	type MotionPreference,
 	type ResolvedTheme,
@@ -46,6 +47,11 @@ export interface ThemeSnapshot {
 	pureBlack: boolean;
 	/** Whether the page moves less: the choice of the person, or what the system asks. */
 	reducedMotion: boolean;
+	/**
+	 * Whether the person turned the glass off: surfaces are opaque and nothing is blurred.
+	 * The system's «reduce transparency» does the same by itself, in the tokens.
+	 */
+	reducedTransparency: boolean;
 	resolvedTheme: ResolvedTheme;
 	/** What the system asks for, whatever the person chose. */
 	system: { contrast: boolean; reducedMotion: boolean };
@@ -98,6 +104,7 @@ const compute = (): ThemeSnapshot => {
 		density: readDensity(),
 		motion,
 		pureBlack: read(BLACK_STORAGE_KEY) === 'true',
+		reducedTransparency: read(MATERIAL_STORAGE_KEY) === 'reduced',
 		resolvedTheme: isDark ? 'dark' : 'light',
 		system,
 		textSize: read(TEXT_STORAGE_KEY) === 'large' ? 'large' : 'normal',
@@ -145,6 +152,7 @@ const apply = () => {
 	mark('text', next.textSize === 'large' ? 'large' : undefined);
 	mark('links', next.underlineLinks ? 'underline' : undefined);
 	mark('density', next.density === 'compact' ? 'compact' : undefined);
+	mark('material', next.reducedTransparency ? 'reduced' : undefined);
 
 	if (isSame) return;
 
@@ -254,6 +262,18 @@ export const setDensity = (density: Density) => {
  */
 export const setUnderlineLinks = (isUnderlined: boolean) => {
 	write(LINKS_STORAGE_KEY, isUnderlined ? 'underline' : null);
+	apply();
+};
+
+/**
+ * Chooses whether surfaces are opaque (no glass, nothing blurred behind them) and remembers
+ * it. Glass costs frames on a machine that draws without a graphics card, and some people
+ * want none of it.
+ *
+ * @param isReduced - whether the glass is off
+ */
+export const setReducedTransparency = (isReduced: boolean) => {
+	write(MATERIAL_STORAGE_KEY, isReduced ? 'reduced' : null);
 	apply();
 };
 

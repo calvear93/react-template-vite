@@ -48,4 +48,5 @@
 	mark('text', 'large');
 	mark('links', 'underline');
 	mark('density', 'compact');
+	mark('material', 'reduced');
 })();

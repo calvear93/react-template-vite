@@ -7,6 +7,7 @@ import {
 	CONTRAST_STORAGE_KEY,
 	DENSITY_STORAGE_KEY,
 	LINKS_STORAGE_KEY,
+	MATERIAL_STORAGE_KEY,
 	MOTION_STORAGE_KEY,
 	TEXT_STORAGE_KEY,
 	THEME_STORAGE_KEY,
@@ -18,6 +19,7 @@ import {
 	setDensity,
 	setMotion,
 	setPureBlack,
+	setReducedTransparency,
 	setTextSize,
 	setTheme,
 	setUnderlineLinks,
@@ -45,6 +47,7 @@ describe('theme store', () => {
 		setTextSize('normal');
 		setDensity('normal');
 		setUnderlineLinks(false);
+		setReducedTransparency(false);
 		setPureBlack(false);
 		setAccent(null);
 		delete root.dataset.motion;
@@ -199,6 +202,19 @@ describe('theme store', () => {
 		expect(localStorage.getItem(LINKS_STORAGE_KEY)).toBeNull();
 	});
 
+	test('turns the glass off and remembers it, until it is asked not to', () => {
+		setReducedTransparency(true);
+
+		expect(root.dataset.material).toBe('reduced');
+		expect(localStorage.getItem(MATERIAL_STORAGE_KEY)).toBe('reduced');
+		expect(getThemeSnapshot().reducedTransparency).toBe(true);
+
+		setReducedTransparency(false);
+
+		expect(root.dataset.material).toBeUndefined();
+		expect(localStorage.getItem(MATERIAL_STORAGE_KEY)).toBeNull();
+	});
+
 	test('paints the dark theme in pure black when asked, and remembers it', () => {
 		setTheme('dark');
 		setPureBlack(true);
@@ -332,6 +348,7 @@ describe('theme store', () => {
 			delete root.dataset.contrast;
 			delete root.dataset.dark;
 			delete root.dataset.links;
+			delete root.dataset.material;
 			delete root.dataset.motion;
 			delete root.dataset.text;
 			delete root.dataset.theme;
@@ -357,6 +374,7 @@ describe('theme store', () => {
 			localStorage.setItem(TEXT_STORAGE_KEY, 'huge');
 			localStorage.setItem(DENSITY_STORAGE_KEY, 'tiny');
 			localStorage.setItem(LINKS_STORAGE_KEY, 'yes');
+			localStorage.setItem(MATERIAL_STORAGE_KEY, 'none');
 			localStorage.setItem(BLACK_STORAGE_KEY, 'yes');
 			localStorage.setItem(ACCENT_STORAGE_KEY, 'crimson');
 
@@ -367,6 +385,7 @@ describe('theme store', () => {
 				contrast: null,
 				motion: null,
 				pureBlack: false,
+				reducedTransparency: false,
 				textSize: 'normal',
 				theme: 'auto',
 				underlineLinks: false,
@@ -413,6 +432,7 @@ describe('theme store', () => {
 				stored: {
 					[DENSITY_STORAGE_KEY]: 'compact',
 					[LINKS_STORAGE_KEY]: 'underline',
+					[MATERIAL_STORAGE_KEY]: 'reduced',
 					[MOTION_STORAGE_KEY]: 'full',
 					[TEXT_STORAGE_KEY]: 'large',
 				},
