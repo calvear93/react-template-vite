@@ -84,14 +84,15 @@ export const openPage = async (port, size = { height: 800, width: 1280 }) => {
 		throw new Error(`Never true in the page: ${expression}`);
 	};
 
-	/** The middle of the element an expression gives, scrolled into sight. */
+	/** The middle of the element an expression gives, scrolled into sight when it is not. */
 	const middle = async (element) => {
 		await waitFor(element);
 
 		return evaluate(`(() => {
 			const element = ${element};
 
-			element.scrollIntoView({ block: 'center', behavior: 'instant' });
+			// only as far as it takes: what is in sight stays where the person sees it
+			element.scrollIntoView({ behavior: 'instant', block: 'nearest' });
 
 			const box = element.getBoundingClientRect();
 
