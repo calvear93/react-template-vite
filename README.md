@@ -56,9 +56,12 @@ Scripts are environment-scoped via `:<env>` (`dev` or `release`), e.g. `pnpm sta
 day-to-day commands and the quality gate live in [AGENTS.md → Commands](AGENTS.md#commands);
 `package.json` has the full list.
 
-Two of them run outside the daily loop: `pnpm perf:lighthouse` audits the production build on
-mobile and desktop (never the dev server), and `pnpm gen:icons` regenerates the PWA icons from
-the source SVG (`public/icons/logo.svg`).
+Three of them run outside the daily loop: `pnpm perf:lighthouse` audits the production build on
+mobile and desktop (never the dev server); `pnpm perf:interaction` measures on that build what a
+click costs in the kit (a dialog, a menu, a select, a tooltip, a tab, folding the side bar: how
+long until it shows and until it is still, and its longest frame), and with `-- --budget` fails
+over the budget written in `scripts/interaction.mjs`; and `pnpm gen:icons` regenerates the PWA
+icons from the source SVG (`public/icons/logo.svg`).
 
 ## 🏗️ **Architecture Overview**
 

@@ -19,6 +19,7 @@
 		"clean": "pnpx del-cli dist reports **/*.tsbuildinfo .node_modules",
 		"preview": "pnpm build:dev && env -e dev -m build : vite preview",
 		"perf:lighthouse": "pnpm build:dev && env -e dev -m build : node scripts/lighthouse.mjs",
+		"perf:interaction": "pnpm build:dev && env -e dev -m build : node scripts/interaction.mjs",
 		"gen:icons": "node scripts/generate-icons.mjs"
 	},
 	"imports": {
