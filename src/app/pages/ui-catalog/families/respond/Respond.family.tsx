@@ -5,6 +5,7 @@ import {
 	InfoNoteExample,
 	LoadingOverlayExample,
 } from './messages.examples.tsx';
+import { ToastMotionExample } from './toast-motion.examples.tsx';
 import { ToastExample } from './toast.examples.tsx';
 import {
 	LoadingExample,
@@ -23,6 +24,7 @@ export const RespondFamily = () => (
 		<AlertExample />
 		<InfoNoteExample />
 		<ToastExample />
+		<ToastMotionExample />
 		<WaitingExample />
 		<SpinnerVariantsExample />
 		<LoadingExample />

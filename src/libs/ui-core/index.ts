@@ -157,9 +157,18 @@ export * from './components/time-grid/TimeGrid.tsx';
 export * from './components/time-picker/TimePicker.tsx';
 export * from './components/timeline/Timeline.tsx';
 export {
+	TOAST_ANIMATIONS,
+	TOAST_MOTION,
+	TOAST_OFFSET,
+	type ToastMotion,
+	type ToastOffset,
+} from './components/toast/toast.motion.ts';
+export {
+	configureToasts,
 	dismissToast,
 	toast,
 	type ToastOptions,
+	type ToastSettings,
 } from './components/toast/toast.store.ts';
 export * from './components/toast/Toaster.tsx';
 export * from './components/tooltip/Tooltip.tsx';

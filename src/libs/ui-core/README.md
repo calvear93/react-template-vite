@@ -338,6 +338,11 @@ Shared conventions:
   transition, and is gone from the page once it ends; with reduced motion (the person's choice
   in the settings, or the system's) nothing moves and it is gone at once. Spinners and progress
   bars keep running.
+- **Toasts**: they slide in from their side with a subtle bounce, and are taken away with their
+  button, with Escape while one has the focus, or dragged to their side. The app chooses once, as
+  it starts: `configureToasts({ position, offset, motion: { animation, bounce, duration, travel } })`
+  (`slide`, `pop`, `fade` or `none`; `bounce` from 0 to 1; `offset`, what they keep from the edges
+  of the screen, a number or `{ x, y }`). `toast(text, { motion, draggable })` says it for one.
 - **One mark in a list**: a list whose focus stays in its field (`SearchSelect`, `MultiSelect`,
   `Combobox`, `CommandPalette`, the suggestions of an `EditableGrid`) marks one option, the one
   Enter takes. The arrows and the pointer move the same mark: a tint, with the ring only when the
@@ -509,7 +514,7 @@ Which one, where two look alike:
 | `PromptDialog`                | Asks for one text, said to be missing or wrong under its field                                                                                                                                                                                                                                        | `label`, `required`, `multiline`, `validate`, `onSubmit(text)`, `labels`                                                                                          |
 | `Drawer`                      | A secondary task beside the page                                                                                                                                                                                                                                                                      | `open`, `onOpenChange`, `title`, `footer`, `side`, `size`, `labels`                                                                                               |
 | `IdleWarning`, `useIdle()`    | The warning before a session ends by inactivity: an alert dialog with a countdown, «Stay signed in» / «Sign out»; the tabs of the app count together                                                                                                                                                  | `timeout`, `warnBefore`, `onTimeout`, `onSignOut`, `disabled`, `channel`, `labels`; `useIdle()` → `isWarning`, `remaining`, `stay()`, `end()`                     |
-| `toast()`, `dismissToast()`   | A short notice that goes by itself (`Toaster` is mounted by `UiProvider`)                                                                                                                                                                                                                             | `toast(message, { tone, description, duration })`                                                                                                                 |
+| `toast()`, `dismissToast()`   | A short notice that goes by itself (`Toaster` is mounted by `UiProvider`)                                                                                                                                                                                                                             | `toast(message, { tone, description, duration, motion, draggable })`, `configureToasts({ position, offset, motion })`                                             |
 
 ### Navigation and tables
 

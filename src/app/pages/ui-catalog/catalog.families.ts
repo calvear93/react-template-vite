@@ -270,6 +270,7 @@ export const CATALOG_FAMILIES = [
 			'Alert',
 			'InfoNote and EmptyState',
 			'toast',
+			'toast: motion and drag',
 			'Waiting: Spinner, Skeleton and Progress',
 			'Spinner: variants',
 			'Loading',

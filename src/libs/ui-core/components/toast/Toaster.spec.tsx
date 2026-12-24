@@ -8,7 +8,12 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mockAnimations } from '../../__mocks__/animations.mock.ts';
-import { dismissToast, getToasts, toast } from './toast.store.ts';
+import {
+	configureToasts,
+	dismissToast,
+	getToasts,
+	toast,
+} from './toast.store.ts';
 import { Toaster } from './Toaster.tsx';
 
 describe(Toaster, () => {
@@ -21,6 +26,7 @@ describe(Toaster, () => {
 		cleanup();
 		act(() => {
 			dismissToast();
+			configureToasts();
 		});
 		vi.useRealTimers();
 	});
@@ -254,5 +260,109 @@ describe(Toaster, () => {
 		expect(
 			screen.getAllByRole('status').map((item) => item.textContent),
 		).toStrictEqual(['Dos', 'Tres']);
+	});
+
+	test('moves its toasts as it says, and one as it says itself', () => {
+		render(<Toaster motion={{ animation: 'pop', duration: 300 }} />);
+
+		act(() => {
+			toast('Uno');
+			toast('Dos', { motion: { animation: 'fade' } });
+		});
+
+		const [first, second] = screen.getAllByRole('status');
+
+		expect(first).toHaveAttribute('data-entering', 'pop');
+		expect(second).toHaveAttribute('data-entering', 'fade');
+		// what it does not say is what the toaster says
+		expect(second).toHaveStyle({ '--ui-toast-duration': '300ms' });
+	});
+
+	test('configureToasts wins over its props, and moves the toasts on screen', () => {
+		render(<Toaster offset={8} position='bottom-left' />);
+
+		const region = screen.getByRole('region');
+		const corner = region.className;
+
+		expect(region).toHaveStyle({
+			'--ui-toaster-x': '8px',
+			'--ui-toaster-y': '8px',
+		});
+
+		act(() => {
+			toast('Uno');
+			configureToasts({ offset: { y: 72 }, position: 'top-right' });
+		});
+
+		expect(region).toHaveStyle({
+			'--ui-toaster-x': '16px',
+			'--ui-toaster-y': '72px',
+		});
+		expect(region.className).not.toBe(corner);
+
+		act(() => {
+			configureToasts();
+		});
+
+		expect(region.className).toBe(corner);
+	});
+
+	test('takes away the one with the focus with Escape, and nothing around it', () => {
+		const around = vi.fn();
+
+		document.addEventListener('keydown', around);
+		render(<Toaster />);
+
+		act(() => {
+			toast('Uno', { duration: 0 });
+			toast('Dos', { duration: 0 });
+		});
+
+		const [first] = screen.getAllByRole('status') as [HTMLElement];
+		const close = within(first).getByRole('button');
+
+		fireEvent.keyDown(close, { key: 'Enter' });
+		around.mockClear();
+		fireEvent.keyDown(close, { key: 'Escape' });
+		document.removeEventListener('keydown', around);
+
+		expect(getToasts().map(({ message }) => message)).toStrictEqual([
+			'Dos',
+		]);
+		expect(around).not.toHaveBeenCalled();
+	});
+
+	test('takes away the one dragged to its side, its time stopped meanwhile', () => {
+		render(<Toaster />);
+
+		act(() => {
+			toast('Uno', { duration: 1000 });
+			toast('Fijo', { draggable: false, duration: 0 });
+		});
+
+		const [item, fixed] = screen.getAllByRole('status') as [
+			HTMLElement,
+			HTMLElement,
+		];
+		const drag = (target: HTMLElement) => {
+			fireEvent.pointerDown(target, { pointerId: 1, isPrimary: true });
+			fireEvent.pointerMove(target, { pointerId: 1, clientX: 900 });
+		};
+
+		drag(fixed);
+
+		expect(fixed).not.toHaveAttribute('data-dragging');
+
+		drag(item);
+		act(() => {
+			vi.advanceTimersByTime(5000);
+		});
+
+		expect(item).toHaveAttribute('data-dragging');
+
+		fireEvent.pointerUp(item, { pointerId: 1 });
+
+		expect(item).not.toBeInTheDocument();
+		expect(fixed).toBeInTheDocument();
 	});
 });
