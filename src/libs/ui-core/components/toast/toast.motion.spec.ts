@@ -275,12 +275,20 @@ describe('the motion of a toast', () => {
 			onDrag.mockClear();
 		});
 
-		const point = (target: Element, type: string, x: number, y = 0) =>
+		/** A move has the button down, as in a drag, unless `buttons` says otherwise. */
+		const point = (
+			target: Element,
+			type: string,
+			x: number,
+			y = 0,
+			buttons = type === 'pointermove' ? 1 : 0,
+		) =>
 			target.dispatchEvent(
 				new PointerEvent(type, {
 					pointerId: 1,
 					bubbles: true,
 					button: 0,
+					buttons,
 					cancelable: true,
 					clientX: x,
 					clientY: y,
@@ -428,6 +436,30 @@ describe('the motion of a toast', () => {
 			point(toast, 'pointermove', 90);
 
 			expect(onDrag).not.toHaveBeenCalled();
+		});
+
+		test('drags nothing when it comes back after a press released outside', () => {
+			const { toast } = setUpDrag();
+
+			pull(toast, [3]);
+			// released outside: no pointerup comes, and the next move has no button down
+			point(toast, 'pointermove', 60, 0, 0);
+			point(toast, 'pointermove', 90);
+
+			expect(onDrag).not.toHaveBeenCalled();
+			expect(toast).toHaveStyle({ translate: '' });
+		});
+
+		test('goes back when a drag loses its button without an end', () => {
+			const { toast } = setUpDrag();
+
+			pull(toast, [20, 200]);
+			point(toast, 'pointermove', 210, 0, 0);
+
+			expect(toast.dataset.dragging).toBeUndefined();
+			expect(toast).toHaveStyle({ translate: '' });
+			expect(onDrag).toHaveBeenLastCalledWith(false);
+			expect(onDismiss).not.toHaveBeenCalled();
 		});
 
 		test('drags nothing once it stops listening', () => {

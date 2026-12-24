@@ -454,6 +454,13 @@ export const dragToast = (
 		(event) => {
 			if (!pressed || event.pointerId !== pressed.id) return;
 
+			// released where the toast could not hear it: before the drag captures the pointer
+			if ((event.buttons & 1) === 0) {
+				end(false);
+
+				return;
+			}
+
 			const { side, width } = pressed;
 			const x = event.clientX - pressed.x;
 			const y = event.clientY - pressed.y;

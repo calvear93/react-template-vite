@@ -346,7 +346,11 @@ describe(Toaster, () => {
 		];
 		const drag = (target: HTMLElement) => {
 			fireEvent.pointerDown(target, { pointerId: 1, isPrimary: true });
-			fireEvent.pointerMove(target, { pointerId: 1, clientX: 900 });
+			fireEvent.pointerMove(target, {
+				pointerId: 1,
+				buttons: 1,
+				clientX: 900,
+			});
 		};
 
 		drag(fixed);
