@@ -31,7 +31,7 @@ kit before writing any element, and never redraw one it already has. API referen
 | A long known list, one, searched                                                | `SearchSelect`                                                                                                                                                                                      |
 | Several options at once                                                         | `MultiSelect` (`searchable` for a long list; `badge` + `compact` for a narrow column)                                                                                                               |
 | Several free texts (keywords, codes, emails)                                    | `TagsInput` (known options → `MultiSelect`)                                                                                                                                                         |
-| Nested data to browse or choose from                                            | `Tree`; in a form → `TreeSelect` (`searchable`, `checkable`; `pickParents` when a parent is a value too)                                                                                                                                        |
+| Nested data to browse or choose from                                            | `Tree`; in a form → `TreeSelect` (`searchable`, `checkable`; `pickParents` when a parent is a value too)                                                                                            |
 | Options that come from an API, searched                                         | `Combobox`; people → `PeoplePicker`                                                                                                                                                                 |
 | An amount of money                                                              | `InputAmount` (value: a number, or `null`; `currency` when it is not the app's)                                                                                                                     |
 | A measure, a dose, a count (decimals, a unit, limits)                           | `NumberInput`; a value on a scale → `Slider`                                                                                                                                                        |
@@ -159,6 +159,8 @@ under `src/libs/**`: non-trivial, with a change record.
   mark carries its tooltip text as its label (`getByLabelText`); a `LineChart` is the same, and
   names its series and references in a `list` “Legend”; a `Sparkline` is an `img` named “<label>:
   from A to B; lowest X, highest Y”.
+- The hint of a select or a picker (compact, or cut) is a `Tooltip`, not a `title`: a spec reads
+  it with `hintOf(control)` (`__mocks__/hint.mock.ts`).
 - `RadioGroup`, `SegmentedControl`, `Rating` and `TimeGrid` are a `radiogroup` of `radio`s named by
   their `legend` or the label of their Field; an invalid one has `aria-invalid='true'`. A
   `Slider range` is a `group` with two `slider`s “From” and “To”.

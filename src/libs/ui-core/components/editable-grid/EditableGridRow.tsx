@@ -190,16 +190,20 @@ const Row = ({ gridId, after, columns, index, store, texts }: RowProps) => {
 				);
 			})}
 			<td className={styles.action}>
-				<Button
-					className={styles.remove}
-					data-remove
-					icon='trash'
-					iconOnly
-					size='sm'
-					variant='ghost'
-				>
-					{texts.removeRow(index + 1)}
-				</Button>
+				<Tooltip content={texts.removeRow(index + 1)} describes={false}>
+					<Button
+						className={styles.remove}
+						data-remove
+						icon='trash'
+						iconOnly
+						size='sm'
+						// the Tooltip says it, not the browser
+						title={undefined}
+						variant='ghost'
+					>
+						{texts.removeRow(index + 1)}
+					</Button>
+				</Tooltip>
 			</td>
 		</tr>
 	);

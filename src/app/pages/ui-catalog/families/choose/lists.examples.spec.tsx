@@ -164,10 +164,7 @@ describe('lists examples', () => {
 		expect(example.getByRole('combobox', { name: 'Role' })).toHaveValue(
 			'admin',
 		);
-		expect(offices).toHaveAttribute(
-			'title',
-			'NYC · New York, LON · London',
-		);
+		expect(offices).toHaveTextContent('NYC · New York, LON · London');
 		expect(
 			within(many)
 				.queryAllByText(

@@ -1,7 +1,11 @@
 import { useEffect } from 'react';
 import { Icon } from '../../icon/Icon.tsx';
+import { hintFrame } from '../../internal/hint/hint-frame.ts';
+import { isCut } from '../../internal/hint/is-cut.ts';
+import { useLiveHint } from '../../internal/hint/use-live-hint.hook.ts';
 import { Badge } from '../badge/Badge.tsx';
 import { Spinner } from '../spinner/Spinner.tsx';
+import { Tooltip } from '../tooltip/Tooltip.tsx';
 import { type EditableGridTexts } from './editable-grid.labels.ts';
 import { type GridLookupView, type GridStore } from './editable-grid.store.ts';
 import styles from './EditableGrid.module.css';
@@ -28,6 +32,10 @@ export const EditableGridLookup = ({
 }: EditableGridLookupProps) => {
 	const { badge, state, value } = view;
 	const text = textOf(view, texts);
+	// the text is the last thing in the cell
+	const hint = useLiveHint((cell: HTMLElement) =>
+		isCut(cell.lastElementChild) ? text : '',
+	);
 
 	useEffect(
 		() => (state === 'searching' ? store.watchLookup(value) : undefined),
@@ -35,24 +43,35 @@ export const EditableGridLookup = ({
 	);
 
 	return (
-		<span
-			className={styles.lookup}
-			data-state={state}
-			title={text || undefined}
+		<Tooltip
+			className={hintFrame()}
+			content={text}
+			describes={false}
+			disabled={!hint.isOn}
 		>
-			{badge && (
-				<Badge size='sm' tone={badge.tone ?? 'brand'}>
-					{badge.text}
-				</Badge>
-			)}
-			{/* only for the eyes: one live region per row would say it once per value pasted */}
-			{state === 'searching' && (
-				<Spinner aria-hidden label={texts.searching} role={undefined} />
-			)}
-			{state === 'missing' && <Icon name='alert-circle' size='sm' />}
-			{state === 'failed' && <Icon name='alert-triangle' size='sm' />}
-			{text && <span className={styles.text}>{text}</span>}
-		</span>
+			<span
+				{...hint.handlers}
+				className={styles.lookup}
+				data-state={state}
+			>
+				{badge && (
+					<Badge size='sm' tone={badge.tone ?? 'brand'}>
+						{badge.text}
+					</Badge>
+				)}
+				{/* only for the eyes: one live region per row would say it once per value pasted */}
+				{state === 'searching' && (
+					<Spinner
+						aria-hidden
+						label={texts.searching}
+						role={undefined}
+					/>
+				)}
+				{state === 'missing' && <Icon name='alert-circle' size='sm' />}
+				{state === 'failed' && <Icon name='alert-triangle' size='sm' />}
+				{text && <span className={styles.text}>{text}</span>}
+			</span>
+		</Tooltip>
 	);
 };
 

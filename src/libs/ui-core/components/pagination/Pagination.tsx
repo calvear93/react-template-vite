@@ -7,6 +7,7 @@ import { clamp } from '../../internal/clamp.ts';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
 import { Button } from '../button/Button.tsx';
+import { Tooltip } from '../tooltip/Tooltip.tsx';
 import { paginationWindow } from './pagination-window.ts';
 import styles from './Pagination.module.css';
 
@@ -85,18 +86,23 @@ export const Pagination = ({
 			icon,
 			iconOnly: true,
 			size: 'sm',
+			// the Tooltip says it, not the browser
+			title: undefined,
 			variant: 'outlined',
 		} as const;
 
-		return href && !isDisabled ? (
-			<Button key={label} {...shared} href={href(target)} />
-		) : (
-			<Button
-				key={label}
-				{...shared}
-				disabled={isDisabled}
-				onClick={() => onPageChange?.(target)}
-			/>
+		return (
+			<Tooltip content={label} describes={false} key={label}>
+				{href && !isDisabled ? (
+					<Button {...shared} href={href(target)} />
+				) : (
+					<Button
+						{...shared}
+						disabled={isDisabled}
+						onClick={() => onPageChange?.(target)}
+					/>
+				)}
+			</Tooltip>
 		);
 	};
 

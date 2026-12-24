@@ -1,8 +1,12 @@
-import { type ComponentProps, type PointerEvent } from 'react';
+import { type ComponentProps } from 'react';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
 import { useFieldControl } from '../../internal/field/use-field-control.hook.ts';
+import { hintFrame } from '../../internal/hint/hint-frame.ts';
+import { isCut } from '../../internal/hint/is-cut.ts';
+import { useLiveHint } from '../../internal/hint/use-live-hint.hook.ts';
 import { Badge, type OptionBadge } from '../badge/Badge.tsx';
+import { Tooltip } from '../tooltip/Tooltip.tsx';
 import control from '../../internal/control/control.module.css';
 import picker from '../../internal/select-picker/select-picker.module.css';
 import styles from './Select.module.css';
@@ -60,12 +64,18 @@ const holdChosen = (button: HTMLButtonElement | null) => {
 		button.append(document.createElement('selectedcontent'));
 };
 
-/** The tooltip of a select cut to one line: the option chosen, read when the pointer comes in. */
-const showChosen = ({ currentTarget }: PointerEvent<HTMLSelectElement>) => {
-	const option = currentTarget.selectedOptions[0];
+/**
+ * The hint of a select cut to one line: the label of the option chosen, without its badge.
+ * Compact, always; else only when the closed select cuts it.
+ */
+const chosenOf = (root: HTMLElement, compact: boolean) => {
+	const select = root.querySelector('select');
+	const option = select?.options[select.selectedIndex];
 
-	// the label of an option with a badge, without it
-	currentTarget.title = option ? (option.dataset.label ?? option.text) : '';
+	if (!option || !(compact || isCut(root.querySelector('selectedcontent'))))
+		return '';
+
+	return option.dataset.label ?? option.text;
 };
 
 /**
@@ -118,7 +128,6 @@ export const Select = ({
 	children,
 	className,
 	compact = false,
-	onPointerEnter,
 	options,
 	placeholder,
 	size = 'md',
@@ -126,14 +135,20 @@ export const Select = ({
 	...props
 }: SelectProps) => {
 	const truncate = oneLine || compact;
+	// a title of its own is its only hint
+	const isHinted = truncate && props.title === undefined;
+	const hint = useLiveHint((root: HTMLElement) =>
+		isHinted ? chosenOf(root, compact) : '',
+	);
 
-	return (
+	const select = (
 		<span
+			{...hint.handlers}
 			className={cx(
 				styles.root,
 				truncate && styles.truncate,
 				compact && styles.compact,
-				className,
+				!isHinted && className,
 			)}
 		>
 			<select
@@ -144,14 +159,6 @@ export const Select = ({
 					picker.picker,
 					styles.select,
 				)}
-				onPointerEnter={
-					truncate && props.title === undefined
-						? (event) => {
-								showChosen(event);
-								onPointerEnter?.(event);
-							}
-						: onPointerEnter
-				}
 			>
 				{/* the option chosen as an element of its own, which is what can end in an
 			    ellipsis; a browser that draws its own select ignores it */}
@@ -174,6 +181,19 @@ export const Select = ({
 			</select>
 			<Icon className={styles.indicator} name='chevron-down' size='sm' />
 		</span>
+	);
+
+	if (!isHinted) return select;
+
+	return (
+		<Tooltip
+			className={cx(hintFrame(compact), className)}
+			content={hint.text}
+			describes={false}
+			disabled={!hint.isOn}
+		>
+			{select}
+		</Tooltip>
 	);
 };
 

@@ -647,6 +647,10 @@ Every format takes an optional `locale` last (see [Language](#language)).
 - A module of the kit has no side effect on import: what must run once goes in `UiProvider`.
 - `Tooltip` shows on hover and focus only: never the only place of something a touch screen
   needs.
+- The hint of a compact `Select`, `SearchSelect` or `MultiSelect`, and of one that cuts what is
+  chosen, is a `Tooltip` around the control: `className` goes to that element, the one returned.
+  A `Select` with a `title` of its own keeps only that one. `TreeSelect`, `CopyButton` and a
+  `Button` with `iconOnly` still use the `title` of the browser.
 - Not verified with a real screen reader, nor in Safari or Firefox (developed against Chromium);
   forced colors were checked in Chromium's emulation only.
 - Glass follows the system («reduce transparency»), the contrast chosen, and the person

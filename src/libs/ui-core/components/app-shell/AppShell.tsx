@@ -217,16 +217,21 @@ export const AppShell = ({
 				</nav>
 
 				<div className={styles.foot}>
-					<button
-						aria-expanded={!isFolded}
-						aria-label={texts.sidebar}
-						className={styles.fold}
-						onClick={toggleFold}
-						title={isFolded ? texts.unfold : texts.fold}
-						type='button'
+					<Tooltip
+						content={isFolded ? texts.unfold : texts.fold}
+						describes={false}
+						side='right'
 					>
-						<Icon name='panel-left' />
-					</button>
+						<button
+							aria-expanded={!isFolded}
+							aria-label={texts.sidebar}
+							className={styles.fold}
+							onClick={toggleFold}
+							type='button'
+						>
+							<Icon name='panel-left' />
+						</button>
+					</Tooltip>
 				</div>
 			</aside>
 

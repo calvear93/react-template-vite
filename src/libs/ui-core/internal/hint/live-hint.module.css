@@ -1,0 +1,18 @@
+/* The Tooltip around a control that changes its hint (useLiveHint) takes no part in the layout:
+   it is a block as wide as its place, or as its control where that one is narrower. The display
+   goes through the element, so it wins over the one of the Tooltip whichever sheet loads first. */
+@layer ui.components {
+	span.fill,
+	span.fit {
+		display: block;
+	}
+
+	.fill {
+		inline-size: 100%;
+		min-inline-size: 0;
+	}
+
+	.fit {
+		inline-size: max-content;
+	}
+}

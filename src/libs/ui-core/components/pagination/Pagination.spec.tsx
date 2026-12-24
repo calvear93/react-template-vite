@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { hintOf } from '../../__mocks__/hint.mock.ts';
 import { inChile } from '../../__mocks__/locale.mock.ts';
 import { Pagination } from './Pagination.tsx';
 
@@ -48,6 +49,25 @@ describe(Pagination, () => {
 		expect(
 			screen.getByRole('button', { name: 'Página 5' }),
 		).toHaveAttribute('aria-current', 'page');
+	});
+
+	test('says each step in a tooltip, as a button and as a link', () => {
+		const { rerender } = render(
+			<Pagination onPageChange={vi.fn()} page={5} pages={9} />,
+		);
+		const button = screen.getByRole('button', { name: PREVIOUS });
+
+		expect(hintOf(button)).toBe(PREVIOUS);
+		expect(button).not.toHaveAttribute('title');
+
+		rerender(
+			<Pagination href={(page) => `/?page=${page}`} page={5} pages={9} />,
+		);
+
+		const link = screen.getByRole('link', { name: PREVIOUS });
+
+		expect(hintOf(link)).toBe(PREVIOUS);
+		expect(link).not.toHaveAttribute('title');
 	});
 
 	test('tells the page chosen, and nothing for the current one', async () => {

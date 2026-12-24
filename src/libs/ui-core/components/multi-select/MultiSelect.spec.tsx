@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { hintOf } from '../../__mocks__/hint.mock.ts';
 import { inChile } from '../../__mocks__/locale.mock.ts';
 import { FilterBar } from '../filter-bar/FilterBar.tsx';
 import { MultiSelect, type MultiSelectProps } from './MultiSelect.tsx';
@@ -78,7 +79,7 @@ describe(MultiSelect, () => {
 
 		expect(field()).toHaveTextContent('Seleccione…');
 		expect(field()).toHaveAttribute(EXPANDED, 'false');
-		expect(field()).not.toHaveAttribute('title');
+		expect(hintOf(field())).toBe('');
 		expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
 	});
 
@@ -122,7 +123,42 @@ describe(MultiSelect, () => {
 
 		// the names, in the order of the list, and the counter
 		expect(field()).toHaveTextContent('Abierta, En revisión2');
-		expect(field()).toHaveAttribute('title', 'Abierta, En revisión');
+		expect(hintOf(field())).toBe('Abierta, En revisión');
+	});
+
+	test('has no tooltip while what is picked fits, nor with its list open', async () => {
+		const { container } = render(
+			<MultiSelect
+				aria-label='Estados'
+				className='extra'
+				defaultValue={['open']}
+				options={[{ label: 'Abierta', value: 'open' }]}
+			/>,
+		);
+		const box = vi
+			.spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+			.mockReturnValue(80);
+		const text = vi
+			.spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+			.mockReturnValue(80);
+
+		expect(hintOf(field())).toBe('');
+
+		text.mockReturnValue(120);
+
+		expect(hintOf(field())).toBe('Abierta');
+
+		await userEvent.click(field());
+
+		expect(hintOf(field())).toBe('');
+		// the class of the caller is on what it returns
+		const { innerHTML } = container;
+
+		expect(innerHTML).toMatch(/^<\w+ class="[^"]*\bextra\b/u);
+		expect(innerHTML.match(/\bextra\b/gu)).toHaveLength(1);
+
+		box.mockRestore();
+		text.mockRestore();
 	});
 
 	test('counts what is picked in its foot, and clears it from there', async () => {
@@ -582,10 +618,7 @@ describe('MultiSelect with badges', () => {
 		expect(
 			within(field()).getByText('NTH · Site NTH, STH · Site STH'),
 		).toBeInTheDocument();
-		expect(field()).toHaveAttribute(
-			'title',
-			'NTH · Site NTH, STH · Site STH',
-		);
+		expect(hintOf(field())).toBe('NTH · Site NTH, STH · Site STH');
 
 		rerender(
 			<MultiSelect
@@ -612,7 +645,7 @@ describe('MultiSelect with badges', () => {
 
 		expect(shown()).toStrictEqual(['All']);
 		expect(within(field()).getByText('Every site')).toBeInTheDocument();
-		expect(field()).toHaveAttribute('title', 'Every site');
+		expect(hintOf(field())).toBe('Every site');
 	});
 
 	test('compact, opens a list as wide as its labels', async () => {
@@ -627,7 +660,7 @@ describe('MultiSelect with badges', () => {
 		renderSelect({ options: SITES, placeholder: ALL });
 
 		expect(field()).toHaveTextContent(/^Every site$/u);
-		expect(field()).not.toHaveAttribute('title');
+		expect(hintOf(field())).toBe('');
 
 		await userEvent.click(field());
 		await userEvent.click(option('NTH · Site NTH'));

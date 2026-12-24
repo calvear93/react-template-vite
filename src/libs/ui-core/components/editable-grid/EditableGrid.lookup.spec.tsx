@@ -6,6 +6,7 @@ import {
 	within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { hintOf } from '../../__mocks__/hint.mock.ts';
 import { inChile } from '../../__mocks__/locale.mock.ts';
 import { dismissToast } from '../toast/toast.store.ts';
 import {
@@ -93,6 +94,21 @@ describe('EditableGrid lookup', () => {
 
 		expect(lookup(1)).toHaveAttribute(STATE, 'found');
 		expect(lookup(1)).toHaveTextContent('Gasa');
+	});
+
+	test('says a text it cuts whole in its tooltip, and what its trash does', async () => {
+		const { cell, lookup } = withLookup(() => Promise.resolve('Gasa'));
+
+		type(cell(1, CODE), '200326');
+		await settle();
+
+		expect(hintOf(lookup(1)!)).toBe('Gasa');
+		expect(lookup(1)).not.toHaveAttribute('title');
+
+		const [trash] = screen.getAllByRole('button', { name: /^Quitar/u });
+
+		expect(hintOf(trash!)).toBe('Quitar fila 1');
+		expect(trash).not.toHaveAttribute('title');
 	});
 
 	test('says what a value is or that nothing has it, asking once per value', async () => {

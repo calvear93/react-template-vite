@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { hintOf } from '../../__mocks__/hint.mock.ts';
 import { inChile } from '../../__mocks__/locale.mock.ts';
 import { SHELL_FOLDED_STORAGE_KEY } from './app-shell.hook.ts';
 import { AppShell, type AppShellProps } from './AppShell.tsx';
@@ -176,12 +177,12 @@ describe(AppShell, () => {
 
 		// one name whatever its state: the state is what changes
 		expect(foldButton()).toHaveAttribute(EXPANDED, 'true');
-		expect(foldButton()).toHaveAttribute('title', FOLD);
+		expect(hintOf(foldButton())).toBe(FOLD);
 
 		await userEvent.click(foldButton());
 
 		expect(foldButton()).toHaveAttribute(EXPANDED, 'false');
-		expect(foldButton()).toHaveAttribute('title', UNFOLD);
+		expect(hintOf(foldButton())).toBe(UNFOLD);
 		// folded, each link keeps its name
 		expect(link('Órdenes')).toBeInTheDocument();
 

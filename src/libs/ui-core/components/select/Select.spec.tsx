@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { hintOf } from '../../__mocks__/hint.mock.ts';
 import { Field } from '../field/Field.tsx';
 import { Select } from './Select.tsx';
 
@@ -171,22 +172,72 @@ describe(Select, () => {
 
 		const select = screen.getByRole('combobox', { name: 'Priority' });
 
-		await userEvent.hover(select);
+		expect(hintOf(select)).toBe(
+			'A long option that does not fit in the row',
+		);
+		expect(select).not.toHaveAttribute('title');
 
-		expect(select).toHaveAttribute(
-			'title',
+		await userEvent.selectOptions(select, 'DIS');
+
+		expect(select).toHaveValue('DIS');
+		expect(hintOf(select)).toBe('Discharge');
+	});
+
+	test('has no tooltip while the option chosen fits', () => {
+		render(
+			<Select
+				aria-label='Priority'
+				defaultValue='NORM'
+				options={PRIORITIES}
+				truncate
+			/>,
+		);
+
+		const box = vi
+			.spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+			.mockReturnValue(80);
+		const text = vi
+			.spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+			.mockReturnValue(80);
+		const select = screen.getByRole('combobox', { name: 'Priority' });
+
+		expect(hintOf(select)).toBe('');
+
+		text.mockReturnValue(120);
+
+		expect(hintOf(select)).toBe(
 			'A long option that does not fit in the row',
 		);
 
-		await userEvent.selectOptions(select, 'DIS');
-		await userEvent.unhover(select);
-		await userEvent.hover(select);
-
-		expect(select).toHaveValue('DIS');
-		expect(select).toHaveAttribute('title', 'Discharge');
+		box.mockRestore();
+		text.mockRestore();
 	});
 
-	test('wraps as before without truncate, and keeps a title of its own with it', async () => {
+	test('puts the class of the caller on what it returns, cut or not', () => {
+		for (const props of [
+			{},
+			{ truncate: true },
+			{ compact: true },
+			{ title: 'Own', truncate: true },
+		]) {
+			const { container } = render(
+				<Select
+					aria-label='A'
+					className='extra'
+					options={REGIONS}
+					{...props}
+				/>,
+			);
+
+			const { innerHTML } = container;
+
+			// on the outermost element, and nowhere else
+			expect(innerHTML).toMatch(/^<\w+ class="[^"]*\bextra\b/u);
+			expect(innerHTML.match(/\bextra\b/gu)).toHaveLength(1);
+		}
+	});
+
+	test('wraps as before without truncate, and keeps a title of its own with it', () => {
 		render(
 			<>
 				<Select aria-label='A' options={REGIONS} />
@@ -197,12 +248,12 @@ describe(Select, () => {
 		const plain = screen.getByRole('combobox', { name: 'A' });
 		const titled = screen.getByRole('combobox', { name: 'B' });
 
-		await userEvent.hover(plain);
-		await userEvent.hover(titled);
-
 		expect(within(plain).queryByRole('button')).not.toBeInTheDocument();
 		expect(plain).not.toHaveAttribute('title');
+		expect(hintOf(plain)).toBe('');
+		// its own title is its only hint
 		expect(titled).toHaveAttribute('title', 'Own');
+		expect(hintOf(titled)).toBe('');
 	});
 
 	test('heads an option with its badge, named by its label alone', () => {
@@ -284,15 +335,11 @@ describe(Select, () => {
 		// compact is one line: the option chosen in an element of its own
 		expect(select).toContainHTML('<selectedcontent></selectedcontent>');
 
-		await userEvent.hover(select);
-
-		expect(select).toHaveAttribute('title', ADMIN);
+		expect(hintOf(select)).toBe(ADMIN);
 
 		await userEvent.selectOptions(select, 'OTHER');
-		await userEvent.unhover(select);
-		await userEvent.hover(select);
 
-		expect(select).toHaveAttribute('title', 'Other');
+		expect(hintOf(select)).toBe('Other');
 	});
 
 	test.each(['sm', 'md', 'lg'] as const)(

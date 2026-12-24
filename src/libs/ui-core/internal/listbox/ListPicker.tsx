@@ -1,6 +1,7 @@
 import { type RefObject, useRef } from 'react';
 import { Badge } from '../../components/badge/Badge.tsx';
 import { Button } from '../../components/button/Button.tsx';
+import { Tooltip } from '../../components/tooltip/Tooltip.tsx';
 import { VisuallyHidden } from '../../components/visually-hidden/VisuallyHidden.tsx';
 import { useLocale } from '../../format/locale.hook.ts';
 import { formatNumber } from '../../format/number.ts';
@@ -11,6 +12,9 @@ import {
 	useFieldControl,
 } from '../field/use-field-control.hook.ts';
 import { HiddenInput } from '../hidden-input/HiddenInput.tsx';
+import { hintFrame } from '../hint/hint-frame.ts';
+import { isCut } from '../hint/is-cut.ts';
+import { useLiveHint } from '../hint/use-live-hint.hook.ts';
 import { Popup } from '../popup/Popup.tsx';
 import { useFormReset } from '../use-form-reset.hook.ts';
 import { useListPicker } from './list-picker.hook.ts';
@@ -228,12 +232,26 @@ const Value = ({
 const placeholderOf = (placeholder: ListPlaceholder | string) =>
 	typeof placeholder === 'string' ? { label: placeholder } : placeholder;
 
-/** The tooltip of the field: what is picked; compact, the placeholder too (it shows only its badge). */
-const fieldTitle = (
-	compact: boolean,
-	placeholder: ListPlaceholder,
-	summary: string,
-) => summary || (compact ? placeholder.label : undefined);
+/**
+ * The hint of the field: what is picked, when the field cuts it. A compact one shows only
+ * badges: always, and the placeholder too.
+ */
+const hintFor = ({
+	compact,
+	field,
+	placeholder,
+	summary,
+}: {
+	compact: boolean;
+	field: HTMLElement | null;
+	placeholder: ListPlaceholder;
+	summary: string;
+}) => {
+	if (compact) return summary || placeholder.label;
+
+	// what the field says comes first in it, before the count
+	return isCut(field?.firstElementChild ?? null) ? summary : '';
+};
 
 /** Whether the field shows its cross: several are cleared from the foot of the list instead. */
 const hasFieldClear = ({
@@ -299,94 +317,116 @@ export const ListPicker = ({
 	});
 	const count = picker.selected.length;
 	const summary = picker.selected.map(({ label }) => label).join(', ');
+	const hint = useLiveHint(() =>
+		hintFor({ compact, field: trigger.current, placeholder, summary }),
+	);
 	const canClear = hasFieldClear({ clearable, count, disabled, multiple });
 
 	useFormReset(trigger, onReset);
 
 	return (
-		<div
-			className={cx(styles.root, compact && styles.compact, className)}
-			onBlur={picker.handleBlur}
-			ref={root}
+		<Tooltip
+			className={cx(hintFrame(compact), className)}
+			content={hint.text}
+			describes={false}
+			// its list is open: the hint would cover it
+			disabled={!hint.isOn || picker.isOpen}
 		>
-			<button
-				{...field}
-				aria-activedescendant={searchable ? undefined : picker.activeId}
-				aria-controls={picker.listId}
-				aria-expanded={picker.isOpen}
-				aria-haspopup='listbox'
-				aria-required={required}
-				className={cx(control.control, control[size], styles.trigger)}
-				data-clearable={canClear || undefined}
-				disabled={disabled}
-				onClick={picker.toggle}
-				onKeyDown={picker.handleKeyDown}
-				onKeyUp={picker.handleKeyUp}
-				ref={trigger}
-				role='combobox'
-				title={fieldTitle(compact, placeholder, summary)}
-				type='button'
+			<div
+				{...hint.handlers}
+				className={cx(styles.root, compact && styles.compact)}
+				onBlur={picker.handleBlur}
+				ref={root}
 			>
-				<Value
-					compact={compact}
-					multiple={multiple}
-					placeholder={placeholder}
-					selected={picker.selected}
-					summary={summary}
-				/>
-			</button>
-
-			{canClear && (
 				<button
-					aria-label={texts.clear}
-					className={styles.clear}
-					onClick={picker.clear}
+					{...field}
+					aria-activedescendant={
+						searchable ? undefined : picker.activeId
+					}
+					aria-controls={picker.listId}
+					aria-expanded={picker.isOpen}
+					aria-haspopup='listbox'
+					aria-required={required}
+					className={cx(
+						control.control,
+						control[size],
+						styles.trigger,
+					)}
+					data-clearable={canClear || undefined}
+					disabled={disabled}
+					onClick={picker.toggle}
+					onKeyDown={picker.handleKeyDown}
+					onKeyUp={picker.handleKeyUp}
+					ref={trigger}
+					role='combobox'
 					type='button'
 				>
-					<Icon name='close' size='xs' />
+					<Value
+						compact={compact}
+						multiple={multiple}
+						placeholder={placeholder}
+						selected={picker.selected}
+						summary={summary}
+					/>
 				</button>
-			)}
-			<Icon className={styles.indicator} name='chevron-down' size='sm' />
 
-			{name !== undefined && (
-				<HiddenInput
-					disabled={disabled}
-					name={name}
-					value={multiple ? values : (values[0] ?? '')}
+				{canClear && (
+					<button
+						aria-label={texts.clear}
+						className={styles.clear}
+						onClick={picker.clear}
+						type='button'
+					>
+						<Icon name='close' size='xs' />
+					</button>
+				)}
+				<Icon
+					className={styles.indicator}
+					name='chevron-down'
+					size='sm'
 				/>
-			)}
 
-			<Popup
-				anchor={root}
-				className={cx(styles.popup, compact && styles.wide)}
-				// a compact field is narrower than its labels: its list is as wide as they are
-				matchWidth={!compact}
-				maxHeight={360}
-				onClick={picker.handleClick}
-				onKeyDown={picker.handleKeyDown}
-				onMouseDown={(event) => {
-					// a press on the popup keeps the focus where it is; its search box takes it
-					if (event.target !== search.current) event.preventDefault();
-				}}
-				onPointerMove={picker.handlePointerMove}
-				open={picker.isOpen}
-			>
-				{searchable && (
-					<SearchBox
-						label={texts.search}
-						picker={picker}
-						ref={search}
+				{name !== undefined && (
+					<HiddenInput
+						disabled={disabled}
+						name={name}
+						value={multiple ? values : (values[0] ?? '')}
 					/>
 				)}
-				<Options
-					clearable={clearable}
-					multiple={multiple}
-					picker={picker}
-					texts={texts}
-					values={values}
-				/>
-			</Popup>
-		</div>
+
+				<Popup
+					anchor={root}
+					className={cx(styles.popup, compact && styles.wide)}
+					// a compact field is narrower than its labels: its list is as wide as they are
+					matchWidth={!compact}
+					maxHeight={360}
+					onClick={picker.handleClick}
+					onKeyDown={picker.handleKeyDown}
+					onMouseDown={(event) => {
+						// a press on the popup keeps the focus where it is; its search box takes it
+						if (event.target !== search.current)
+							event.preventDefault();
+					}}
+					onPointerMove={picker.handlePointerMove}
+					open={picker.isOpen}
+				>
+					{searchable && (
+						<SearchBox
+							label={texts.search}
+							picker={picker}
+							ref={search}
+						/>
+					)}
+					<Options
+						clearable={clearable}
+						multiple={multiple}
+						picker={picker}
+						texts={texts}
+						values={values}
+					/>
+				</Popup>
+			</div>
+		</Tooltip>
 	);
 };
 
