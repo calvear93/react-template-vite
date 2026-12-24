@@ -40,9 +40,11 @@ export * from './components/chart/Sparkline.tsx';
 export * from './components/checkbox/Checkbox.tsx';
 export * from './components/chip/Chip.tsx';
 export * from './components/collapsible/Collapsible.tsx';
+export * from './components/color-picker/ColorPicker.tsx';
 export * from './components/column-filter/ColumnFilter.tsx';
 export * from './components/combobox/Combobox.tsx';
 export * from './components/command-palette/CommandPalette.tsx';
+export * from './components/context-menu/ContextMenu.tsx';
 export * from './components/copy-button/CopyButton.tsx';
 export * from './components/countdown-button/CountdownButton.tsx';
 export * from './components/csv-export-button/CsvExportButton.tsx';
@@ -77,6 +79,7 @@ export type { SectionStatus } from './components/form-sections/section-status.mo
 export * from './components/group-header/GroupHeader.tsx';
 export * from './components/highlight/Highlight.tsx';
 export * from './components/hover-card/HoverCard.tsx';
+export * from './components/icon-picker/IconPicker.tsx';
 export * from './components/icon-tile/IconTile.tsx';
 export {
 	IDLE_CHANNEL,

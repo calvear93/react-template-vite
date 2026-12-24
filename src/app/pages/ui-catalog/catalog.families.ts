@@ -52,6 +52,8 @@ export const CATALOG_FAMILIES = [
 			'CopyButton',
 			'CountdownButton',
 			'DropdownMenu',
+			'DropdownMenu: show more',
+			'ContextMenu',
 			'ActionBar',
 			'PermissionGate',
 		],
@@ -113,6 +115,8 @@ export const CATALOG_FAMILIES = [
 			'PeoplePicker',
 			'TreeSelect',
 			'Tree',
+			'ColorPicker',
+			'IconPicker',
 		],
 	},
 	{

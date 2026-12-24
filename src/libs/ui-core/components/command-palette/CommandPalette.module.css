@@ -128,6 +128,14 @@
 		}
 	}
 
+	/* what stands in the place of an icon */
+	.leading {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+	}
+
 	.icon {
 		flex: none;
 		color: var(--ui-color-foreground-soft);

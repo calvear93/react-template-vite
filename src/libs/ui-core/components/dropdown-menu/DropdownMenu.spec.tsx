@@ -55,6 +55,23 @@ describe(DropdownMenu, () => {
 		expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 	});
 
+	test('an item that keeps it open leaves the focus on itself', async () => {
+		const onSelect = vi.fn();
+
+		render(
+			<DropdownMenu label='Acciones'>
+				<DropdownMenuItem keepsOpen onSelect={onSelect}>
+					Ver más
+				</DropdownMenuItem>
+			</DropdownMenu>,
+		);
+		await userEvent.click(trigger());
+		await userEvent.click(item('Ver más'));
+
+		expect(onSelect).toHaveBeenCalledOnce();
+		expect(item('Ver más')).toHaveFocus();
+	});
+
 	test('opens from its trigger, named by its label, the focus on its first item', async () => {
 		renderMenu();
 

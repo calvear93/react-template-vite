@@ -7,7 +7,11 @@ import {
 	CopyButtonExample,
 	PermissionGateExample,
 } from './buttons.examples.tsx';
-import { DropdownMenuExample } from './menu.examples.tsx';
+import {
+	ContextMenuExample,
+	DropdownMenuExample,
+	MoreItemsExample,
+} from './menu.examples.tsx';
 
 /**
  * Buttons, menus and bars: what makes something happen.
@@ -23,6 +27,8 @@ export const ActFamily = () => (
 		<CopyButtonExample />
 		<CountdownExample />
 		<DropdownMenuExample />
+		<MoreItemsExample />
+		<ContextMenuExample />
 		<ActionBarExample />
 		<PermissionGateExample />
 	</>

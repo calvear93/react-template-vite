@@ -195,6 +195,7 @@ export const DropdownMenuItem = ({
 	disabled = false,
 	href,
 	icon,
+	keepsOpen = false,
 	onSelect,
 	tone = 'default',
 	...props
@@ -218,7 +219,7 @@ export const DropdownMenuItem = ({
 	);
 
 	const select = () => {
-		close?.();
+		if (!keepsOpen) close?.();
 		onSelect?.();
 	};
 
@@ -247,6 +248,8 @@ export interface DropdownMenuItemProps extends Omit<
 	children: ReactNode;
 	disabled?: boolean;
 	icon?: IconName;
+	/** The menu stays open when it is chosen: it shows more of the menu itself. */
+	keepsOpen?: boolean;
 	/** `danger`: an item that ends or removes something. */
 	tone?: 'danger' | 'default';
 	onSelect?: () => void;

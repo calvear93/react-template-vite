@@ -64,8 +64,12 @@ const Result = ({
 		role='option'
 		tabIndex={-1}
 	>
-		{action.icon && (
-			<Icon className={styles.icon} name={action.icon} size='sm' />
+		{action.leading === undefined ? (
+			action.icon && (
+				<Icon className={styles.icon} name={action.icon} size='sm' />
+			)
+		) : (
+			<span className={styles.leading}>{action.leading}</span>
 		)}
 		<span className={styles.text}>
 			<span className={styles.label}>

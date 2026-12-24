@@ -20,6 +20,7 @@ export const SettingsGroup = ({
 		<section
 			aria-labelledby={title ? id : undefined}
 			className={cx(styles.group, className)}
+			data-setting={title}
 		>
 			{title && (
 				<h4 className={styles.groupTitle} id={id}>
@@ -59,7 +60,7 @@ export const SettingsRow = ({
 	const Name = group ? 'span' : 'label';
 
 	return (
-		<div className={cx(styles.row, className)}>
+		<div className={cx(styles.row, className)} data-setting={label}>
 			<div className={styles.rowText}>
 				<Name
 					className={styles.rowLabel}

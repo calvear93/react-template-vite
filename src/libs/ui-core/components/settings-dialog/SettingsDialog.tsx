@@ -76,7 +76,17 @@ export interface SettingsDialogProps {
 	 * with one alone, or none, the dialog offers no choice of language.
 	 */
 	languages?: readonly SettingsLanguage[];
-	/** The categories of the app, after «Appearance» and «Accessibility». */
+	/**
+	 * The categories of the app, after «Appearance» and «Accessibility». One whose `id`
+	 * is `appearance` or `accessibility` is not listed: its content goes at the end of
+	 * that category of the kit.
+	 */
 	sections?: readonly SettingsSection[];
+	/**
+	 * The option to go to in the category it opens on, by its name (the `label` of a
+	 * SettingsRow or the `title` of a SettingsGroup): it is brought in sight and marked
+	 * for a moment. Read each time the window opens.
+	 */
+	target?: string;
 	onOpenChange: (open: boolean) => void;
 }

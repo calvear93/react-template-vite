@@ -1,4 +1,11 @@
-import { type KeyboardEvent, useId, useRef, useState } from 'react';
+import {
+	Fragment,
+	type KeyboardEvent,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+} from 'react';
 import { useTexts } from '../../i18n/texts.hook.ts';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
@@ -21,6 +28,9 @@ import styles from './SettingsDialog.module.css';
 
 const TABS = '[role="tab"]';
 
+/** The categories the kit brings: a section of the app with one of these ids adds to it. */
+const OWN: ReadonlySet<string> = new Set(['accessibility', 'appearance']);
+
 /**
  * The window of a SettingsDialog, whole: its modal, its categories and their
  * options. SettingsDialog loads it on demand and mounts it when it first opens;
@@ -37,31 +47,70 @@ export const SettingsWindow = ({
 	onOpenChange,
 	open,
 	sections = [],
+	target,
 }: SettingsDialogProps) => {
 	const id = useId();
 	const texts = { ...useTexts().settings, ...defined(labels) };
 	const tab = useRef<HTMLButtonElement>(null);
+	const panelId = `${id}-panel`;
+	// a section of the app named as one of the kit's adds to it: it is not listed apart
+	const extra = (own: string) =>
+		sections
+			.filter((section) => section.id === own)
+			.map((section) => (
+				<Fragment key={section.id}>{section.content}</Fragment>
+			));
 	const all: readonly SettingsSection[] = [
 		{
 			id: 'appearance',
-			content: <AppearanceSettings languages={languages} texts={texts} />,
 			description: texts.appearanceHint,
 			icon: 'sun',
 			label: texts.appearance,
 			tile: 'orange',
+			content: (
+				<>
+					<AppearanceSettings languages={languages} texts={texts} />
+					{extra('appearance')}
+				</>
+			),
 		},
 		{
 			id: 'accessibility',
-			content: <AccessibilitySettings texts={texts} />,
 			description: texts.accessibilityHint,
 			icon: 'contrast',
 			label: texts.accessibility,
 			tile: 'blue',
+			content: (
+				<>
+					<AccessibilitySettings texts={texts} />
+					{extra('accessibility')}
+				</>
+			),
 		},
-		...sections,
+		...sections.filter((section) => !OWN.has(section.id)),
 	];
 	const [chosen, setChosen] = useState(defaultSection);
 	const current = all.find((section) => section.id === chosen) ?? all[0];
+
+	// the option that was asked for is brought in sight, once its category is drawn
+	useEffect(() => {
+		if (!open || target === undefined) return;
+
+		const frame = requestAnimationFrame(() => {
+			const option = [
+				...(document
+					.getElementById(panelId)
+					?.querySelectorAll<HTMLElement>('[data-setting]') ?? []),
+			].find((element) => element.dataset.setting === target);
+
+			if (!option) return;
+
+			option.scrollIntoView({ block: 'center' });
+			option.dataset.found = '';
+		});
+
+		return () => cancelAnimationFrame(frame);
+	}, [open, panelId, target]);
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
 		const container = event.currentTarget.closest('[role="tablist"]');
@@ -102,7 +151,7 @@ export const SettingsWindow = ({
 					>
 						{all.map((section) => (
 							<button
-								aria-controls={`${id}-panel`}
+								aria-controls={panelId}
 								aria-selected={section === current}
 								className={styles.tab}
 								data-section={section.id}
@@ -130,14 +179,15 @@ export const SettingsWindow = ({
 				</div>
 
 				<div className={styles.body}>
+					{/* keyed: another category comes in afresh, from its top */}
 					<ScrollArea
 						aria-labelledby={`${id}-tab-${current.id}`}
 						className={styles.panel}
-						id={`${id}-panel`}
+						id={panelId}
+						key={current.id}
 						role='tabpanel'
 					>
-						{/* keyed: another category comes in afresh */}
-						<div className={styles.pane} key={current.id}>
+						<div className={styles.pane}>
 							<header className={styles.header}>
 								<h3 className={styles.heading}>
 									{current.label}

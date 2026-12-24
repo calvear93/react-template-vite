@@ -153,6 +153,18 @@ export const UI_TEXTS_EN = {
 	choiceDialog: {
 		cancel: 'Cancel',
 	},
+	colorPicker: {
+		invalid: 'Six digits, as #3b82f6.',
+		area: 'Saturation and brightness',
+		code: 'Color code',
+		eyeDropper: 'Take a color from the screen',
+		hue: 'Hue',
+		recent: 'Used last',
+		swatches: 'Palette',
+		/** Where the color is in the area, both already written. */
+		point: (saturation: string, brightness: string) =>
+			`saturation ${saturation}, brightness ${brightness}`,
+	},
 	columnFilter: {
 		apply: 'Apply',
 		clear: 'Clear',
@@ -420,6 +432,21 @@ export const UI_TEXTS_EN = {
 		discardMessage: 'What you typed in this form will not be saved.',
 		discardTitle: 'Discard the changes?',
 		keepEditing: 'Keep editing',
+	},
+	iconPicker: {
+		all: 'All',
+		category: 'Category',
+		empty: 'No icon matches',
+		icons: 'Icons',
+		search: 'Search icon',
+		categories: {
+			communication: 'Communication',
+			data: 'Data and systems',
+			health: 'Health',
+			office: 'Office',
+			other: 'Other',
+			people: 'People',
+		},
 	},
 	idleWarning: {
 		signOut: 'Sign out',

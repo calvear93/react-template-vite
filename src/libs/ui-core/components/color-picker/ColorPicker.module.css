@@ -1,0 +1,124 @@
+@layer ui.components {
+	.root {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-12);
+		inline-size: 100%;
+		min-inline-size: 13rem;
+	}
+
+	/* white to the hue from side to side, black from the foot up */
+	.area {
+		position: relative;
+		background:
+			linear-gradient(to top, #000000, transparent),
+			linear-gradient(to right, #ffffff, var(--ui-picker-hue));
+		border-radius: var(--ui-radius-base);
+		cursor: crosshair;
+		touch-action: none;
+		block-size: 9rem;
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 2px;
+		}
+	}
+
+	.thumb {
+		position: absolute;
+		background: var(--ui-picker-color);
+		border: 2px solid #ffffff;
+		border-radius: var(--ui-radius-full);
+		box-shadow: 0 0 0 1px rgb(0, 0, 0, 0.45);
+		transform: translate(-50%, -50%);
+		pointer-events: none;
+		inline-size: 16px;
+		block-size: 16px;
+	}
+
+	.hue {
+		margin: 0;
+		background: linear-gradient(
+			to right,
+			#ff0000,
+			#ffff00,
+			#00ff00,
+			#00ffff,
+			#0000ff,
+			#ff00ff,
+			#ff0000
+		);
+		border-radius: var(--ui-radius-full);
+		cursor: pointer;
+		appearance: none;
+		inline-size: 100%;
+		block-size: 12px;
+
+		&::-webkit-slider-thumb {
+			background: var(--ui-picker-hue);
+			border: 2px solid #ffffff;
+			border-radius: var(--ui-radius-full);
+			box-shadow: 0 0 0 1px rgb(0, 0, 0, 0.45);
+			appearance: none;
+			inline-size: 18px;
+			block-size: 18px;
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 2px;
+		}
+	}
+
+	.row {
+		display: flex;
+		gap: var(--ui-space-8);
+		align-items: center;
+
+		& > :nth-child(2) {
+			flex: 1;
+			min-inline-size: 0;
+		}
+	}
+
+	.invalid {
+		margin: 0;
+		color: var(--ui-color-danger-text);
+		font-size: var(--ui-font-size-12);
+	}
+
+	.sample {
+		flex: none;
+		background: var(--ui-picker-color);
+		border: 1px solid var(--ui-color-line-soft);
+		border-radius: var(--ui-radius-base);
+		inline-size: 32px;
+		block-size: 32px;
+	}
+
+	.swatches {
+		display: grid;
+		grid-template-columns: repeat(8, 1fr);
+		gap: var(--ui-space-6);
+	}
+
+	.swatch {
+		padding: 0;
+		background: var(--ui-swatch);
+		border: 0;
+		border-radius: var(--ui-radius-base);
+		cursor: pointer;
+		aspect-ratio: 1;
+
+		&[aria-pressed='true'] {
+			box-shadow:
+				0 0 0 2px var(--ui-color-popover),
+				0 0 0 4px var(--ui-color-foreground);
+		}
+
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
+			outline-offset: 2px;
+		}
+	}
+}

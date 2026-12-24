@@ -1,8 +1,12 @@
-import { Toaster } from '#libs/ui-core';
+import { ContextMenuHost, Toaster } from '#libs/ui-core';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { DropdownMenuExample } from './menu.examples.tsx';
+import {
+	ContextMenuExample,
+	DropdownMenuExample,
+	MoreItemsExample,
+} from './menu.examples.tsx';
 
 describe('menu examples', () => {
 	// hooks
@@ -11,7 +15,10 @@ describe('menu examples', () => {
 		render(
 			<>
 				<DropdownMenuExample />
+				<MoreItemsExample />
+				<ContextMenuExample />
 				<Toaster />
+				<ContextMenuHost />
 			</>,
 		);
 	});
@@ -29,6 +36,33 @@ describe('menu examples', () => {
 		await userEvent.click(screen.getByRole('menuitem', { name: item }));
 
 		expect(screen.getByText(says)).toBeInTheDocument();
+		expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+	});
+
+	test('shows more of a menu without closing it', async () => {
+		await userEvent.click(screen.getByRole('button', { name: 'Branches' }));
+		await userEvent.click(
+			screen.getByRole('menuitem', { name: 'Show more' }),
+		);
+
+		expect(
+			screen.getByRole('menuitem', { name: 'Porto' }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole('menuitem', { name: 'Show less' }),
+		).toHaveFocus();
+	});
+
+	test('opens the menu of the right click and runs what is chosen', async () => {
+		await userEvent.pointer({
+			keys: '[MouseRight]',
+			target: screen.getByRole('button', { name: 'Bed 204' }),
+		});
+		await userEvent.click(
+			screen.getByRole('menuitem', { name: 'Block bed' }),
+		);
+
+		expect(screen.getByText('Bed blocked')).toBeInTheDocument();
 		expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 	});
 

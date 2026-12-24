@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { type IconName } from '../../icon/icon.registry.ts';
 import { fold } from '../../internal/fold.ts';
 import { hasWords, searchWords } from '../../internal/search.ts';
@@ -17,6 +18,8 @@ export interface CommandAction {
 	icon?: IconName;
 	/** Other words it is found by («inicio» for «Panel principal»). */
 	keywords?: readonly string[];
+	/** Drawn in the place of the icon: an avatar, a small picture. */
+	leading?: ReactNode;
 	onSelect?: () => void;
 }
 

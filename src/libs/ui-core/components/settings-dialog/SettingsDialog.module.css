@@ -2,6 +2,13 @@
    chosen one beside it in groups of rows, each row its name on one side and its control on the
    other. Below 640px the side bar goes on top and its categories become a row that scrolls. */
 @layer ui.components {
+	/* the option a search went to: marked, then as the others */
+	@keyframes found {
+		from {
+			opacity: 1;
+		}
+	}
+
 	@keyframes arrive {
 		from {
 			opacity: 0;
@@ -284,6 +291,29 @@
 		/* what is not a row (the cards of the themes) gets the padding of one */
 		& > :not(.row) {
 			padding: var(--ui-space-14) var(--ui-space-16);
+		}
+	}
+
+	/* the option that was asked for: marked for a moment, its frame until the settings close */
+	[data-found] {
+		position: relative;
+		border-radius: var(--ui-radius-base);
+		outline: 2px solid var(--ui-color-control-checked);
+		outline-offset: -2px;
+
+		&:after {
+			position: absolute;
+			inset: 0;
+			background-color: color-mix(
+				in srgb,
+				var(--ui-color-control-checked) 28%,
+				transparent
+			);
+			border-radius: inherit;
+			opacity: 0;
+			animation: found calc(var(--ui-duration-slow) * 5) ease-out;
+			content: '';
+			pointer-events: none;
 		}
 	}
 

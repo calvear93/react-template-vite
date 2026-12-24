@@ -130,6 +130,27 @@ describe(CommandPalette, () => {
 		).toBeInTheDocument();
 	});
 
+	test('draws what an action leads with in the place of its icon', () => {
+		render(
+			<CommandPalette
+				actions={[
+					{
+						id: 'ana',
+						icon: 'users',
+						label: 'Anna Schmidt',
+						leading: <b>AS</b>,
+					},
+				]}
+				defaultOpen
+			/>,
+		);
+
+		const option = screen.getByRole('option');
+
+		expect(option).toHaveTextContent('ASAnna Schmidt');
+		expect(option.innerHTML).not.toContain('<svg');
+	});
+
 	test('says when nothing matches', async () => {
 		render(<Palette defaultOpen open={undefined} />);
 

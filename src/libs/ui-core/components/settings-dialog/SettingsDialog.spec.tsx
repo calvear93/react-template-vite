@@ -1,7 +1,14 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import {
+	act,
+	cleanup,
+	render,
+	screen,
+	waitFor,
+	within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
 import { mockMatchMedia } from '../../__mocks__/match-media.mock.ts';
 import {
@@ -105,6 +112,66 @@ describe(SettingsDialog, () => {
 		expect(tab(APPEARANCE).innerHTML).toContain('data-color="orange"');
 		expect(tab(ACCESSIBILITY).innerHTML).toContain('data-color="blue"');
 		expect(tab(NOTICES).innerHTML).not.toContain('data-color');
+	});
+
+	test('a section of the app named as one of its own adds to it, and is not listed apart', () => {
+		render(
+			<Opener
+				sections={[
+					{
+						id: 'appearance',
+						content: <p>Fonts of the app</p>,
+						icon: 'sun',
+						label: 'Looks',
+					},
+					...NOTIFICATIONS,
+				]}
+			/>,
+		);
+
+		// three categories: the two of the kit and the one of the app
+		expect(screen.getAllByRole('tab')).toHaveLength(3);
+		expect(
+			screen.queryByRole('tab', { name: 'Looks' }),
+		).not.toBeInTheDocument();
+		expect(tab(APPEARANCE)).toHaveAttribute('aria-selected', 'true');
+		expect(screen.getByRole('tabpanel')).toHaveTextContent(
+			'Fonts of the app',
+		);
+	});
+
+	test('shows another category from its top, wherever the last one was left', async () => {
+		render(<Opener />);
+
+		screen.getByRole('tabpanel').scrollTop = 240;
+		await userEvent.click(tab('Accesibilidad'));
+
+		expect(screen.getByRole('tabpanel').scrollTop).toBe(0);
+	});
+
+	test('goes to the option asked for, and marks it alone', async () => {
+		const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+
+		render(<Opener target='Tamaño del texto' />);
+
+		await waitFor(() => {
+			expect(scrollIntoView).toHaveBeenCalledOnce();
+		});
+
+		const marked = scrollIntoView.mock.contexts[0] as HTMLElement;
+
+		expect(marked).toHaveTextContent('Tamaño del texto');
+		expect(marked).toHaveAttribute('data-found');
+	});
+
+	test('opens as always when the option asked for is not there', async () => {
+		const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+
+		render(<Opener target='Nothing' />);
+		await new Promise(requestAnimationFrame);
+
+		expect(scrollIntoView).not.toHaveBeenCalled();
+		expect(tab(APPEARANCE)).toHaveAttribute('aria-selected', 'true');
 	});
 
 	test('is a dialog with its categories as tabs, the first one chosen and focused', () => {

@@ -5,6 +5,7 @@ import {
 	SelectsExample,
 	TreeSelectExample,
 } from './lists.examples.tsx';
+import { ColorPickerExample, IconPickerExample } from './looks.examples.tsx';
 import {
 	CheckboxExample,
 	OneLineSelectExample,
@@ -38,5 +39,7 @@ export const ChooseFamily = () => (
 		<PeoplePickerExample />
 		<TreeSelectExample />
 		<TreeExample />
+		<ColorPickerExample />
+		<IconPickerExample />
 	</>
 );

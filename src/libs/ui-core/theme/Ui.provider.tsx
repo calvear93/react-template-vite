@@ -1,5 +1,6 @@
 import { type PropsWithChildren, useEffect, useLayoutEffect } from 'react';
 import { DialogsProvider } from '../components/alert-dialog/Dialogs.provider.tsx';
+import { ContextMenuHost } from '../components/context-menu/ContextMenu.tsx';
 import { Toaster } from '../components/toast/Toaster.tsx';
 import { useLocale } from '../format/locale.hook.ts';
 import { configureLocale } from '../format/locale.ts';
@@ -55,6 +56,7 @@ export const UiProvider = ({
 			<TextsContext value={mergeTexts(textsOf(current.locale), texts)}>
 				<DialogsProvider>{children}</DialogsProvider>
 				<Toaster />
+				<ContextMenuHost />
 			</TextsContext>
 		</LinkContext>
 	);

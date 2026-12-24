@@ -120,6 +120,17 @@ export const UI_TEXTS_ES: UiTexts = {
 	choiceDialog: {
 		cancel: 'Cancelar',
 	},
+	colorPicker: {
+		invalid: 'Seis dígitos, como #3b82f6.',
+		area: 'Saturación y brillo',
+		code: 'Código del color',
+		eyeDropper: 'Tomar un color de la pantalla',
+		hue: 'Tono',
+		recent: 'Usados hace poco',
+		swatches: 'Paleta',
+		point: (saturation, brightness) =>
+			`saturación ${saturation}, brillo ${brightness}`,
+	},
 	columnFilter: {
 		apply: 'Aplicar',
 		clear: 'Limpiar',
@@ -327,6 +338,21 @@ export const UI_TEXTS_ES: UiTexts = {
 		discardMessage: 'Lo que escribió en este formulario no se guardará.',
 		discardTitle: '¿Descartar los cambios?',
 		keepEditing: 'Seguir editando',
+	},
+	iconPicker: {
+		all: 'Todas',
+		category: 'Categoría',
+		empty: 'Ningún ícono coincide',
+		icons: 'Íconos',
+		search: 'Buscar ícono',
+		categories: {
+			communication: 'Comunicación',
+			data: 'Datos y sistemas',
+			health: 'Salud',
+			office: 'Oficina',
+			other: 'Otros',
+			people: 'Personas',
+		},
 	},
 	idleWarning: {
 		signOut: 'Cerrar sesión',

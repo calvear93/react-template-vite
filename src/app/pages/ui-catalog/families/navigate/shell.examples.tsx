@@ -108,18 +108,32 @@ export const UserMenuExample = () => {
 
 export const SettingsDialogExample = () => {
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+	const [target, setTarget] = useState<string>();
 
 	return (
 		<Example
-			note='The settings window: the categories on one side and their options in rows. It comes with Appearance (theme, text size, language) and Accessibility (contrast, links, motion); the application adds its own. Each change applies at once and is remembered in the browser.'
+			note='The settings window: the categories on one side and their options in rows. It comes with Appearance (theme, text size, language) and Accessibility (contrast, links, motion); the application adds its own, and target opens it on the option that was searched. Each change applies at once and is remembered in the browser.'
 			title='SettingsDialog'
 		>
 			<Button
 				icon='settings'
-				onClick={() => setIsSettingsOpen(true)}
+				onClick={() => {
+					setTarget(undefined);
+					setIsSettingsOpen(true);
+				}}
 				variant='outlined'
 			>
 				Open the settings
+			</Button>
+			<Button
+				icon='search'
+				onClick={() => {
+					setTarget('Text size');
+					setIsSettingsOpen(true);
+				}}
+				variant='outlined'
+			>
+				Go to the text size
 			</Button>
 			<SettingsDialog
 				onOpenChange={setIsSettingsOpen}
@@ -165,6 +179,7 @@ export const SettingsDialogExample = () => {
 						),
 					},
 				]}
+				target={target}
 			/>
 		</Example>
 	);

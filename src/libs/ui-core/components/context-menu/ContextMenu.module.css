@@ -1,0 +1,71 @@
+@layer ui.components {
+	/* The menu of a right click, as the grid draws its own: the panel and the items of a
+	   dropdown menu (their styles are used as they are), a little wider, with the shortcut of
+	   an item at its end, quieter than its text */
+	.menu {
+		min-inline-size: 15rem;
+	}
+
+	.hint {
+		color: var(--ui-color-foreground-soft);
+		font-size: var(--ui-font-size-12);
+		white-space: nowrap;
+		margin-inline-start: auto;
+		padding-inline-start: var(--ui-space-24);
+	}
+
+	/* the place of the check mark is kept when the choice is off: the labels stay in line */
+	.check {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: 18px;
+		block-size: 18px;
+	}
+
+	.leading {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: 18px;
+		block-size: 18px;
+	}
+
+	/* a row of small choices (colours, icons): each a square, the chosen one ringed */
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--ui-space-2);
+		padding: 0 var(--ui-space-8) var(--ui-space-6);
+	}
+
+	.choice {
+		display: grid;
+		flex: none;
+		padding: 0;
+		color: var(--ui-color-foreground);
+		background: transparent;
+		border: 0;
+		border-radius: var(--ui-radius-base);
+		cursor: default;
+		place-items: center;
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+
+		&:hover,
+		&:focus-visible {
+			background: var(--ui-color-hover);
+			outline: none;
+		}
+
+		&[aria-checked='true'] {
+			box-shadow: inset 0 0 0 1.5px var(--ui-color-control-checked);
+		}
+
+		&[aria-disabled='true'] {
+			opacity: 0.4;
+		}
+	}
+}
