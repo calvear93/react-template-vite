@@ -1,0 +1,32 @@
+@layer ui.components {
+	.root {
+		display: flex;
+		flex-direction: column;
+		gap: var(--ui-space-20);
+	}
+
+	.title {
+		margin: 0 0 var(--ui-space-8);
+		font-weight: 600;
+		font-size: var(--ui-font-size-14);
+	}
+
+	.list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.item {
+		display: flex;
+		gap: var(--ui-space-16);
+		align-items: center;
+		justify-content: space-between;
+		border-block-end: 1px solid var(--ui-color-line-soft);
+		padding-block: var(--ui-space-8);
+
+		&:last-child {
+			border-block-end: 0;
+		}
+	}
+}

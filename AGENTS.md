@@ -38,6 +38,7 @@ The other scripts are in `package.json`: run only commands that exist there.
 
 ```
 src/app/app.{ioc,features,routes}.ts(x)   DI bindings · feature flags · route table (the landing page imported, the rest lazy)
+src/app/app.help.ts             tutorials, shortcuts and the text of «About», off until declared
 src/app/llms.md                 the site's llms.txt for AI agents (%APP_NAME%, %BASE_URL%; agentFiles() in vite.config.ts)
 src/app/components/{atoms,molecules,organisms}/   shared UI (Atomic Design)
 src/app/layouts/<name>/         <Name>.layout.tsx (templates)

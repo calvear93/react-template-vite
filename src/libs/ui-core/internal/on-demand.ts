@@ -1,6 +1,12 @@
-import { useSyncExternalStore } from 'react';
+import {
+	useEffect,
+	useEffectEvent,
+	useState,
+	useSyncExternalStore,
+} from 'react';
 import { dismissToast, toast } from '../components/toast/toast.store.ts';
 import { type UiTexts } from '../i18n/en.ts';
+import { useTexts } from '../i18n/texts.hook.ts';
 
 /**
  * How long the code waits for the browser to be idle before it is fetched all the
@@ -225,6 +231,60 @@ export const tellNotLoaded = ({ failed, failedHint }: UiTexts['onDemand']) => {
 	if (told !== undefined) dismissToast(told);
 
 	told = toast(failed, { description: failedHint, tone: 'danger' });
+};
+
+/**
+ * A window loaded on demand (a dialog whose code no page needs): nothing until it
+ * first opens and its code is there, the same window from then on (closed, it keeps
+ * what it had and plays its way out). An opening whose window cannot be loaded is
+ * told to the person and asks to close; the next one loads again.
+ *
+ * @param source - the part with the window
+ * @param open - whether the window is open
+ * @param onOpenChange - asks the app to close it
+ *
+ * @returns what the part loaded, or nothing while there is no window to draw
+ */
+export const useOnDemandWindow = <Part>(
+	source: OnDemand<Part>,
+	open: boolean,
+	onOpenChange: (open: boolean) => void,
+) => {
+	const loaded = useOnDemand(source);
+	const [wasOpened, setWasOpened] = useState(open);
+	const { onDemand: notLoaded } = useTexts();
+
+	if (open && !wasOpened) setWasOpened(true);
+
+	const giveUp = useEffectEvent(() => {
+		tellNotLoaded(notLoaded);
+		onOpenChange(false);
+	});
+
+	useEffect(() => source.prefetch(), [source]);
+
+	useEffect(() => {
+		if (!open) return;
+
+		let isWaitedFor = true;
+
+		const load = async () => {
+			try {
+				await source.load();
+			} catch {
+				// closed meanwhile: nobody waits for it any more
+				if (isWaitedFor) giveUp();
+			}
+		};
+
+		void load();
+
+		return () => {
+			isWaitedFor = false;
+		};
+	}, [open, source]);
+
+	return wasOpened ? loaded : undefined;
 };
 
 export interface OnDemand<Part> {

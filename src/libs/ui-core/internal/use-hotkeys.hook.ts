@@ -10,8 +10,8 @@ export interface Hotkey {
 	keys: string;
 	/** It also runs while the person types in a field. Default: it waits outside one. */
 	editable?: boolean;
-	/** Off while `false`. */
-	enabled?: boolean;
+	/** Off while `false`; a function is asked when the keys are pressed. */
+	enabled?: boolean | (() => boolean);
 	onPress: (event: KeyboardEvent) => void;
 }
 
@@ -33,6 +33,9 @@ export const isApplePlatform = () => {
 /**
  * Whether a key pressed is a shortcut: its key, every modifier it names and no
  * other (Shift + Ctrl + P is not Ctrl + P). The key + is written last (`'ctrl++'`).
+ * Alt with a digit is the key of the row over the letters, whatever it writes there
+ * (Option + 1 is «¡» on an Apple keyboard), and never the one of the numeric pad,
+ * which types a character by its code on Windows.
  *
  * @example
  * ```ts
@@ -69,11 +72,14 @@ export const matchesHotkey = (
 		shift: event.shiftKey,
 	};
 
-	// a keydown may carry no key (the autofill of a browser sends one): it is no hotkey
-	const pressed = (event.key as string | undefined)?.toLowerCase();
+	const isPressed =
+		wanted.has('alt') && /^\d$/u.test(key ?? '') && event.code
+			? event.code === `Digit${key}`
+			: // a keydown may carry no key (the autofill of a browser sends one): it is no hotkey
+				(event.key as string | undefined)?.toLowerCase() === key;
 
 	return (
-		pressed === key &&
+		isPressed &&
 		MODIFIERS.every((modifier) => held[modifier] === wanted.has(modifier))
 	);
 };
@@ -106,9 +112,12 @@ export const useHotkeys = (hotkeys: readonly Hotkey[]) => {
 		const isTyping = isEditable(event.target);
 
 		for (const hotkey of hotkeys) {
-			if (hotkey.enabled === false) continue;
+			const { enabled = true } = hotkey;
+
 			if (isTyping && !hotkey.editable) continue;
 			if (!matchesHotkey(hotkey.keys, event, isApple)) continue;
+			if (!(typeof enabled === 'function' ? enabled() : enabled))
+				continue;
 
 			event.preventDefault();
 			hotkey.onPress(event);

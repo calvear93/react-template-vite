@@ -1,6 +1,7 @@
 import {
 	act,
 	cleanup,
+	fireEvent,
 	render,
 	screen,
 	waitFor,
@@ -501,5 +502,77 @@ describe(SettingsDialog, () => {
 		expect(screen.getByRole('dialog', { name: 'Ajustes' })).toBeVisible();
 		expect(tab('Aspecto')).toBeVisible();
 		expect(screen.getByRole('button', { name: 'Cerrar' })).toBeVisible();
+	});
+
+	describe('«Acerca de»', () => {
+		const ABOUT = 'Acerca de';
+		const about = {
+			description: 'Los pabellones',
+			environment: 'qa',
+			name: 'Mapa',
+			page: '/people/:id',
+			publishedAt: '2026-12-25T15:00:00.000Z',
+			version: '1.2.3',
+		};
+		const shown = () =>
+			within(panel())
+				.getAllByRole('term')
+				.map((term) => [
+					term.textContent,
+					term.nextElementSibling?.textContent,
+				]);
+
+		test('is always the last category, after those of the app', () => {
+			render(<Opener about={about} sections={NOTIFICATIONS} />);
+
+			expect(
+				screen
+					.getAllByRole('tab')
+					.map(({ textContent }) => textContent),
+			).toStrictEqual([APPEARANCE, ACCESSIBILITY, NOTICES, ABOUT]);
+		});
+
+		test('says what application this is, and copies it with the page and the browser', async () => {
+			render(<Opener about={about} defaultSection='about' />);
+
+			expect(panel()).toHaveTextContent('MapaLos pabellones');
+			expect(shown()).toStrictEqual([
+				['Versión', '1.2.3'],
+				['Ambiente', 'Pruebas (QA)'],
+				['Publicada', '25-12-2026 12:00'],
+			]);
+
+			const writeText = vi
+				.spyOn(navigator.clipboard, 'writeText')
+				.mockResolvedValue();
+
+			fireEvent.click(
+				screen.getByRole('button', { name: 'Copiar información' }),
+			);
+			await screen.findByRole('button', { name: 'Copiado' });
+
+			expect(writeText.mock.calls[0][0]).toContain(
+				'Aplicación: Mapa\nVersión: 1.2.3',
+			);
+			expect(writeText.mock.calls[0][0]).toContain('Página: /people/:id');
+		});
+
+		test('leaves out what the app does not say, and adds what it does', () => {
+			render(
+				<Opener
+					about={{
+						details: [{ label: 'Servidor', value: 'A1' }],
+						environment: 'demo',
+						name: 'Mapa',
+					}}
+					defaultSection='about'
+				/>,
+			);
+
+			expect(shown()).toStrictEqual([
+				['Ambiente', 'demo'],
+				['Servidor', 'A1'],
+			]);
+		});
 	});
 });

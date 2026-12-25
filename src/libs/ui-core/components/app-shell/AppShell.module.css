@@ -476,6 +476,44 @@
 		}
 	}
 
+	/* the number of a link, on it while Alt is held */
+	.shortcut {
+		position: absolute;
+		display: none;
+		place-items: center;
+		color: var(--ui-color-foreground);
+		font-weight: 600;
+		font-size: var(--ui-font-size-12);
+		background-color: var(--ui-color-card);
+		border: 1px solid var(--ui-color-border);
+		border-radius: 6px;
+		box-shadow: var(--ui-shadow-sm);
+		margin-block: auto;
+		inset-block: 0;
+		inset-inline-end: var(--ui-space-8);
+		block-size: 22px;
+		inline-size: 22px;
+
+		/* folded to its icons, on the corner of each one */
+		@media (width > 900px) {
+			[data-folded='true'] & {
+				margin: 0;
+				inset-block: -2px auto;
+				inset-inline-end: -2px;
+				block-size: 18px;
+				inline-size: 18px;
+			}
+		}
+
+		@media (forced-colors: active) {
+			border-color: CanvasText;
+		}
+
+		[data-shortcuts] & {
+			display: grid;
+		}
+	}
+
 	/* 16 + 32 + 16: the fold button sits on the column of the icons, folded or not */
 	.foot {
 		display: flex;

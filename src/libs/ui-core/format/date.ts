@@ -8,7 +8,7 @@
 import { displayIsoDate, isoDateParts, toIsoDate } from './iso-date.ts';
 import { byLocale, datePartsOf } from './locale.ts';
 
-type DateInput = Date | number | string | null | undefined;
+export type DateInput = Date | number | string | null | undefined;
 
 const EMPTY = '—';
 

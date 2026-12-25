@@ -2,6 +2,7 @@ import { type PropsWithChildren, useEffect, useLayoutEffect } from 'react';
 import { DialogsProvider } from '../components/alert-dialog/Dialogs.provider.tsx';
 import { ContextMenuHost } from '../components/context-menu/ContextMenu.tsx';
 import { Toaster } from '../components/toast/Toaster.tsx';
+import { TourHost } from '../components/tour/TourHost.tsx';
 import { useLocale } from '../format/locale.hook.ts';
 import { configureLocale } from '../format/locale.ts';
 import { TextsContext } from '../i18n/texts.hook.ts';
@@ -15,8 +16,8 @@ import { startThemeSync } from './theme.store.ts';
 /**
  * The root of an app that uses the kit: keeps the theme and the contrast of the page in step
  * with the person's choice and the system, says the language and the place the kit writes in,
- * gives the kit the app's link, and hosts what is one per app: the toasts of `toast()` and the
- * dialog of `useConfirm()`.
+ * gives the kit the app's link, and hosts what is one per app: the toasts of `toast()`, the
+ * menu of `showContextMenu()`, the tours of `startTour()` and the dialog of `useConfirm()`.
  *
  * `locale` is the language of the app (English without one): every date, number and text of
  * the kit follows it, and a person who chose another (`setLocale`, the settings dialog) keeps
@@ -57,6 +58,7 @@ export const UiProvider = ({
 				<DialogsProvider>{children}</DialogsProvider>
 				<Toaster />
 				<ContextMenuHost />
+				<TourHost />
 			</TextsContext>
 		</LinkContext>
 	);

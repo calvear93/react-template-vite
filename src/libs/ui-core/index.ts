@@ -138,8 +138,14 @@ export {
 	SETTINGS_LANGUAGES,
 	type SettingsLanguage,
 } from './components/settings-dialog/settings.languages.ts';
+export type { SettingsAboutInfo } from './components/settings-dialog/SettingsAbout.tsx';
 export * from './components/settings-dialog/SettingsDialog.tsx';
 export * from './components/settings-dialog/SettingsGroup.tsx';
+export {
+	type Shortcut,
+	ShortcutsDialog,
+	type ShortcutsDialogProps,
+} from './components/shortcuts-dialog/ShortcutsDialog.tsx';
 export * from './components/signature-pad/SignaturePad.tsx';
 export * from './components/skeleton/Skeleton.tsx';
 export * from './components/slider/Slider.tsx';
@@ -175,6 +181,29 @@ export {
 } from './components/toast/toast.store.ts';
 export * from './components/toast/Toaster.tsx';
 export * from './components/tooltip/Tooltip.tsx';
+export {
+	type TourAction,
+	type TourSide,
+	type TourStep,
+	type Tutorial,
+	tutorialProblems,
+	type TutorialsFacts,
+	tutorialsFor,
+} from './components/tour/tour.model.ts';
+export {
+	startTour,
+	stopTour,
+	type TourOptions,
+} from './components/tour/tour.start.ts';
+export type {
+	TourEnding,
+	TourEndingAction,
+} from './components/tour/tour.store.ts';
+export {
+	TutorialsDialog,
+	type TutorialsDialogProps,
+	type TutorialsFile,
+} from './components/tour/TutorialsDialog.tsx';
 export * from './components/tree-select/TreeSelect.tsx';
 export * from './components/tree/Tree.tsx';
 export * from './components/unsaved-changes/unsaved-changes.hook.ts';

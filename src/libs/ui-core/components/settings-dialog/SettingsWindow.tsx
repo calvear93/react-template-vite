@@ -20,6 +20,7 @@ import {
 	AccessibilitySettings,
 	AppearanceSettings,
 } from './settings.panes.tsx';
+import { SettingsAbout } from './SettingsAbout.tsx';
 import {
 	type SettingsDialogProps,
 	type SettingsSection,
@@ -29,7 +30,11 @@ import styles from './SettingsDialog.module.css';
 const TABS = '[role="tab"]';
 
 /** The categories the kit brings: a section of the app with one of these ids adds to it. */
-const OWN: ReadonlySet<string> = new Set(['accessibility', 'appearance']);
+const OWN: ReadonlySet<string> = new Set([
+	'about',
+	'accessibility',
+	'appearance',
+]);
 
 /**
  * The window of a SettingsDialog, whole: its modal, its categories and their
@@ -40,6 +45,7 @@ const OWN: ReadonlySet<string> = new Set(['accessibility', 'appearance']);
  * @returns the window of the settings
  */
 export const SettingsWindow = ({
+	about,
 	className,
 	defaultSection,
 	labels,
@@ -88,6 +94,23 @@ export const SettingsWindow = ({
 			),
 		},
 		...sections.filter((section) => !OWN.has(section.id)),
+		...(about
+			? [
+					{
+						id: 'about',
+						description: texts.aboutHint,
+						icon: 'info' as const,
+						label: texts.about,
+						tile: 'graphite' as const,
+						content: (
+							<>
+								<SettingsAbout about={about} texts={texts} />
+								{extra('about')}
+							</>
+						),
+					},
+				]
+			: []),
 	];
 	const [chosen, setChosen] = useState(defaultSection);
 	const current = all.find((section) => section.id === chosen) ?? all[0];

@@ -15,7 +15,10 @@ The main application layout that provides:
 - **Shell**: the `AppShell` of the UI kit (`#libs/ui-core`): the header with the name of the app
   and its environment, and the side menu
 - **Main Content Area**: Where page content is rendered
-- **Settings**: the `SettingsDialog` of the kit (theme, contrast, motion, text size, language)
+- **Settings**: the `SettingsDialog` of the kit (theme, contrast, motion, text size, language), which
+  always ends with «About»
+- **Help**: «Start a tutorial» and «Keyboard shortcuts», beside the settings, each one only if
+  `src/app/app.help.ts` declares it (`use-app-help.hook.ts`)
 
 ## Usage
 

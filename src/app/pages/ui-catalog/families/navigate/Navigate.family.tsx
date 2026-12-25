@@ -1,3 +1,7 @@
+import {
+	ShortcutsDialogExample,
+	TutorialsDialogExample,
+} from './help.examples.tsx';
 import { PaletteExample } from './palette.examples.tsx';
 import { SectionNavExample } from './sections.examples.tsx';
 import {
@@ -25,6 +29,8 @@ export const NavigateFamily = () => (
 		<PageHeaderExample />
 		<UserMenuExample />
 		<SettingsDialogExample />
+		<TutorialsDialogExample />
+		<ShortcutsDialogExample />
 		<NavigationProgressExample />
 		<BreadcrumbExample />
 		<StepperExample />

@@ -4,4 +4,4 @@
  * modules here; the build fails when one is missing (`kitOnDemand`).
  */
 export const UI_ON_DEMAND =
-	/src\/libs\/ui-core\/components\/(?:alert-dialog\/(?:AlertDialog|ChoiceDialog|PromptDialog|Question)|settings-dialog\/(?:SettingsDialog\.module|SettingsGroup|SettingsWindow|settings\.panes))\./u;
+	/src\/libs\/ui-core\/components\/(?:alert-dialog\/(?:AlertDialog|ChoiceDialog|PromptDialog|Question)|settings-dialog\/(?:SettingsAbout|SettingsDialog\.module|SettingsGroup|SettingsWindow|settings\.panes)|shortcuts-dialog\/Shortcuts(?:Dialog\.module|Window)|tour\/(?:Tour\.module|TourCard|TutorialsWindow|tour\.(?:part|progress|store)))\./u;

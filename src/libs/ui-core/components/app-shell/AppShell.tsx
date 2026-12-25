@@ -10,20 +10,24 @@ import { Button } from '../button/Button.tsx';
 import { IconTile, type IconTileColor } from '../icon-tile/IconTile.tsx';
 import { Tooltip } from '../tooltip/Tooltip.tsx';
 import { useAppShell } from './app-shell.hook.ts';
+import { MENU_SHORTCUTS, useMenuShortcuts } from './menu-shortcuts.hook.ts';
 import styles from './AppShell.module.css';
 
 /**
  * A link of the menu. Folded to its icon it shows its name on hover and on focus:
  * the name it already has (its label is still there, unseen), so the hint is not
- * read again.
+ * read again. With a shortcut it carries its number, seen while Alt is held.
  */
 const ShellLink = ({
 	isFolded,
 	item,
 	onFollow,
+	shortcut,
 }: {
 	isFolded: boolean;
 	item: AppShellItem;
+	/** The digit pressed with Alt that follows it. */
+	shortcut: number | undefined;
 	onFollow: () => void;
 }) => (
 	<Tooltip
@@ -35,6 +39,7 @@ const ShellLink = ({
 	>
 		<Anchor
 			aria-current={item.current ? 'page' : undefined}
+			aria-keyshortcuts={shortcut ? `Alt+${shortcut}` : undefined}
 			className={cx(styles.item, item.tile && styles.tiled)}
 			href={item.href}
 			onClick={onFollow}
@@ -52,6 +57,11 @@ const ShellLink = ({
 				/>
 			)}
 			<span className={styles.itemLabel}>{item.label}</span>
+			{shortcut && (
+				<span aria-hidden className={styles.shortcut}>
+					{shortcut}
+				</span>
+			)}
 		</Anchor>
 	</Tooltip>
 );
@@ -69,6 +79,10 @@ const ShellLink = ({
  * The links go through the link component of UiProvider: a router link marks the
  * current page by itself; `current` does it for a plain anchor. Give `pageKey`
  * (the path) so a new page starts at its top with the focus on its content.
+ *
+ * `shortcuts` gives the first nine links a key: Alt + 1 to 9, also while the person
+ * types; holding Alt shows the number of each one. They do nothing over a dialog or a
+ * tour. `ShortcutsDialog` lists them.
  *
  * @example
  * ```tsx
@@ -94,6 +108,7 @@ export const AppShell = ({
 	logo,
 	menu,
 	pageKey,
+	shortcuts = false,
 	subtitle,
 	title,
 	utilities,
@@ -105,6 +120,13 @@ export const AppShell = ({
 	const sidebar = useRef<HTMLElement>(null);
 	const navigation = useRef<HTMLElement>(null);
 	const menuButton = useRef<HTMLButtonElement>(null);
+	const areNumbersShown = useMenuShortcuts(shortcuts, navigation);
+	const links = menu.flatMap((section) => section.items);
+	const shortcutOf = (item: AppShellItem) => {
+		const place = links.indexOf(item) + 1;
+
+		return shortcuts && place <= MENU_SHORTCUTS ? place : undefined;
+	};
 	const {
 		closeMenu,
 		isFolded,
@@ -127,6 +149,7 @@ export const AppShell = ({
 			data-folded={isFolded}
 			data-menu-open={isMenuOpen}
 			data-moving={movesFrom === undefined ? undefined : true}
+			data-shortcuts={areNumbersShown || undefined}
 			style={
 				movesFrom === undefined
 					? undefined
@@ -189,6 +212,8 @@ export const AppShell = ({
 				<nav
 					aria-label={texts.navigation}
 					className={styles.navigation}
+					// a part the tutorials of any app may light
+					data-tour='side-menu'
 					ref={navigation}
 				>
 					{menu.map((section) => (
@@ -208,6 +233,7 @@ export const AppShell = ({
 											isFolded={isFolded}
 											item={item}
 											onFollow={() => closeMenu()}
+											shortcut={shortcutOf(item)}
 										/>
 									</li>
 								))}
@@ -286,6 +312,8 @@ export interface AppShellProps {
 	logo?: ReactNode;
 	/** What tells a page from the next (the path): a new one starts at its top. */
 	pageKey?: string;
+	/** Alt + 1 to 9 follow the first nine links of the menu. Default: off. */
+	shortcuts?: boolean;
 	/** The area the application belongs to, under its name. */
 	subtitle?: string;
 	/** The end of the header: the environment, the user and their menu. */

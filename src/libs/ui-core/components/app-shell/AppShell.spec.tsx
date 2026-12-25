@@ -7,7 +7,7 @@ import {
 	within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { hintOf } from '../../__mocks__/hint.mock.ts';
 import { inChile } from '../../__mocks__/locale.mock.ts';
 import { SHELL_FOLDED_STORAGE_KEY } from './app-shell.hook.ts';
@@ -444,5 +444,138 @@ describe(AppShell, () => {
 		).toBeVisible();
 		expect(screen.getByRole('link', { name: 'Skip' })).toBeInTheDocument();
 		expect(screen.queryByText('Área · Acme')).not.toBeInTheDocument();
+	});
+
+	describe('with shortcuts', () => {
+		const altDigit = (digit: number, target: Element = document.body) =>
+			fireEvent.keyDown(target, {
+				altKey: true,
+				code: `Digit${digit}`,
+				key: String(digit),
+			});
+		const alt = (type: 'keyDown' | 'keyUp') =>
+			fireEvent[type](document.body, {
+				altKey: type === 'keyDown',
+				key: 'Alt',
+			});
+		const follows = () => {
+			const onClick = vi.fn((event: Event) => event.preventDefault());
+
+			for (const one of within(navigation()).getAllByRole('link'))
+				one.addEventListener('click', onClick);
+
+			return () =>
+				onClick.mock.calls.map(([{ currentTarget }]) => currentTarget);
+		};
+		const areNumbersShown = (container: HTMLElement) =>
+			container.firstElementChild?.hasAttribute('data-shortcuts');
+
+		test('has none unless the app asks for them', () => {
+			render(shell());
+
+			const followed = follows();
+
+			altDigit(1);
+
+			expect(followed()).toHaveLength(0);
+			expect(link('Órdenes')).not.toHaveAttribute('aria-keyshortcuts');
+		});
+
+		test('follows the link in that place, also while typing', () => {
+			render(
+				<>
+					<input />
+					{shell({ shortcuts: true })}
+				</>,
+			);
+
+			const followed = follows();
+
+			// fireEvent says false when the default was prevented
+			expect(altDigit(3, screen.getByRole('textbox'))).toBe(false);
+			expect(followed()).toHaveLength(1);
+			// nothing in that place: the key is left to the browser
+			expect(altDigit(4)).toBe(true);
+			expect(link('Usuarios')).toHaveAttribute(
+				'aria-keyshortcuts',
+				'Alt+3',
+			);
+		});
+
+		test('does nothing over a dialog', () => {
+			render(
+				<>
+					<dialog open>Ficha</dialog>
+					{shell({ shortcuts: true })}
+				</>,
+			);
+
+			const followed = follows();
+
+			altDigit(1);
+
+			expect(followed()).toHaveLength(0);
+		});
+
+		describe('while Alt is held', () => {
+			const hold = () => {
+				alt('keyDown');
+				act(() => {
+					vi.advanceTimersByTime(300);
+				});
+			};
+
+			// hooks
+			beforeEach(() => {
+				vi.useFakeTimers();
+			});
+
+			afterEach(() => {
+				vi.useRealTimers();
+			});
+
+			// tests
+			test('shows the numbers, and then keeps its release from the browser', () => {
+				const { container } = render(shell({ shortcuts: true }));
+
+				hold();
+
+				expect(areNumbersShown(container)).toBe(true);
+				expect(alt('keyUp')).toBe(false);
+				expect(areNumbersShown(container)).toBe(false);
+			});
+
+			test('leaves a tap to the browser', () => {
+				const { container } = render(shell({ shortcuts: true }));
+
+				alt('keyDown');
+
+				expect(alt('keyUp')).toBe(true);
+
+				act(() => {
+					vi.advanceTimersByTime(1000);
+				});
+
+				expect(areNumbersShown(container)).toBe(false);
+			});
+
+			test('takes a number pressed at once for a use', () => {
+				render(shell({ shortcuts: true }));
+				follows();
+				alt('keyDown');
+				altDigit(1);
+
+				expect(alt('keyUp')).toBe(false);
+			});
+
+			test('hides them when the window loses the focus', () => {
+				const { container } = render(shell({ shortcuts: true }));
+
+				hold();
+				fireEvent.blur(window);
+
+				expect(areNumbersShown(container)).toBe(false);
+			});
+		});
 	});
 });

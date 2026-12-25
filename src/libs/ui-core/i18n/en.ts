@@ -689,6 +689,8 @@ export const UI_TEXTS_EN = {
 		] as CountedText,
 	},
 	settings: {
+		about: 'About',
+		aboutHint: 'What application this is and which version you are using.',
 		accent: 'Accent color',
 		accentDefault: 'Blue',
 		accentGraphite: 'Graphite',
@@ -701,16 +703,20 @@ export const UI_TEXTS_EN = {
 		animations: 'Animations',
 		appearance: 'Appearance',
 		appearanceHint: 'How the application looks in this browser.',
+		application: 'Application',
 		auto: 'Automatic',
 		autoHint: 'Follows the system',
+		browser: 'Browser',
 		close: 'Close the settings',
 		contrast: 'Contrast',
 		contrastMore: 'High',
 		contrastNormal: 'Normal',
+		copyAbout: 'Copy information',
 		dark: 'Dark',
 		density: 'Density',
 		densityCompact: 'Compact',
 		done: 'Done',
+		environment: 'Environment',
 		language: 'Language',
 		languageHint: 'The language of the texts, the dates and the numbers.',
 		large: 'Large',
@@ -719,6 +725,8 @@ export const UI_TEXTS_EN = {
 		motionFull: 'Full',
 		motionReduce: 'Reduced',
 		normal: 'Normal',
+		page: 'Page',
+		published: 'Published',
 		pureBlack: 'Pure black',
 		reading: 'Reading',
 		reduceTransparency: 'Reduce transparency',
@@ -733,6 +741,7 @@ export const UI_TEXTS_EN = {
 		title: 'Settings',
 		underlineLinks: 'Underline links',
 		underlineLinksHint: 'Links are told apart by more than their color.',
+		version: 'Version',
 		accessibilityHint:
 			'Settings to read and use the application more comfortably.',
 		animationsHint:
@@ -741,10 +750,26 @@ export const UI_TEXTS_EN = {
 			'High: darker text, stronger borders and a more visible keyboard focus.',
 		densityHint:
 			'Compact: smaller margins, paddings and controls, so more fits on the screen; the text keeps its size. On touch screens it stays normal.',
+		/** The environments, as people name them; one that is not here shows as it is. */
+		environments: {
+			dev: 'Development',
+			local: 'Local',
+			prod: 'Production',
+			qa: 'Testing (QA)',
+			release: 'Production',
+		},
 		pureBlackHint:
 			'In the dark theme, a truly black background: for OLED screens.',
 		reduceTransparencyHint:
 			'Bars, menus and dialogs are opaque: nothing is blurred behind them.',
+	},
+	shortcuts: {
+		done: 'Got it',
+		general: 'General',
+		/** The shortcut of the window itself. */
+		list: 'Show this list',
+		menu: 'Menu',
+		title: 'Keyboard shortcuts',
 	},
 	signaturePad: {
 		clear: 'Clear',
@@ -845,6 +870,22 @@ export const UI_TEXTS_EN = {
 		/** The name of the region, for assistive technology. */
 		region: 'Notices',
 	},
+	tour: {
+		back: 'Back',
+		click: 'Click what is highlighted',
+		close: 'Leave the tutorial',
+		doIt: 'Do it for me',
+		done: 'Nice! Go on whenever you like.',
+		finish: 'Finish',
+		/** The part of the step does not show. */
+		missing: 'This part is not on the screen now; you can go on anyway.',
+		navigate: 'Choose an option of what is highlighted',
+		next: 'Next',
+		/** «Do it for me» found nothing to press. */
+		nothing: 'There is nothing to choose here: change the search.',
+		type: 'Type in what is highlighted',
+		count: (step: number, total: number) => `Step ${step} of ${total}`,
+	},
 	tree: {
 		collapse: 'Collapse',
 		expand: 'Expand',
@@ -867,6 +908,27 @@ export const UI_TEXTS_EN = {
 		selected: ['{count} selected', '{count} selected'] as CountedText,
 		/** The name of the tree, for assistive technology. */
 		tree: 'Options',
+	},
+	tutorials: {
+		done: 'Done',
+		endedTitle: 'All set!',
+		failed: 'The tutorials could not be loaded',
+		finish: 'Finish',
+		halfway: 'Halfway',
+		none: 'There are no tutorials for you',
+		repeat: 'Repeat',
+		restart: 'From the start',
+		resume: 'Continue',
+		start: 'Start',
+		title: 'Tutorials',
+		description:
+			'Choose what you want to learn. You can leave whenever you like.',
+		/** The next tutorial, offered at the end of one. */
+		following: (title: string) => `Next: ${title}`,
+		steps: (count: number) => (count === 1 ? '1 step' : `${count} steps`),
+		/** What the end of a tutorial says, with its title. */
+		ended: (title: string) =>
+			`You finished “${title}”. You can repeat it whenever you like from **Help**.`,
 	},
 	userMenu: {
 		menuOf: (name: string) => `Menu of ${name}`,

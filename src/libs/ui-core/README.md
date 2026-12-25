@@ -389,16 +389,67 @@ Which one, where two look alike:
 
 ### Shell and page
 
-| Component            | What it is                                                                                                                                                                                                                                                                               | Main props                                                                                                                                                                                                          |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `UiProvider`         | The root of the kit: the preferences of the person, the language, the router link, `useDialogs()`, the toasts and the context menu                                                                                                                                                       | `link`, `locale`, `timeZone`, `currency`, `texts`                                                                                                                                                                   |
-| `AppShell`           | Header, side bar with the menu (folds to icons that say their name on hover and focus; a panel below 900 px, the page inert under it) and the content; skip link first                                                                                                                   | `title`, `subtitle`, `logo`, `menu` (its items: `tile`, a color for the icon), `utilities`, `pageKey`, `home`                                                                                                       |
-| `UserMenu`           | The signed-in person at the end of the header, as a button that opens their menu                                                                                                                                                                                                         | `name`, `detail`, `roleLabel`, `photo`, `labels`, children (`DropdownMenuItem`)                                                                                                                                     |
-| `SettingsDialog`     | The settings window: categories in a side bar, their options in rows. Brings «Appearance» (theme, text size, language) and «Accessibility»; the app adds its own with `sections` (one with the id `appearance` or `accessibility` adds to that one), built with `SettingsGroup` and rows | `open`, `onOpenChange`, `sections` (`id`, `label`, `icon`, `tile`, `description`, `content`), `defaultSection`, `target` (the option it goes to, by its name), `languages`, `labels`; row: `label`, `hint`, `group` |
-| `Page`               | The body of a page: its blocks stacked with one gap, centered                                                                                                                                                                                                                            | `narrow`                                                                                                                                                                                                            |
-| `PageHeader`         | The `<h1>` of a page with its trail, a line under it and its actions                                                                                                                                                                                                                     | `title`, `meta`, `actions`, `breadcrumb`                                                                                                                                                                            |
-| `NavigationProgress` | A thin bar along the top while the app changes page; nothing for a navigation under 150 ms, completes and fades at its end                                                                                                                                                               | `active`, `label`                                                                                                                                                                                                   |
-| `Splitter`           | Two panes and a handle between them that resizes them (drag, arrows, Home/End, Enter folds); stacks below 640 px of its own width                                                                                                                                                        | `start`, `end`, `orientation`, `defaultSize` / `size` / `onSizeChange` (%), `min`, `max`, `step`, `storageKey`, `labels`                                                                                            |
+| Component            | What it is                                                                                                                                                                                                                                                                                                                     | Main props                                                                                                                                                                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `UiProvider`         | The root of the kit: the preferences of the person, the language, the router link, `useDialogs()`, the toasts, the context menu and the tours                                                                                                                                                                                  | `link`, `locale`, `timeZone`, `currency`, `texts`                                                                                                                                                                                                                                                                        |
+| `AppShell`           | Header, side bar with the menu (folds to icons that say their name on hover and focus; a panel below 900 px, the page inert under it) and the content; skip link first; with `shortcuts`, Alt + 1 to 9 follow its links and holding Alt shows their numbers                                                                    | `title`, `subtitle`, `logo`, `menu` (its items: `tile`, a color for the icon), `utilities`, `pageKey`, `home`, `shortcuts`                                                                                                                                                                                               |
+| `UserMenu`           | The signed-in person at the end of the header, as a button that opens their menu                                                                                                                                                                                                                                               | `name`, `detail`, `roleLabel`, `photo`, `labels`, children (`DropdownMenuItem`)                                                                                                                                                                                                                                          |
+| `SettingsDialog`     | The settings window: categories in a side bar, their options in rows. Brings «Appearance» (theme, text size, language) and «Accessibility»; the app adds its own with `sections` (one with the id `appearance` or `accessibility` adds to that one), built with `SettingsGroup` and rows; `about` closes the list with «About» | `open`, `onOpenChange`, `sections` (`id`, `label`, `icon`, `tile`, `description`, `content`), `about` (`name`, `description`, `version`, `environment`, `publishedAt`, `page`, `details`, `mark`), `defaultSection`, `target` (the option it goes to, by its name), `languages`, `labels`; row: `label`, `hint`, `group` |
+| `TutorialsDialog`    | The window where a person picks a tutorial of the app, with where they left each one (see «Tutorials»)                                                                                                                                                                                                                         | `open`, `onOpenChange`, `load`, `current`, `go`, `storageKey`, `labels`, `tourLabels`                                                                                                                                                                                                                                    |
+| `ShortcutsDialog`    | The list of the shortcuts of the app, opened with «?» too: those of the menu and its own; it lists, `useHotkeys` listens                                                                                                                                                                                                       | `open`, `onOpenChange`, `menu`, `items` (`label`, `keys`), `labels`                                                                                                                                                                                                                                                      |
+| `Page`               | The body of a page: its blocks stacked with one gap, centered                                                                                                                                                                                                                                                                  | `narrow`                                                                                                                                                                                                                                                                                                                 |
+| `PageHeader`         | The `<h1>` of a page with its trail, a line under it and its actions                                                                                                                                                                                                                                                           | `title`, `meta`, `actions`, `breadcrumb`                                                                                                                                                                                                                                                                                 |
+| `NavigationProgress` | A thin bar along the top while the app changes page; nothing for a navigation under 150 ms, completes and fades at its end                                                                                                                                                                                                     | `active`, `label`                                                                                                                                                                                                                                                                                                        |
+| `Splitter`           | Two panes and a handle between them that resizes them (drag, arrows, Home/End, Enter folds); stacks below 640 px of its own width                                                                                                                                                                                              | `start`, `end`, `orientation`, `defaultSize` / `size` / `onSizeChange` (%), `min`, `max`, `step`, `storageKey`, `labels`                                                                                                                                                                                                 |
+
+#### Tutorials
+
+A tutorial goes over the real page: it lights one part at a time, explains it or asks the person
+to use it, and goes on by itself. It is data, a list of steps in a JSON file whose shape is
+[`tutorials.schema.json`](components/tour/tutorials.schema.json); a part is any element with a
+name in `data-tour` (the shell brings `side-menu` and `user-menu`).
+
+```json
+{
+	"tutorials": [
+		{
+			"id": "find-order",
+			"title": "Find an order",
+			"icon": "search",
+			"steps": [
+				{
+					"route": "/orders",
+					"target": "order-search",
+					"title": "The search",
+					"text": "Type the **number** of the order.",
+					"do": "type"
+				},
+				{
+					"target": "order-list",
+					"title": "The order",
+					"text": "Open it from the list.",
+					"do": "navigate"
+				}
+			]
+		}
+	]
+}
+```
+
+- `do` is what the person does to go on: `click` it, `navigate` with it (to another page) or
+  `type` in it. Without it the step explains, and the part cannot be pressed. It runs on real
+  data: **never ask for something that saves**.
+- `route` is the page of the step; the first step says its own, and a tutorial left halfway goes
+  on from the last step that has one.
+- A step may be in the dialog the step before opened, or in the page under it: the tour waits for
+  what is loading and closes what is over the part. One whose part never shows says so and lets go
+  on; with `optional` it is skipped (an empty list, a button not everybody has).
+- `permission` leaves a tutorial or a step to whoever has it, as `PermissionProvider` says.
+- `tutorialProblems()` tells what a file names and the app does not have: a spec that runs it on
+  the tutorials of the app fails before a person finds out.
+
+`startTour({ steps, current, go })` runs a tour without the window, and `stopTour()` leaves it. The
+kit knows no router: `current()` says the address shown and `go(route)` goes to another.
 
 ### Actions and status
 
@@ -544,18 +595,18 @@ Which one, where two look alike:
 
 Every format takes an optional `locale` last (see [Language](#language)).
 
-| Module      | Exports                                                                                                                                                                                                                                                                |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language    | `useLocale()`, `setLocale`, `getLocale`, `configureLocale`, `DEFAULT_LOCALE`, `DEFAULT_CURRENCY`, `LOCALE_STORAGE_KEY`; `useTexts()`, `UI_TEXTS_EN`, `UI_TEXTS_ES`, `UiTexts`, `UiTextsOverride`                                                                       |
-| Dates       | `formatDate`, `formatTime`, `formatDateTime`, `formatRelative`                                                                                                                                                                                                         |
-| ISO dates   | `todayIso`, `toIsoDate`, `isoDateParts`, `displayIsoDate`, `parseTypedDate`, `maskTypedDate`, `maskPastedDate`, `datePattern`, `DATE_DIGITS`, `addDays`, `addMonths`, `weekdayOf`, `firstWeekday`, `spokenDate`, `clampIsoDate`, `monthNames`, `weekdayNames`          |
-| Times       | `toTime`, `timeParts`, `parseTypedTime`, `maskTypedTime`, `TIME_DIGITS`, `nowTime`, `timeSlots`, `isTimeWithin`, `clampTime`                                                                                                                                           |
-| Amounts     | `maskAmount`, `parseAmount`, `formatAmount`, `isAmountText`, `amountShape`, `AMOUNT_MAX_DIGITS`                                                                                                                                                                        |
-| Names, more | `shortName`, `initials`, `formatNumber`                                                                                                                                                                                                                                |
-| RUT (Chile) | `formatRut`, `normalizeRut`, `maskRut`, `RUT_MAX_LENGTH`, `rutStatus`, `cleanRut`, `checkDigit`                                                                                                                                                                        |
-| Preferences | `useTheme()` (theme, pure black, accent, contrast, motion, text size, links, what the system asks), `ACCENTS`, `THEMES`, the `*_STORAGE_KEY`s                                                                                                                          |
-| Shortcuts   | `useHotkeys([{ keys: 'mod+k', onPress }])` (shortcuts of the page while the component is on it; `mod` is ⌘ on Apple and Ctrl elsewhere; never from a field being typed in unless `editable`), `matchesHotkey`, `isApplePlatform`, type `Hotkey`                        |
-| Permissions | `PermissionProvider can={(permission) => …}`, `PermissionGate` (`permission` \| `anyOf` \| `allOf`, `fallback`: draws its children only to who may), `usePermission(permission \| permissions, 'all' \| 'any')`. It hides UI; it is not security, the API must enforce |
+| Module      | Exports                                                                                                                                                                                                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language    | `useLocale()`, `setLocale`, `getLocale`, `configureLocale`, `DEFAULT_LOCALE`, `DEFAULT_CURRENCY`, `LOCALE_STORAGE_KEY`; `useTexts()`, `UI_TEXTS_EN`, `UI_TEXTS_ES`, `UiTexts`, `UiTextsOverride`                                                                                                         |
+| Dates       | `formatDate`, `formatTime`, `formatDateTime`, `formatRelative`                                                                                                                                                                                                                                           |
+| ISO dates   | `todayIso`, `toIsoDate`, `isoDateParts`, `displayIsoDate`, `parseTypedDate`, `maskTypedDate`, `maskPastedDate`, `datePattern`, `DATE_DIGITS`, `addDays`, `addMonths`, `weekdayOf`, `firstWeekday`, `spokenDate`, `clampIsoDate`, `monthNames`, `weekdayNames`                                            |
+| Times       | `toTime`, `timeParts`, `parseTypedTime`, `maskTypedTime`, `TIME_DIGITS`, `nowTime`, `timeSlots`, `isTimeWithin`, `clampTime`                                                                                                                                                                             |
+| Amounts     | `maskAmount`, `parseAmount`, `formatAmount`, `isAmountText`, `amountShape`, `AMOUNT_MAX_DIGITS`                                                                                                                                                                                                          |
+| Names, more | `shortName`, `initials`, `formatNumber`                                                                                                                                                                                                                                                                  |
+| RUT (Chile) | `formatRut`, `normalizeRut`, `maskRut`, `RUT_MAX_LENGTH`, `rutStatus`, `cleanRut`, `checkDigit`                                                                                                                                                                                                          |
+| Preferences | `useTheme()` (theme, pure black, accent, contrast, motion, text size, links, what the system asks), `ACCENTS`, `THEMES`, the `*_STORAGE_KEY`s                                                                                                                                                            |
+| Shortcuts   | `useHotkeys([{ keys: 'mod+k', onPress }])` (shortcuts of the page while the component is on it; `mod` is ⌘ on Apple and Ctrl elsewhere; never from a field being typed in unless `editable`; Alt with a digit is the key of the row over the letters), `matchesHotkey`, `isApplePlatform`, type `Hotkey` |
+| Permissions | `PermissionProvider can={(permission) => …}`, `PermissionGate` (`permission` \| `anyOf` \| `allOf`, `fallback`: draws its children only to who may), `usePermission(permission \| permissions, 'all' \| 'any')`. It hides UI; it is not security, the API must enforce                                   |
 
 ### Known limits
 
@@ -703,9 +754,9 @@ Every format takes an optional `locale` last (see [Language](#language)).
   language with its number), `useDebouncedCallback`,
   `useListWindow` + `listLayoutOf` (`list-window.model.ts`: the window of a long list) and
   `revealOption` (an option scrolled into sight only when it is out of it),
-  `onDemand` + `useOnDemand` (`on-demand.ts`: a part no first screen shows, fetched when it is
+  `onDemand` + `useOnDemand` + `useOnDemandWindow` (`on-demand.ts`: a part no first screen shows, fetched when it is
   needed or once the page is painted and the browser idle — the dialogs of `useDialogs()`, the
-  window of `SettingsDialog`; a new part also names its modules in `UI_ON_DEMAND`
+  windows of `SettingsDialog`, `TutorialsDialog` and `ShortcutsDialog`, the tour; a new part also names its modules in `UI_ON_DEMAND`
   (`vite/on-demand.modules.ts`; the build fails when one is missing), and nothing loaded with the
   entry may import them).
 - The build rules of the kit are its own Vite plugin, `uiCore()` in `vite/ui-core.plugin.ts`,
@@ -732,8 +783,8 @@ restores itself when the test ends, whatever its outcome: call its `restore()` o
 away before that. A list of more than 100 options draws only its first ones in a spec (happy-dom
 has no layout): reach a far one by the keys or the search, as a person would.
 
-What a browser loads on demand (the dialogs of `useDialogs()`, the window of `SettingsDialog`) is
-there from the start in a spec: `__mocks__/preload.setup.ts`, a setup file of `vitest.config.ts`,
+What a browser loads on demand (the dialogs of `useDialogs()`, the windows of the settings, the
+tutorials and the shortcuts, the tour) is there from the start in a spec: `__mocks__/preload.setup.ts`, a setup file of `vitest.config.ts`,
 loads it before each spec file, so a dialog opens at once (`getByRole`). The path where it is not
 there yet — a question asked before its dialog arrived, a load that fails — is tested with fresh
 modules: `vi.resetModules()`, a `vi.doMock` of the part, and a dynamic import of what is under

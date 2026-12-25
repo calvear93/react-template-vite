@@ -112,7 +112,7 @@ export const SettingsDialogExample = () => {
 
 	return (
 		<Example
-			note='The settings window: the categories on one side and their options in rows. It comes with Appearance (theme, text size, language) and Accessibility (contrast, links, motion); the application adds its own, and target opens it on the option that was searched. Each change applies at once and is remembered in the browser.'
+			note='The settings window: the categories on one side and their options in rows. It comes with Appearance (theme, text size, language) and Accessibility (contrast, links, motion); the application adds its own, target opens it on the option that was searched, and about ends it with «About»: what application this is, its version and a button that copies it for support. Each change applies at once and is remembered in the browser.'
 			title='SettingsDialog'
 		>
 			<Button
@@ -136,6 +136,12 @@ export const SettingsDialogExample = () => {
 				Go to the text size
 			</Button>
 			<SettingsDialog
+				about={{
+					description: 'The components of the UI kit',
+					environment: 'local',
+					name: 'UI catalog',
+					version: '1.0.0',
+				}}
 				onOpenChange={setIsSettingsOpen}
 				open={isSettingsOpen}
 				sections={[

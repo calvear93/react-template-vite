@@ -159,6 +159,23 @@ describe(useHotkeys, () => {
 		{ event: { ctrlKey: true, key: '+' }, keys: 'ctrl++', matches: true },
 		{ event: { key: '+' }, keys: '+', matches: true },
 		{ event: { key: '+' }, keys: 'ctrl++', matches: false },
+		// Option + 1 writes «¡»: the key is the one of the row over the letters
+		{
+			event: { altKey: true, code: 'Digit1', key: '¡' },
+			keys: 'alt+1',
+			matches: true,
+		},
+		{
+			event: { altKey: true, code: 'Numpad1', key: '1' },
+			keys: 'alt+1',
+			matches: false,
+		},
+		// AltGr is Ctrl + Alt for the browser
+		{
+			event: { altKey: true, code: 'Digit1', ctrlKey: true, key: '|' },
+			keys: 'alt+1',
+			matches: false,
+		},
 	])(
 		'says whether $keys matches a key on an Apple system',
 		({ event, keys, matches }) => {

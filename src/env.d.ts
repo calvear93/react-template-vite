@@ -29,6 +29,11 @@ declare module '@calvear/env' {
 }
 
 declare global {
+	interface ImportMetaEnv {
+		/** When the build was made (ISO), set by vite.config.ts; nothing on the dev server. */
+		readonly APP_BUILD_DATE?: string;
+	}
+
 	// import.meta.env only has the declared keys: no `any` fallback
 	interface ViteTypeOptions {
 		strictImportMetaEnv: unknown;

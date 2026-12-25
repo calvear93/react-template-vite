@@ -58,6 +58,8 @@ export const UserMenu = ({
 					{...trigger}
 					aria-label={label}
 					className={styles.trigger}
+					// a part the tutorials of any app may light
+					data-tour='user-menu'
 					title={name}
 					type='button'
 				>

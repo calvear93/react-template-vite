@@ -226,6 +226,8 @@ export const CATALOG_FAMILIES = [
 			'PageHeader',
 			'UserMenu',
 			'SettingsDialog',
+			'TutorialsDialog',
+			'ShortcutsDialog',
 			'NavigationProgress',
 			'Breadcrumb',
 			'Stepper',

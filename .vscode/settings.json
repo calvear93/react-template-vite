@@ -103,6 +103,10 @@
 	"js/ts.validate.enabled": true,
 	"json.schemas": [
 		{
+			"fileMatch": ["/src/app/tutorials.json"],
+			"url": "./src/libs/ui-core/components/tour/tutorials.schema.json"
+		},
+		{
 			"fileMatch": ["/env/appsettings.json"],
 			"url": "./node_modules/@calvear/env/schemas/env.schema.json"
 		},

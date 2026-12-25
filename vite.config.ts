@@ -13,6 +13,10 @@ const FONT_FAMILY = process.env.FONT_FAMILY;
 const FONT_WEIGHTS = process.env.FONT_WEIGHTS;
 const BASE_PATH = normalizePath(`/${process.env.BASE_URL}`);
 
+// import.meta.env.APP_BUILD_DATE: «Published» of «About». Only a build has it
+if (process.env.NODE_ENV === 'production')
+	process.env.APP_BUILD_DATE = new Date().toISOString();
+
 export default {
 	base: BASE_PATH,
 	clearScreen: false,

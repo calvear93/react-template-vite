@@ -118,6 +118,8 @@ export const Loading = ({
 		<div
 			className={cx(styles.root, className)}
 			data-fill={fill}
+			// a tour waits for what is still loading
+			data-loading
 			data-size={size}
 			role='status'
 			{...props}

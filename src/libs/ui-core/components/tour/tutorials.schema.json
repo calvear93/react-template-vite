@@ -1,0 +1,93 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"title": "tutorials.json",
+	"description": "The tutorials of an application, offered by the TutorialsDialog of the kit. How to write one: README.md of the kit, Tutorials.",
+	"type": "object",
+	"required": ["tutorials"],
+	"additionalProperties": false,
+	"properties": {
+		"$schema": { "type": "string" },
+		"tutorials": {
+			"description": "The tutorials, in the order they are offered.",
+			"type": "array",
+			"minItems": 1,
+			"items": { "$ref": "#/definitions/tutorial" }
+		}
+	},
+	"definitions": {
+		"tutorial": {
+			"type": "object",
+			"required": ["id", "title", "steps"],
+			"additionalProperties": false,
+			"properties": {
+				"id": {
+					"description": "Its name in the progress of each person: a new one forgets it.",
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9-]*$"
+				},
+				"title": {
+					"description": "What the person will know how to do.",
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 50
+				},
+				"description": { "type": "string", "maxLength": 140 },
+				"icon": { "$ref": "#/definitions/icon" },
+				"permission": { "$ref": "#/definitions/permission" },
+				"steps": {
+					"description": "The first one says its page (route).",
+					"type": "array",
+					"minItems": 1,
+					"items": { "$ref": "#/definitions/step" }
+				}
+			}
+		},
+		"step": {
+			"type": "object",
+			"required": ["title", "text"],
+			"additionalProperties": false,
+			"dependencies": { "do": ["target"], "optional": ["target"] },
+			"properties": {
+				"title": { "type": "string", "minLength": 1, "maxLength": 50 },
+				"text": {
+					"description": "One or two sentences. **strong** and [[Ctrl+K]] (keys; mod is Ctrl, or ⌘ on an Apple system) are drawn; anything else is text.",
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 220
+				},
+				"icon": { "$ref": "#/definitions/icon" },
+				"target": {
+					"description": "The part it lights: the data-tour of an element. Without it the card is in the middle.",
+					"type": "string",
+					"pattern": "^[a-z][a-z0-9-]*$"
+				},
+				"route": {
+					"description": "The page it is in (/path), gone to when it is not the one shown. The tutorial is resumed from a step with one.",
+					"type": "string",
+					"pattern": "^#?/"
+				},
+				"do": {
+					"description": "What the person does to go on: press it, go to another page with it, or write in it. Never something that saves. Without it the step only explains, and the part cannot be pressed.",
+					"enum": ["click", "navigate", "type"]
+				},
+				"side": {
+					"description": "Where the card goes when it fits there.",
+					"enum": ["bottom", "right", "left", "top"]
+				},
+				"optional": {
+					"description": "Skipped when its part does not show, instead of saying so.",
+					"type": "boolean"
+				},
+				"permission": { "$ref": "#/definitions/permission" }
+			}
+		},
+		"icon": {
+			"description": "An icon of the kit (ICON_NAMES).",
+			"type": "string"
+		},
+		"permission": {
+			"description": "Only for whoever has it, as the can of PermissionProvider says.",
+			"type": "string"
+		}
+	}
+}

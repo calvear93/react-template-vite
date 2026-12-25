@@ -73,6 +73,27 @@ This React SPA is built around a few in-house libraries; each ships its own READ
 - **⚛️ State** — Jotai-backed store (`src/app/store/`) for fine-grained reactive state
 - **🧩 Components** — Atomic Design (atoms/molecules/organisms), co-located hooks and CSS Modules
 
+## 🎓 **Help for the people who use the app**
+
+The settings always end with «About»: what application this is, its version, its environment, when
+it was published and a button that copies it for support. The rest is optional and declared in
+`src/app/app.help.ts`; once declared, «Help» shows beside the settings:
+
+```ts
+export const help: AppHelp = {
+	description: 'The purchase orders of your area.',
+	// Alt + 1 to 9 open the pages of the menu; «?» shows the list
+	shortcuts: { items: [{ keys: ['mod', 'K'], label: 'Search' }], menu: true },
+	tutorials: () => import('./tutorials.json'),
+};
+```
+
+- **Guided tutorials:** create `src/app/tutorials.json` (the editor completes its fields) and name the
+  parts of your pages with `data-tour='name'`. How to write each step:
+  [`#libs/ui-core` → Tutorials](src/libs/ui-core/README.md#tutorials).
+- **A broken tutorial never reaches a person:** `src/__tests__/tutorials.test.ts` checks that each part,
+  page and icon it names is in the code.
+
 ## 📚 **Documentation**
 
 Conventions, patterns, and worked examples live in the docs — start with whichever fits:
