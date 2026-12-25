@@ -10,7 +10,47 @@ import {
 import { useState } from 'react';
 import { Example } from '../../components/example/Example.tsx';
 
-/** Two tutorials over the example itself. */
+/** Tutorials of one step, to have some to search among: id, icon, title and description. */
+const EXPLAINED = [
+	[
+		'catalog-new',
+		'plus',
+		'Create an order',
+		'From scratch or from another one.',
+	],
+	[
+		'catalog-people',
+		'user-check',
+		'Give a person access',
+		'Find them and choose their role.',
+	],
+	[
+		'catalog-report',
+		'download',
+		'Export a report',
+		'Download what you filtered to Excel.',
+	],
+	[
+		'catalog-settings',
+		'settings',
+		'Adjust the appearance',
+		'Theme, text size and contrast.',
+	],
+	[
+		'catalog-audit',
+		'history',
+		'Review the audit',
+		'Who changed an order, and when.',
+	],
+	[
+		'catalog-keys',
+		'list',
+		'Use the keyboard',
+		'The shortcuts that save the most time.',
+	],
+] as const;
+
+/** Two tutorials over the example itself, and some that only explain. */
 const TUTORIALS: readonly Tutorial[] = [
 	{
 		id: 'catalog-search',
@@ -53,6 +93,13 @@ const TUTORIALS: readonly Tutorial[] = [
 			},
 		],
 	},
+	...EXPLAINED.map(([id, icon, title, description]) => ({
+		id,
+		description,
+		icon,
+		steps: [{ text: description, title }],
+		title,
+	})),
 ];
 
 /** The tutorials of the example stay in this page: they go nowhere. */
@@ -63,7 +110,7 @@ export const TutorialsDialogExample = () => {
 
 	return (
 		<Example
-			note='A tutorial over the page itself: it lights one part at a time (the one with its name in data-tour), explains it or asks to use it, and goes on by itself. The tutorials are data, one JSON file per application; the window remembers which ones were done and where each one was left. startTour() starts one without the window.'
+			note='A tutorial over the page itself: it lights one part at a time (the one with its name in data-tour), explains it or asks to use it, and goes on by itself. The tutorials are data, one JSON file per application; the window finds them by their title or their description, and remembers which ones were done and where each one was left. startTour() starts one without the window.'
 			title='TutorialsDialog'
 		>
 			<Button icon='training' onClick={() => setIsOpen(true)}>

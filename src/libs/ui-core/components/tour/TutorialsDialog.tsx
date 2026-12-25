@@ -17,7 +17,8 @@ export const TUTORIALS_WINDOW = onDemand(() => import('./TutorialsWindow.tsx'));
 
 /**
  * The window where a person picks a tutorial of the app: what each one teaches, how
- * long it is and where they left it. The one picked runs over the page (`startTour`),
+ * long it is and where they left it. A search finds them by their title or their
+ * description. The one picked runs over the page (`startTour`),
  * and its end offers the next one not done yet. The progress is kept in the browser.
  *
  * The tutorials are data, in one JSON file (`tutorials.schema.json` says its shape);

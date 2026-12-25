@@ -916,9 +916,11 @@ export const UI_TEXTS_EN = {
 		finish: 'Finish',
 		halfway: 'Halfway',
 		none: 'There are no tutorials for you',
+		noResults: 'No tutorial matches the search',
 		repeat: 'Repeat',
 		restart: 'From the start',
 		resume: 'Continue',
+		search: 'Search for a tutorial',
 		start: 'Start',
 		title: 'Tutorials',
 		description:
@@ -929,6 +931,9 @@ export const UI_TEXTS_EN = {
 		/** What the end of a tutorial says, with its title. */
 		ended: (title: string) =>
 			`You finished “${title}”. You can repeat it whenever you like from **Help**.`,
+		/** How many the search finds, told to a reader. */
+		found: (count: number) =>
+			count === 1 ? '1 tutorial' : `${count} tutorials`,
 	},
 	userMenu: {
 		menuOf: (name: string) => `Menu of ${name}`,

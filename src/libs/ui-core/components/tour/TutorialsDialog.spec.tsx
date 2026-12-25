@@ -9,6 +9,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { inChile } from '../../__mocks__/locale.mock.ts';
+import { mockMatchMedia } from '../../__mocks__/match-media.mock.ts';
 import { mockPopover } from '../../__mocks__/popover.mock.ts';
 import { UiProvider } from '../../theme/Ui.provider.tsx';
 import { PermissionProvider } from '../permission-gate/Permission.provider.tsx';
@@ -233,5 +234,96 @@ describe(TutorialsDialog, () => {
 		await expect(
 			screen.findByText('No hay tutoriales para usted'),
 		).resolves.toBeInTheDocument();
+	});
+
+	describe('the search', () => {
+		const NONE = 'Ningún tutorial coincide con la búsqueda';
+		const MANY: readonly Tutorial[] = [
+			{
+				id: 'access',
+				description: 'Encuentre a la persona y elija su rol.',
+				steps: [step('F', { route: '/' })],
+				title: 'Dar acceso',
+			},
+			...TUTORIALS,
+		];
+		const box = () =>
+			screen.getByRole<HTMLInputElement>('searchbox', {
+				name: 'Buscar un tutorial',
+			});
+		const titles = async () => {
+			const items = await offered();
+
+			return items.map(([title]) => title);
+		};
+		const openMany = async () => {
+			render(<Page load={() => Promise.resolve({ tutorials: MANY })} />);
+			await press(OPEN);
+			await offered();
+		};
+
+		test('takes the focus, and finds by the title or the description, accents and order aside', async () => {
+			await openMany();
+
+			expect(box()).toHaveFocus();
+
+			await userEvent.keyboard('ROL persóna');
+
+			await expect(titles()).resolves.toStrictEqual(['Dar acceso']);
+			expect(screen.getByRole('status')).toHaveTextContent('1 tutorial');
+			expect(
+				screen
+					.getAllByText(/^(?:persona|rol)$/u, { selector: 'mark' })
+					.map(({ textContent }) => textContent),
+			).toStrictEqual(['persona', 'rol']);
+		});
+
+		test('says so when it finds none, never offers one the person may not follow, and is cleared', async () => {
+			await openMany();
+			await userEvent.keyboard('tres');
+
+			expect(screen.getByText(NONE)).toBeInTheDocument();
+			expect(screen.getByRole('status')).toHaveTextContent(
+				'0 tutoriales',
+			);
+
+			await press('Limpiar');
+
+			await expect(titles()).resolves.toHaveLength(3);
+			expect(screen.getByRole('status')).toBeEmptyDOMElement();
+		});
+
+		test('begins the one it found, whose end offers the first of all the others', async () => {
+			await openMany();
+			await userEvent.keyboard('uno');
+			await press('Comenzar');
+			await step1('A');
+			await press('Siguiente');
+			await step1('B');
+			await press('Terminar');
+			await step1('¡Listo!');
+
+			expect(
+				screen.getByRole('button', { name: 'Seguir: Dar acceso' }),
+			).toBeInTheDocument();
+		});
+
+		test('starts empty at each opening', async () => {
+			await openMany();
+			await userEvent.keyboard('uno');
+			await leaveTour();
+			await press(OPEN);
+
+			await expect(titles()).resolves.toHaveLength(3);
+			expect(box()).toHaveValue('');
+		});
+
+		test('leaves the focus out of it on a touch screen', async () => {
+			mockMatchMedia({ '(pointer: coarse)': true });
+			await openMany();
+
+			expect(box()).not.toHaveFocus();
+			expect(document.body).not.toHaveFocus();
+		});
 	});
 });

@@ -1,3 +1,6 @@
+import { fold } from '../../internal/fold.ts';
+import { hasWords, searchWords } from '../../internal/search.ts';
+
 /** What a step asks the person to do: press it, go to another page with it, or write in it. */
 export type TourAction = 'click' | 'navigate' | 'type';
 
@@ -318,6 +321,26 @@ export const tutorialsFor = (
 			steps: tutorial.steps.filter(isAllowed),
 		}))
 		.filter(({ steps }) => steps.length > 0);
+};
+
+/**
+ * The tutorials that have every word of a search in their title or their description,
+ * in any order, accents and case aside.
+ *
+ * @param tutorials - all of them
+ * @param query - what was typed; nothing keeps them all
+ *
+ * @returns those it finds, in their order
+ */
+export const searchTutorials = (
+	tutorials: readonly Tutorial[],
+	query: string,
+): Tutorial[] => {
+	const words = searchWords(query);
+
+	return tutorials.filter(({ description = '', title }) =>
+		hasWords(fold(`${title} ${description}`), words),
+	);
 };
 
 /**

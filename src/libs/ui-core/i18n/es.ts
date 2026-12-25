@@ -773,15 +773,19 @@ export const UI_TEXTS_ES: UiTexts = {
 		finish: 'Terminar',
 		halfway: 'A medias',
 		none: 'No hay tutoriales para usted',
+		noResults: 'Ningún tutorial coincide con la búsqueda',
 		repeat: 'Repetir',
 		restart: 'Desde el inicio',
 		resume: 'Continuar',
+		search: 'Buscar un tutorial',
 		start: 'Comenzar',
 		title: 'Tutoriales',
 		following: (title: string) => `Seguir: ${title}`,
 		steps: (count: number) => (count === 1 ? '1 paso' : `${count} pasos`),
 		ended: (title: string) =>
 			`Terminó «${title}». Puede repetirlo cuando quiera desde **Ayuda**.`,
+		found: (count: number) =>
+			count === 1 ? '1 tutorial' : `${count} tutoriales`,
 	},
 	userMenu: {
 		menuOf: (name: string) => `Menú de ${name}`,

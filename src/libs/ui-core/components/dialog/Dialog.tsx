@@ -89,5 +89,6 @@ export interface DialogProps extends Omit<
 	footer?: ReactNode;
 	/** Its texts: `close` names the close button. */
 	labels?: Partial<Pick<UiTexts['dialog'], 'close'>>;
-	size?: 'lg' | 'md' | 'sm';
+	/** Its width: 400, 512 (`md`, the default), 640 or 880 px (`xl`, for a list in columns). */
+	size?: 'lg' | 'md' | 'sm' | 'xl';
 }
