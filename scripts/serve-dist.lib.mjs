@@ -59,8 +59,14 @@ const COMPRESSED = new Set([
 
 /** The browser to drive: CHROME_PATH, else the Chrome or Edge installed. */
 const browserPath = () => {
+	const chosen = process.env.CHROME_PATH;
+
+	// another browser in its place would give figures nobody asked for
+	if (chosen && !existsSync(chosen))
+		throw new Error(`CHROME_PATH is not a file: ${chosen}`);
+
 	const candidates = [
-		process.env.CHROME_PATH,
+		chosen,
 		String.raw`C:\Program Files\Google\Chrome\Application\chrome.exe`,
 		String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`,
 		'/usr/bin/google-chrome',
@@ -149,56 +155,98 @@ export const serve = () =>
  */
 export const launch = async (flags = []) => {
 	const profile = mkdtempSync(join(tmpdir(), 'measure-'));
-	const port = 9300 + Math.floor(Math.random() * 500);
-	const browser = spawn(
-		browserPath(),
-		[
-			'--headless=new',
-			`--remote-debugging-port=${port}`,
-			`--user-data-dir=${profile}`,
-			'--no-first-run',
-			'--no-default-browser-check',
-			...flags,
-			'about:blank',
-		],
-		{ stdio: 'ignore' },
-	);
-
-	for (let attempt = 0; attempt < 50; attempt++) {
+	const removeProfile = () => {
 		try {
-			await fetch(`http://127.0.0.1:${port}/json/version`);
-
-			return {
-				port,
-				// the profile goes once the browser has let go of its files (Windows keeps them locked)
-				close: async () => {
-					const exited = new Promise((resolve) => {
-						browser.once('exit', resolve);
-					});
-
-					browser.kill();
-					await exited;
-					try {
-						rmSync(profile, {
-							force: true,
-							maxRetries: 10,
-							recursive: true,
-							retryDelay: 200,
-						});
-					} catch {
-						console.warn(
-							`Could not remove the browser profile ${profile}`,
-						);
-					}
-				},
-			};
+			rmSync(profile, {
+				force: true,
+				maxRetries: 10,
+				recursive: true,
+				retryDelay: 200,
+			});
 		} catch {
-			await new Promise((resolve) => setTimeout(resolve, 200));
+			console.warn(`Could not remove the browser profile ${profile}`);
 		}
+	};
+	const notStarted = (cause) =>
+		new Error(`The browser could not be started: ${cause.message}`, {
+			cause,
+		});
+	let browser;
+
+	try {
+		browser = spawn(
+			browserPath(),
+			[
+				'--headless=new',
+				'--remote-debugging-port=0',
+				`--user-data-dir=${profile}`,
+				'--no-first-run',
+				'--no-default-browser-check',
+				...flags,
+				'about:blank',
+			],
+			{ stdio: 'ignore' },
+		);
+	} catch (error) {
+		// some failures are thrown here, and the rest are said by the process (error)
+		removeProfile();
+		throw notStarted(error);
 	}
 
-	browser.kill();
-	throw new Error('The browser did not open its DevTools port');
+	// listened to from the start: a browser that went away on its own does not say it again
+	let isGone = false;
+	let failure;
+	const exited = new Promise((resolve) => {
+		browser.once('exit', () => {
+			isGone = true;
+			resolve();
+		});
+		browser.on('error', (error) => {
+			isGone = true;
+			failure = notStarted(error);
+			resolve();
+		});
+	});
+	// the profile goes once the browser has let go of its files (Windows keeps them locked)
+	const close = async () => {
+		browser.kill();
+		await exited;
+		removeProfile();
+	};
+
+	// the system gives a free port and the browser says it in its own profile: it is this one, not
+	// another that was listening already
+	const said = () => {
+		try {
+			return readFileSync(
+				join(profile, 'DevToolsActivePort'),
+				'utf8',
+			).split('\n');
+		} catch {
+			// not there yet, or still held by the browser
+			return [];
+		}
+	};
+
+	for (let attempt = 0; attempt < 50 && !isGone; attempt++) {
+		const [port, path] = said();
+
+		// the path is the last it writes
+		if (path)
+			return {
+				close,
+				port: Number(port),
+			};
+
+		await new Promise((resolve) => setTimeout(resolve, 200));
+	}
+
+	const reason = isGone
+		? 'The browser went away before it opened its DevTools port'
+		: 'The browser did not open its DevTools port';
+
+	await close();
+	throw failure ?? new Error(reason);
 };
 
 /** The value in the middle; what is undefined does not count. */

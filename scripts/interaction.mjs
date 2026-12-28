@@ -163,12 +163,27 @@ const watch = (page, shows, starts) =>
 		requestAnimationFrame(frame);
 	})()`);
 
-if (!existsSync(join(DIST, 'index.html')))
-	throw new Error('No build in dist/: run the build first');
+const RUNS = Number(args.runs);
+const names = CASES.map(({ name }) => name);
+const unknown = (args.only ?? []).filter((name) => !names.includes(name));
+
+if (!/^\d+$/u.test(args.runs) || RUNS < 1)
+	throw new Error(
+		`--runs must be a whole number of 1 or more, not «${args.runs}»`,
+	);
+
+if (unknown.length > 0)
+	throw new Error(
+		`--only has no case «${unknown.join('», «')}»: it takes ${names.join(', ')}`,
+	);
 
 const cases = CASES.filter(
 	({ name }) => !args.only?.length || args.only.includes(name),
 );
+
+if (!existsSync(join(DIST, 'index.html')))
+	throw new Error('No build in dist/: run the build first');
+
 const server = await serve();
 const origin = `http://localhost:${server.address().port}${BASE}`;
 const browser = await launch();
@@ -190,7 +205,7 @@ try {
 
 		const runs = [];
 
-		for (let run = 0; run < Number(args.runs); run++) {
+		for (let run = 0; run < RUNS; run++) {
 			await item.before?.(page);
 			await sleep(item.before ? 700 : 0);
 			await watch(page, item.shows, item.starts ?? 'pointerdown');
@@ -242,7 +257,7 @@ const line = (cells) =>
 mkdirSync(OUT, { recursive: true });
 writeFileSync(
 	join(OUT, 'interaction.json'),
-	JSON.stringify({ rows, runs: Number(args.runs) }, null, '\t'),
+	JSON.stringify({ rows, runs: RUNS }, null, '\t'),
 );
 console.info(
 	[
@@ -251,7 +266,7 @@ console.info(
 	].join('\n'),
 );
 console.info(
-	`Medians of ${args.runs} runs each (budget: shown / settled / longest frame); kept in ${relative(ROOT, join(OUT, 'interaction.json'))}`,
+	`Medians of ${RUNS} runs each (budget: shown / settled / longest frame); kept in ${relative(ROOT, join(OUT, 'interaction.json'))}`,
 );
 
 const over = rows.filter((row) => row.ok !== 'yes');

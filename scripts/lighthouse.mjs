@@ -29,6 +29,13 @@ const { values: args } = parseArgs({
 	},
 });
 
+const RUNS = Number(args.runs);
+
+if (!/^\d+$/u.test(args.runs) || RUNS < 1)
+	throw new Error(
+		`--runs must be a whole number of 1 or more, not «${args.runs}»`,
+	);
+
 if (!existsSync(join(DIST, 'index.html')))
 	throw new Error('No build in dist/: run the build first');
 
@@ -45,7 +52,7 @@ try {
 		for (const form of forms) {
 			const runs = [];
 
-			for (let run = 1; run <= Number(args.runs); run++) {
+			for (let run = 1; run <= RUNS; run++) {
 				const url = `${origin}${BASE}${path.replace(/^\//u, '')}`;
 				const { lhr, report } = await lighthouse(
 					url,
@@ -108,5 +115,5 @@ console.info(
 	].join('\n'),
 );
 console.info(
-	`Medians of ${args.runs} runs each; reports in ${relative(ROOT, OUT)}/`,
+	`Medians of ${RUNS} runs each; reports in ${relative(ROOT, OUT)}/`,
 );

@@ -10,6 +10,9 @@ const KEYS = {
 	Tab: { code: 'Tab', key: 'Tab', windowsVirtualKeyCode: 9 },
 };
 
+/** The longest a call to the browser may take, in ms. */
+const CALL_TIMEOUT = 30_000;
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -17,24 +20,65 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  *
  * @param port - the DevTools port of the browser
  * @param size - the size of the page, in CSS pixels
+ * @param timeout - the longest a call may take, in ms: a browser that hangs or goes away is an
+ *   error, never an endless wait
  * @returns the page: `goto`, `evaluate`, `waitFor`, `click`, `hover`, `leave`, `press`, `screenshot`,
  *   `close`.
  *   An element is named by an expression that gives it in the page (`document.querySelector(…)`)
  */
-export const openPage = async (port, size = { height: 800, width: 1280 }) => {
+export const openPage = async (
+	port,
+	size = { height: 800, width: 1280 },
+	timeout = CALL_TIMEOUT,
+) => {
 	const target = await fetch(
 		`http://127.0.0.1:${port}/json/new?about:blank`,
 		{
 			method: 'PUT',
+			signal: AbortSignal.timeout(timeout),
 		},
 	).then((response) => response.json());
 	const socket = new WebSocket(target.webSocketDebuggerUrl);
 	const pending = new Map();
+	let isClosed = false;
 	let last = 0;
 
 	await new Promise((resolve, reject) => {
-		socket.addEventListener('open', resolve, { once: true });
-		socket.addEventListener('error', reject, { once: true });
+		const settle = (error) => {
+			clearTimeout(timer);
+			socket.removeEventListener('open', opened);
+			socket.removeEventListener('error', left);
+			socket.removeEventListener('close', left);
+
+			if (!error) return resolve();
+
+			reject(error);
+			socket.close();
+		};
+		const opened = () => settle();
+		const left = () =>
+			settle(new Error('The browser went away before the page opened'));
+		const timer = setTimeout(
+			() =>
+				settle(
+					new Error(
+						`The browser did not open the page in ${timeout} ms`,
+					),
+				),
+			timeout,
+		);
+
+		socket.addEventListener('open', opened);
+		socket.addEventListener('error', left);
+		socket.addEventListener('close', left);
+	});
+	socket.addEventListener('close', () => {
+		isClosed = true;
+
+		for (const { method, reject } of pending.values())
+			reject(new Error(`The browser went away during ${method}`));
+
+		pending.clear();
 	});
 	socket.addEventListener('message', ({ data }) => {
 		const message = JSON.parse(data);
@@ -50,9 +94,28 @@ export const openPage = async (port, size = { height: 800, width: 1280 }) => {
 
 	const send = (method, params = {}) =>
 		new Promise((resolve, reject) => {
-			const id = ++last;
+			if (isClosed) {
+				reject(new Error(`The browser went away before ${method}`));
+				return;
+			}
 
-			pending.set(id, { reject, resolve });
+			const id = ++last;
+			const timer = setTimeout(() => {
+				pending.delete(id);
+				reject(new Error(`${method} got no answer in ${timeout} ms`));
+			}, timeout);
+
+			pending.set(id, {
+				method,
+				reject: (error) => {
+					clearTimeout(timer);
+					reject(error);
+				},
+				resolve: (result) => {
+					clearTimeout(timer);
+					resolve(result);
+				},
+			});
 			socket.send(JSON.stringify({ id, method, params }));
 		});
 
@@ -130,7 +193,10 @@ export const openPage = async (port, size = { height: 800, width: 1280 }) => {
 			socket.close();
 		},
 		goto: async (url) => {
-			await send('Page.navigate', { url });
+			const { errorText } = await send('Page.navigate', { url });
+
+			if (errorText) throw new Error(`${url} did not open: ${errorText}`);
+
 			await waitFor("document.readyState === 'complete'");
 		},
 		press: async (name) => {
