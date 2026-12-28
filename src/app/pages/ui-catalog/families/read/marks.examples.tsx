@@ -1,6 +1,7 @@
 import {
 	Avatar,
 	Badge,
+	BadgeList,
 	Button,
 	Chip,
 	Indicator,
@@ -40,6 +41,29 @@ export const BadgeExample = () => (
 		<Badge size='lg' tone='info'>
 			Large
 		</Badge>
+	</Example>
+);
+
+export const BadgeListExample = () => (
+	<Example
+		layout='stack'
+		note='The tags of a cell. Past max the rest is one «+N», which names them in its tooltip.'
+		title='BadgeList'
+	>
+		<BadgeList items={['Urgent', 'Follow-up']} />
+		<BadgeList
+			items={[
+				'Room 1',
+				'Room 2',
+				'Room 3',
+				'Room 4',
+				'Room 5',
+				'Room 6',
+				'Room 7',
+			]}
+			max={4}
+		/>
+		<BadgeList items={[]} />
 	</Example>
 );
 

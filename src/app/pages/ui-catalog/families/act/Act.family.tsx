@@ -5,6 +5,7 @@ import {
 	ButtonStatesExample,
 	ButtonVariantsExample,
 	CopyButtonExample,
+	IconButtonExample,
 	PermissionGateExample,
 } from './buttons.examples.tsx';
 import {
@@ -24,6 +25,7 @@ export const ActFamily = () => (
 		<ButtonSizesExample />
 		<ButtonStatesExample />
 		<ButtonGroupExample />
+		<IconButtonExample />
 		<CopyButtonExample />
 		<CountdownExample />
 		<DropdownMenuExample />

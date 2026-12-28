@@ -2,6 +2,7 @@ import {
 	Button,
 	ButtonGroup,
 	CopyButton,
+	IconButton,
 	InfoNote,
 	PermissionGate,
 	PermissionProvider,
@@ -21,7 +22,7 @@ const GRANTS: Record<Role, readonly string[]> = {
 
 export const ButtonVariantsExample = () => (
 	<Example
-		note='A single main action (solid) per area. outlined or filled for the secondary ones, ghost for the way out, destructive for what removes.'
+		note='A single main action (solid) per area. outlined or filled for the secondary ones, ghost for the way out, destructive for what removes, ghost-destructive for the same among other actions: red only when it is about to act.'
 		title='Button: variants'
 	>
 		<Button>Save changes</Button>
@@ -29,6 +30,7 @@ export const ButtonVariantsExample = () => (
 		<Button variant='outlined'>Export</Button>
 		<Button variant='ghost'>Cancel</Button>
 		<Button variant='destructive'>Remove access</Button>
+		<Button variant='ghost-destructive'>Disable</Button>
 		<Button variant='link'>View details</Button>
 	</Example>
 );
@@ -53,6 +55,22 @@ export const ButtonSizesExample = () => (
 		<Button icon='trash' iconOnly variant='destructive'>
 			Remove record
 		</Button>
+	</Example>
+);
+
+export const IconButtonExample = () => (
+	<Example
+		note='The actions of a row or of a toolbar: only the icon, its name in the tooltip of the kit (on hover and on focus) and for screen readers.'
+		title='IconButton'
+	>
+		<IconButton icon='edit'>Edit record</IconButton>
+		<IconButton icon='eye'>View record</IconButton>
+		<IconButton icon='trash' variant='ghost-destructive'>
+			Delete record
+		</IconButton>
+		<IconButton href='/ui/foundations' icon='arrow-right' side='right'>
+			Go to Foundations
+		</IconButton>
 	</Example>
 );
 

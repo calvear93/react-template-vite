@@ -13,6 +13,7 @@ import {
 	DateTimePickerExample,
 	MonthCalendarExample,
 	MonthPickerExample,
+	PeriodFilterExample,
 	TimeExample,
 	TimeGridExample,
 } from './dates.examples.tsx';
@@ -30,6 +31,7 @@ export const ScheduleFamily = () => (
 		<DatePickerInFiltersExample />
 		<DateRangePickerExample />
 		<DateRangePickerInFiltersExample />
+		<PeriodFilterExample />
 		<DateTimePickerExample />
 		<TimeExample />
 		<TimeGridExample />

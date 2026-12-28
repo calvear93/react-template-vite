@@ -170,7 +170,7 @@ export const CardExample = () => {
 export const TileCardExample = () => (
 	<Example
 		layout='stack'
-		note='The items of a list as cards: the tile says where each one is (a room, a bed, an hour), the title leads to its detail with the whole card and the action stays apart. The tone colours the tile and «filled» the whole card; the state always comes with its word.'
+		note='The items of a list as cards: the tile says where each one is (a room, a bed, an hour), the title leads to its detail with the whole card and the action stays apart. The tone colours the tile and «filled» the whole card; the state always comes with its word. detail shows the data whole beside the first card, with a text to copy.'
 		title='TileCard'
 	>
 		<GroupHeader context='4 patients' title='Outpatient clinic' />
@@ -181,7 +181,13 @@ export const TileCardExample = () => (
 						Close visit
 					</Button>
 				}
+				copy='Anna Schmidt, P-001482'
 				description='Trauma follow-up'
+				detail={[
+					{ label: 'ID', value: 'P-001482' },
+					{ label: 'Start', value: '09:15' },
+					{ label: 'Clinician', value: 'J. Rojas' },
+				]}
 				href='/ui/analyze'
 				meta={[
 					{ label: 'ID', value: 'P-001482' },

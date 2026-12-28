@@ -24,6 +24,7 @@ import {
 } from './editable-grid.fixture.tsx';
 import { useEditableGrid } from './editable-grid.hook.ts';
 import { EditableGrid } from './EditableGrid.tsx';
+import buttonStyles from '../button/Button.module.css';
 
 /** What a row that is wrong carries. */
 const MARKED = 'data-error';
@@ -65,6 +66,15 @@ describe(EditableGrid, () => {
 				.getAllByRole('rowheader')
 				.map((head) => head.textContent),
 		).toStrictEqual(['1', '2', '3']);
+	});
+
+	test('removes with buttons that turn red only when they are about to', () => {
+		renderGrid({ emptyRows: 1 });
+
+		for (const name of ['Quitar fila 1', 'Vaciar'])
+			expect(screen.getByRole('button', { name })).toHaveClass(
+				buttonStyles.ghostDestructive,
+			);
 	});
 
 	test('says how many rows have data, and shows the example of a column in its first empty row only', () => {

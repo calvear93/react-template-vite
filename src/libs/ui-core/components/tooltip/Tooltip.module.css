@@ -146,6 +146,29 @@
 			}
 		}
 
+		&.copyable {
+			display: flex;
+			gap: var(--ui-space-6);
+			align-items: flex-start;
+
+			& > button {
+				flex: none;
+				color: inherit;
+
+				&:hover {
+					background-color: color-mix(
+						in srgb,
+						currentcolor 18%,
+						transparent
+					);
+				}
+
+				&:focus-visible {
+					outline-color: currentcolor;
+				}
+			}
+		}
+
 		[data-side='bottom'] > & {
 			transform-origin: var(--ui-tooltip-point) 0;
 		}
@@ -204,5 +227,11 @@
 			top: calc(var(--ui-tooltip-point) - 4.5px);
 			left: -4.5px;
 		}
+	}
+
+	.text {
+		flex: 1;
+		cursor: text;
+		user-select: text;
 	}
 }

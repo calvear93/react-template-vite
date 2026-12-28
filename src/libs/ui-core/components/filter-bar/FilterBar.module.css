@@ -24,6 +24,32 @@
 		&[data-columns='6'] {
 			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
+
+		/* A whole period (PeriodFilter) does not fit in one column. The bar measures itself to know
+		   whether it has two to give; what it holds counts no more for its width, so where that is
+		   what gives it (a flex row, an inline block) it asks for the one of two columns */
+		&:not([data-columns='1']):has([data-period-filter]) {
+			container-type: inline-size;
+			contain-intrinsic-inline-size: calc(2 * 190px + var(--ui-space-16));
+			min-inline-size: 0;
+			max-inline-size: 100%;
+		}
+
+		/* the field of the period, alone in the bar or in a group; not in the drawer. 396px: two
+		   columns (190px) and their gap (--ui-space-16), as a query reads no var() */
+		&:not([data-columns='1'])
+			> .fields
+			> .host
+			> :not([data-filter-group]):has([data-period-filter]),
+		&:not([data-columns='1'])
+			> .fields
+			> .host
+			> [data-filter-group]
+			> :has([data-period-filter]) {
+			@container (inline-size >= 396px) {
+				grid-column: span 2;
+			}
+		}
 	}
 
 	.row {

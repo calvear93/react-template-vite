@@ -6,7 +6,7 @@ import {
 	screen,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import {
 	afterAll,
 	afterEach,
@@ -18,6 +18,7 @@ import {
 } from 'vitest';
 import { mockAnimations } from '../../__mocks__/animations.mock.ts';
 import { mockPopover } from '../../__mocks__/popover.mock.ts';
+import { mockRect } from '../../__mocks__/rect.mock.ts';
 import { Dialog } from '../dialog/Dialog.tsx';
 import { Tooltip } from './Tooltip.tsx';
 
@@ -204,6 +205,131 @@ describe(Tooltip, () => {
 		await userEvent.tab();
 
 		expect(boxOf('Dos')).not.toHaveProperty('arrow');
+	});
+
+	test.each([
+		{ case: 'its control', isAnchored: false, top: '130px' },
+		{ case: 'the element it is told to', isAnchored: true, top: '200px' },
+	])('hangs from $case', async ({ isAnchored, top }) => {
+		const anchor = createRef<HTMLDivElement>();
+
+		render(
+			<div data-testid='box' ref={anchor}>
+				<Tooltip
+					anchor={isAnchored ? anchor : undefined}
+					content={HINT}
+					side='bottom'
+				>
+					<button type='button'>Descargar</button>
+				</Tooltip>
+			</div>,
+		);
+
+		mockRect(screen.getByTestId('box'), {
+			height: 100,
+			left: 40,
+			top: 100,
+			width: 300,
+		});
+		mockRect(screen.getByRole('presentation'), {
+			height: 20,
+			left: 60,
+			top: 110,
+			width: 80,
+		});
+		await userEvent.tab();
+
+		expect(screen.getAllByText(HINT).at(-1)?.parentElement?.style.top).toBe(
+			top,
+		);
+	});
+
+	describe('with something to copy', () => {
+		const copyButton = () => screen.queryByRole('button', { name: 'Copy' });
+		const renderCopy = () =>
+			render(
+				<>
+					<Tooltip content={HINT} copy='El texto entero'>
+						<button type='button'>Descargar</button>
+					</Tooltip>
+					<Tooltip content='Otra ayuda'>
+						<button type='button'>Otro</button>
+					</Tooltip>
+				</>,
+			);
+
+		test('gives the pointer a moment to reach its bubble, and stays while it is there', async () => {
+			renderCopy();
+			await rest();
+			await userEvent.unhover(control());
+			pass(WAIT - 50);
+
+			expect(bubbles()).toBe(1);
+
+			await userEvent.hover(screen.getAllByText(HINT).at(-1)!);
+			pass(WAIT * 3);
+
+			expect(bubbles()).toBe(1);
+
+			await userEvent.unhover(screen.getAllByText(HINT).at(-1)!);
+			pass(WAIT);
+
+			expect(copyButton()).not.toBeInTheDocument();
+		});
+
+		test('gives way at once to another hint that shows meanwhile', async () => {
+			renderCopy();
+			await rest();
+			await userEvent.unhover(control());
+
+			expect(copyButton()).toBeInTheDocument();
+
+			act(() => screen.getByRole('button', { name: 'Otro' }).focus());
+
+			expect(copyButton()).not.toBeInTheDocument();
+		});
+
+		test('copies the text it is given and stays open', async () => {
+			const user = userEvent.setup();
+
+			renderCopy();
+			await user.hover(control());
+			pass(WAIT);
+			await user.click(copyButton()!);
+
+			await expect(navigator.clipboard.readText()).resolves.toBe(
+				'El texto entero',
+			);
+			expect(
+				screen.getByRole('button', { name: 'Copied' }),
+			).toBeInTheDocument();
+			expect(
+				screen.getByRole('button', { name: 'Copied' }),
+			).not.toHaveFocus();
+		});
+
+		test('keeps its bubble while the focus is on it, and Escape gives it back to the control', async () => {
+			renderCopy();
+			await userEvent.tab();
+			await userEvent.tab();
+
+			expect(copyButton()).toHaveFocus();
+
+			await userEvent.keyboard('{Escape}');
+
+			expect(copyButton()).not.toBeInTheDocument();
+			expect(control()).toHaveFocus();
+		});
+
+		test('stays when its text is pressed, to select it', async () => {
+			renderCopy();
+			await rest();
+			await userEvent.click(screen.getAllByText(HINT).at(-1)!);
+			await userEvent.unhover(screen.getAllByText(HINT).at(-1)!);
+			pass(WAIT * 2);
+
+			expect(copyButton()).toBeInTheDocument();
+		});
 	});
 
 	test('draws its bubble in the top layer, for the eyes only', async () => {

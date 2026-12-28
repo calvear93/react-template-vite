@@ -360,20 +360,12 @@
 		}
 	}
 
-	/* Quitar: a trash that turns red when it is about to remove; faint on an empty row until the
-	   row is under the pointer or in focus */
+	/* the bin of a row is faint on an empty one until the row is under the pointer or in focus */
 	.remove {
-		color: var(--ui-color-foreground-soft);
 		transition:
 			color var(--ui-duration-fast) var(--ui-easing-default),
 			background-color var(--ui-duration-fast) var(--ui-easing-default),
 			opacity var(--ui-duration-fast) var(--ui-easing-default);
-
-		&:hover,
-		&:focus-visible {
-			color: var(--ui-color-destructive);
-			background-color: var(--ui-color-danger-subtle);
-		}
 
 		.row[data-empty] & {
 			opacity: 0.35;

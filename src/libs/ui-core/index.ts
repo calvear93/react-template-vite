@@ -25,6 +25,7 @@ export type {
 } from './components/async-section/async-section.model.ts';
 export * from './components/async-section/AsyncSection.tsx';
 export * from './components/avatar/Avatar.tsx';
+export * from './components/badge-list/BadgeList.tsx';
 export * from './components/badge/Badge.tsx';
 export * from './components/breadcrumb/Breadcrumb.tsx';
 export * from './components/button-group/ButtonGroup.tsx';
@@ -79,6 +80,7 @@ export type { SectionStatus } from './components/form-sections/section-status.mo
 export * from './components/group-header/GroupHeader.tsx';
 export * from './components/highlight/Highlight.tsx';
 export * from './components/hover-card/HoverCard.tsx';
+export * from './components/icon-button/IconButton.tsx';
 export * from './components/icon-picker/IconPicker.tsx';
 export * from './components/icon-tile/IconTile.tsx';
 export {
@@ -116,6 +118,7 @@ export * from './components/pagination/Pagination.tsx';
 export * from './components/password-input/PasswordInput.tsx';
 export * from './components/patient-banner/PatientBanner.tsx';
 export * from './components/people-picker/PeoplePicker.tsx';
+export * from './components/period-filter/PeriodFilter.tsx';
 export * from './components/period-timeline/PeriodTimeline.tsx';
 export type { Can } from './components/permission-gate/permission.context.ts';
 export * from './components/permission-gate/permission.hook.ts';

@@ -68,6 +68,7 @@ export const useDateRangePicker = ({
 	onChange,
 	onKeyDown,
 	onPaste,
+	onSettle,
 	onValueChange,
 	root,
 	value,
@@ -81,6 +82,7 @@ export const useDateRangePicker = ({
 	onChange: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined;
 	onKeyDown: ((event: KeyboardEvent<HTMLInputElement>) => void) | undefined;
 	onPaste: ((event: ClipboardEvent<HTMLInputElement>) => void) | undefined;
+	onSettle: ((value: DateRange) => void) | undefined;
 	onValueChange: ((value: DateRange) => void) | undefined;
 	root: RefObject<HTMLElement | null>;
 	value: DateRange | undefined;
@@ -92,6 +94,7 @@ export const useDateRangePicker = ({
 		input,
 		onChange,
 		onKeyDown,
+		onSettle: onSettle && ((interval) => onSettle(fromInterval(interval))),
 		root,
 		value: value && toInterval(value),
 		onValueChange:

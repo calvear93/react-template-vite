@@ -13,6 +13,7 @@ import {
 	MonthCalendar,
 	MonthPicker,
 	nowIsoDateTime,
+	PeriodFilter,
 	spokenDate,
 	TimeGrid,
 	TimePicker,
@@ -270,6 +271,57 @@ export const DateRangePickerInFiltersExample = () => (
 		title='DateRangePicker in filters'
 	>
 		<RangeFiltersExample />
+	</Example>
+);
+
+/** The day of the server of the example, not the one of the browser. */
+const SERVER_DAY = '2026-11-30';
+/** What that server reads when it is asked for no period. */
+const LAST_WEEK = { end: SERVER_DAY, start: '2026-11-24' };
+
+const PeriodDemo = () => {
+	const { locale } = useLocale();
+	const [{ from, to }, setApplied] = useState({ from: '', to: '' });
+
+	return (
+		<div className={styles.wide}>
+			<FilterBar
+				aria-label='Filters of the orders'
+				autoSubmit
+				onSubmit={(data) =>
+					setApplied({
+						from: String(data.get('from')),
+						to: String(data.get('to')),
+					})
+				}
+			>
+				<Field label='Period'>
+					<PeriodFilter
+						endName='to'
+						startName='from'
+						today={SERVER_DAY}
+						whenEmpty={LAST_WEEK}
+					/>
+				</Field>
+				<Field label='Order'>
+					<Input name='order' type='search' />
+				</Field>
+			</FilterBar>
+			<p className={styles.status} role='status'>
+				{from
+					? `Applied: ${displayIsoDate(from, locale)} → ${displayIsoDate(to, locale)}`
+					: 'No period: the server reads the last week'}
+			</p>
+		</div>
+	);
+};
+
+export const PeriodFilterExample = () => (
+	<Example
+		note='The period of a list whose day is the one of the server. The field shows the period read for none, without sending it: it empties when it is entered and is back when it is left empty. A period applies once, when it is whole or cleared.'
+		title='PeriodFilter'
+	>
+		<PeriodDemo />
 	</Example>
 );
 

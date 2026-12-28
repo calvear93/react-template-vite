@@ -115,6 +115,20 @@ describe(DateRangePicker, () => {
 		expect(onValueChange).toHaveBeenLastCalledWith(NONE);
 	});
 
+	test('tells when what was written is a whole period or none, never half of one', async () => {
+		const onSettle = vi.fn();
+
+		render(<DateRangePicker aria-label='Período' onSettle={onSettle} />);
+		await userEvent.type(field(), '0511202612112026');
+		await userEvent.type(field(), '{Backspace}');
+
+		expect(onSettle).toHaveBeenCalledExactlyOnceWith(NOVEMBER);
+
+		await userEvent.clear(field());
+
+		expect(onSettle).toHaveBeenLastCalledWith(NONE);
+	});
+
 	test.each([
 		['05112026', 'Falta la fecha de término: use dd-mm-aaaa – dd-mm-aaaa'],
 		[

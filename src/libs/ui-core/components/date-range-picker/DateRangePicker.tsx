@@ -101,6 +101,7 @@ export const DateRangePicker = ({
 	onChange,
 	onKeyDown,
 	onPaste,
+	onSettle,
 	onValueChange,
 	presets = [],
 	ref,
@@ -131,6 +132,7 @@ export const DateRangePicker = ({
 		onChange,
 		onKeyDown,
 		onPaste,
+		onSettle,
 		onValueChange,
 		root,
 		value,
@@ -237,6 +239,11 @@ export interface DateRangePickerProps extends Omit<
 	startName?: string;
 	/** The period, controlled ('' in both ends for none). */
 	value?: DateRange;
+	/**
+	 * The period each time the person writes or picks one whole and right, or empties the
+	 * field. Unlike `onValueChange`, never '' for a period half typed: what a filter applies.
+	 */
+	onSettle?: (value: DateRange) => void;
 	/** The period, both ends '' while there is no whole, right one. */
 	onValueChange?: (value: DateRange) => void;
 }

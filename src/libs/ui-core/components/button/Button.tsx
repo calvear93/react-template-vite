@@ -77,8 +77,10 @@ const LinkButton = ({
 
 /**
  * Every action of a screen. One `solid` per area (the main action); `outlined` or `filled`
- * for the secondary ones, `ghost` for the way out, `destructive` for what removes. With
- * `href` it navigates: it is a link drawn as a button, through the app's router.
+ * for the secondary ones, `ghost` for the way out, `destructive` for what removes and
+ * `ghost-destructive` for the same among other actions (a row, a toolbar): a `ghost` that
+ * turns red under the pointer or the keyboard focus. With `href` it navigates: it is a link
+ * drawn as a button, through the app's router.
  *
  * `loading` keeps its width, announces it is busy and ignores clicks; `iconOnly` draws a
  * round icon button whose content is its accessible name.
@@ -87,7 +89,7 @@ const LinkButton = ({
  * ```tsx
  * <Button onClick={save} loading={isPending}>Save changes</Button>
  * <Button variant='outlined' icon='download' href='/orders/export'>Export</Button>
- * <Button variant='ghost' icon='trash' iconOnly>Remove access</Button>
+ * <Button variant='ghost-destructive' icon='trash' iconOnly>Remove access</Button>
  * ```
  *
  * @returns button
@@ -110,7 +112,9 @@ export const Button = ({
 		title: iconOnly && typeof children === 'string' ? children : undefined,
 		className: cx(
 			styles.root,
-			styles[variant],
+			styles[
+				variant === 'ghost-destructive' ? 'ghostDestructive' : variant
+			],
 			styles[size],
 			block && styles.block,
 			iconOnly && styles.iconOnly,
@@ -159,6 +163,7 @@ interface ButtonOwnProps {
 	variant?:
 		| 'destructive'
 		| 'filled'
+		| 'ghost-destructive'
 		| 'ghost'
 		| 'inverse'
 		| 'link'

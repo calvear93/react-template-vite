@@ -13,6 +13,7 @@ import {
 import {
 	AvatarExample,
 	BadgeExample,
+	BadgeListExample,
 	ChipExample,
 	IndicatorExample,
 } from './marks.examples.tsx';
@@ -26,6 +27,7 @@ import { PatientBannerExample } from './patient.examples.tsx';
 export const ReadFamily = () => (
 	<>
 		<BadgeExample />
+		<BadgeListExample />
 		<ChipExample />
 		<AvatarExample />
 		<IndicatorExample />

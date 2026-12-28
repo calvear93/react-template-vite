@@ -7,6 +7,7 @@ import {
 	ButtonStatesExample,
 	ButtonVariantsExample,
 	CopyButtonExample,
+	IconButtonExample,
 	PermissionGateExample,
 } from './buttons.examples.tsx';
 
@@ -18,6 +19,7 @@ describe('buttons examples', () => {
 			<>
 				<ButtonVariantsExample />
 				<ButtonSizesExample />
+				<IconButtonExample />
 				<CopyButtonExample />
 				<ButtonStatesExample />
 				<ButtonGroupExample />
@@ -65,6 +67,16 @@ describe('buttons examples', () => {
 		expect(
 			example.getByRole('button', { name: 'Approve report' }),
 		).toBeInTheDocument();
+	});
+
+	test('names the actions drawn as their icon', () => {
+		const example = within(
+			screen.getByRole('region', { name: 'IconButton' }),
+		);
+
+		expect(
+			example.getAllByRole('button').map((button) => button.textContent),
+		).toStrictEqual(['Edit record', 'View record', 'Delete record']);
 	});
 
 	test('names its group of buttons', () => {

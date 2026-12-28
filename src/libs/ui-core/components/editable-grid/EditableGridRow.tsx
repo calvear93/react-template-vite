@@ -1,7 +1,7 @@
 import { Fragment, memo, useSyncExternalStore } from 'react';
 import { Icon } from '../../icon/Icon.tsx';
 import { cx } from '../../internal/cx.ts';
-import { Button } from '../button/Button.tsx';
+import { IconButton } from '../icon-button/IconButton.tsx';
 import { Tooltip } from '../tooltip/Tooltip.tsx';
 import { VisuallyHidden } from '../visually-hidden/VisuallyHidden.tsx';
 import { type EditableGridTexts } from './editable-grid.labels.ts';
@@ -190,20 +190,14 @@ const Row = ({ gridId, after, columns, index, store, texts }: RowProps) => {
 				);
 			})}
 			<td className={styles.action}>
-				<Tooltip content={texts.removeRow(index + 1)} describes={false}>
-					<Button
-						className={styles.remove}
-						data-remove
-						icon='trash'
-						iconOnly
-						size='sm'
-						// the Tooltip says it, not the browser
-						title={undefined}
-						variant='ghost'
-					>
-						{texts.removeRow(index + 1)}
-					</Button>
-				</Tooltip>
+				<IconButton
+					className={styles.remove}
+					data-remove
+					icon='trash'
+					variant='ghost-destructive'
+				>
+					{texts.removeRow(index + 1)}
+				</IconButton>
 			</td>
 		</tr>
 	);

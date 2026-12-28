@@ -49,6 +49,7 @@ export const CATALOG_FAMILIES = [
 			'Button: sizes and icons',
 			'Button: states and links',
 			'ButtonGroup and block',
+			'IconButton',
 			'CopyButton',
 			'CountdownButton',
 			'DropdownMenu',
@@ -139,6 +140,7 @@ export const CATALOG_FAMILIES = [
 			'DatePicker in filters',
 			'DateRangePicker',
 			'DateRangePicker in filters',
+			'PeriodFilter',
 			'DateTimePicker',
 			'TimePicker',
 			'TimeGrid',
@@ -163,6 +165,7 @@ export const CATALOG_FAMILIES = [
 		}),
 		examples: [
 			'Badge',
+			'BadgeList',
 			'Chip',
 			'Avatar and StatusDot',
 			'Indicator',

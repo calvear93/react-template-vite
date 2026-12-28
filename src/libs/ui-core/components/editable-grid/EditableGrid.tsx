@@ -407,13 +407,12 @@ export const EditableGrid = <Key extends string = string>({
 					{texts.add(addCount)}
 				</Button>
 				<Button
-					className={styles.remove}
 					icon='trash'
 					onClick={() => {
 						void commands.empty();
 					}}
 					size='sm'
-					variant='ghost'
+					variant='ghost-destructive'
 				>
 					{texts.empty}
 				</Button>

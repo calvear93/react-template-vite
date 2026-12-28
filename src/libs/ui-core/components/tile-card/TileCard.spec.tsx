@@ -1,6 +1,8 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { mockRect } from '../../__mocks__/rect.mock.ts';
 import { TileCard } from './TileCard.tsx';
 import { TileCardGrid } from './TileCardGrid.tsx';
 
@@ -77,6 +79,90 @@ describe(TileCard, () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Room 2' }));
 
 		expect(onClick).toHaveBeenCalledOnce();
+	});
+
+	test.each([
+		{ case: 'a link', props: { href: '/rooms/3' }, role: 'link' },
+		{
+			case: 'a button',
+			props: { onClick: vi.fn<() => void>() },
+			role: 'button',
+		},
+	])(
+		'shows its whole title and detail on the focus of $case',
+		async ({ props, role }) => {
+			render(
+				<TileCard
+					detail={[
+						{ label: 'Insurance', value: 'Plan A' },
+						false,
+						{ label: 'End', value: 'Dec 23, 10:30' },
+					]}
+					title='Anna Maria Schmidt'
+					{...props}
+				/>,
+			);
+
+			const opener = screen.getByRole(role, {
+				name: 'Anna Maria Schmidt',
+			});
+
+			expect(opener).toHaveAccessibleDescription(
+				/Anna Maria Schmidt.*Insurance: Plan A.*End: Dec 23, 10:30/u,
+			);
+
+			await userEvent.tab();
+
+			expect(opener).toHaveFocus();
+			expect(screen.getAllByText('Dec 23, 10:30')).toHaveLength(2);
+		},
+	);
+
+	test('shows its detail beside the card, never over it, and keeps the ref given', async () => {
+		const ref = createRef<HTMLDivElement>();
+
+		render(
+			<TileCard
+				data-testid='card'
+				detail={[{ label: 'Start', value: 'Dec 23, 09:15' }]}
+				href='/rooms/3'
+				ref={ref}
+				title='Anna Schmidt'
+			/>,
+		);
+
+		const card = screen.getByTestId('card');
+
+		mockRect(card, { height: 100, left: 40, top: 100, width: 300 });
+		await userEvent.tab();
+
+		expect(ref.current).toBe(card);
+		expect(
+			screen.getAllByText('Anna Schmidt').at(-1)?.parentElement
+				?.parentElement?.parentElement?.style.top,
+		).toBe('200px');
+	});
+
+	test('offers the text of its detail to copy', async () => {
+		render(
+			<TileCard
+				copy='Anna Schmidt'
+				detail={[{ label: 'Start', value: '09:15' }]}
+				href='/rooms/3'
+				title='Anna Schmidt'
+			/>,
+		);
+		await userEvent.tab();
+
+		expect(
+			screen.getByRole('button', { name: 'Copy' }),
+		).toBeInTheDocument();
+	});
+
+	test('has no tooltip without a detail', () => {
+		render(<TileCard detail={[]} href='/rooms/3' title='Anna Schmidt' />);
+
+		expect(screen.getByRole('link')).not.toHaveAccessibleDescription();
 	});
 
 	test('alone and without a link it leads nowhere and is no item of a list', () => {

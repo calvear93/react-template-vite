@@ -7,6 +7,7 @@ import {
 	type LinkProps,
 } from '../../internal/anchor/link.context.ts';
 import { Button } from './Button.tsx';
+import styles from './Button.module.css';
 
 const RouterLink = ({ children, href, ...props }: LinkProps) => (
 	<a data-router href={href} {...props}>
@@ -55,12 +56,22 @@ describe(Button, () => {
 		'outlined',
 		'ghost',
 		'destructive',
+		'ghost-destructive',
 		'link',
 		'inverse',
 	] as const)('renders the variant %s', (variant) => {
 		render(<Button variant={variant}>Acción</Button>);
 
 		expect(screen.getByRole('button', { name: 'Acción' })).toBeEnabled();
+	});
+
+	test('is drawn with the style of the discreet destructive variant', () => {
+		render(<Button variant='ghost-destructive'>Disable</Button>);
+
+		expect(styles.ghostDestructive).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Disable' })).toHaveClass(
+			styles.ghostDestructive,
+		);
 	});
 
 	test.each(['sm', 'md', 'lg'] as const)('renders the size %s', (size) => {

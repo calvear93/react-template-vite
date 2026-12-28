@@ -3,9 +3,9 @@ import {
 	AppShell,
 	type AppShellSection,
 	Badge,
-	Button,
 	DropdownMenu,
 	DropdownMenuItem,
+	IconButton,
 	NavigationProgress,
 	SettingsDialog,
 	ShortcutsDialog,
@@ -100,15 +100,12 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
 								)}
 							</DropdownMenu>
 						)}
-						<Button
+						<IconButton
 							icon='settings'
-							iconOnly
 							onClick={() => open('settings')}
-							size='sm'
-							variant='ghost'
 						>
 							Settings
-						</Button>
+						</IconButton>
 					</>
 				}
 			>

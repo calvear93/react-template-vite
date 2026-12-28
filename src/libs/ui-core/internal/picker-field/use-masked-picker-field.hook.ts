@@ -31,6 +31,8 @@ export interface MaskedPickerFieldOptions<Problem extends string> {
 	root: RefObject<HTMLElement | null>;
 	/** The value, controlled ('' for none). */
 	value: string | undefined;
+	/** Told at each text of the person with nothing wrong in it: a whole value, or '' for none. */
+	onSettle?: ((value: string) => void) | undefined;
 	/**
 	 * Shapes what was typed or pasted (its separators, its colon); `inserted` is where
 	 * that is in the text. It may follow the locale: the one of the render is used.
@@ -68,6 +70,7 @@ export const useMaskedPickerField = <Problem extends string>({
 	mask,
 	onChange,
 	onKeyDown,
+	onSettle,
 	onValueChange,
 	read,
 	root,
@@ -105,6 +108,12 @@ export const useMaskedPickerField = <Problem extends string>({
 		// a message on screen follows the value; once gone, the next one waits for the blur
 		if (!next.problem) setIsChecked(false);
 		if (next.value !== current.value) onValueChange?.(next.value);
+	};
+
+	const settle = (nextText: string) => {
+		const next = read(nextText);
+
+		if (!next.problem) onSettle?.(next.value);
 	};
 
 	// a reset form («Limpiar») puts the field back to its first value
@@ -160,6 +169,7 @@ export const useMaskedPickerField = <Problem extends string>({
 				keepCaret(typed, selectionStart);
 
 			take(masked);
+			settle(masked);
 			onChange?.(event);
 		},
 		handleKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
@@ -181,6 +191,7 @@ export const useMaskedPickerField = <Problem extends string>({
 		pick: (picked: string, done = true) => {
 			isEdited.current = false;
 			take(picked);
+			settle(picked);
 			setIsChecked(false);
 
 			if (!done) return;
