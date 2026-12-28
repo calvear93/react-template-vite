@@ -44,11 +44,25 @@
 		&[aria-pressed='true'] {
 			background: var(--ui-color-hover);
 			border-color: var(--ui-color-control-checked);
+
+			/* filled: the borders of all the others show too, and the focus has the outline */
+			@media (forced-colors: active) {
+				color: HighlightText;
+				background: Highlight;
+			}
 		}
 
 		&:focus-visible {
 			outline: var(--ui-ring-width) solid var(--ui-color-ring);
 			outline-offset: -2px;
+		}
+
+		/* on the fill, a ring of the selection color is not seen */
+		&[aria-pressed='true']:focus-visible {
+			@media (forced-colors: active) {
+				outline-color: HighlightText;
+				outline-offset: -5px;
+			}
 		}
 	}
 

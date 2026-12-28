@@ -206,4 +206,28 @@ describe('the end of a FilterBar', () => {
 			expect(slot().dataset.over).toBe(isOver ? 'group' : undefined);
 		},
 	);
+
+	test.each([
+		[808, undefined],
+		[396, 'group'],
+	])(
+		'measures a group by its last field in sight, not by a hidden one: ending at %i px, %s',
+		(right, over) => {
+			layOut(808, 40);
+			render(
+				<FilterBar
+					aria-label='Filtros'
+					end={<button type='button'>Borrar</button>}
+					onSubmit={vi.fn()}
+				>
+					<div data-filter-group='titled' data-right={808}>
+						<input aria-label='Campo' data-right={right} />
+						<input name='hidden' type='hidden' />
+					</div>
+				</FilterBar>,
+			);
+
+			expect(slot().dataset.over).toBe(over);
+		},
+	);
 });

@@ -138,6 +138,9 @@
 	.axis {
 		position: absolute;
 		inset: 0;
+
+		/* the date of the last mark may not fit: it never widens the page */
+		overflow-x: clip;
 		pointer-events: none;
 	}
 

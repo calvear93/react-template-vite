@@ -167,19 +167,25 @@ const Entries = ({ items, onSelect }: EntriesProps) =>
 		return <Action action={item} key={item.id} onSelect={onSelect} />;
 	});
 
-/** In a row of choices, the arrows across move along it, around its ends. */
+/** In a row of choices, the arrows across move along it, around its ends and over the disabled ones. */
 const moveAlongRow = (event: KeyboardEvent) => {
 	const from = document.activeElement;
 	const row = from?.closest('[data-row]');
-	const next =
-		event.key === 'ArrowRight'
-			? (from?.nextElementSibling ?? row?.firstElementChild)
-			: (from?.previousElementSibling ?? row?.lastElementChild);
 
-	if (row && next instanceof HTMLElement) {
-		event.preventDefault();
-		next.focus();
-	}
+	if (!(row && from instanceof HTMLElement)) return;
+
+	event.preventDefault();
+
+	// from the place of the focus in the whole row: a press can leave it on a disabled one
+	const choices = [...row.querySelectorAll<HTMLElement>(ITEMS)];
+	const at = choices.indexOf(from);
+	const around = [...choices.slice(at + 1), ...choices.slice(0, at)];
+
+	if (event.key === 'ArrowLeft') around.reverse();
+
+	around
+		.find((choice) => choice.getAttribute('aria-disabled') !== 'true')
+		?.focus();
 };
 
 const Menu = ({ menu }: { menu: OpenContextMenu }) => {

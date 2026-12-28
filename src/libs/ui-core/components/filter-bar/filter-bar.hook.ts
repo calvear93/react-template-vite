@@ -155,13 +155,19 @@ export const useFilterBarColumns = ({
 };
 
 /**
- * The room left at the right of the last field of the last group, where the group takes
- * the row to its end: none in a box, whose room is its own.
+ * The room left at the right of the last field in sight of the last group (a hidden input
+ * takes no place), where the group takes the row to its end: none in a box, whose room is
+ * its own.
  */
 const roomInGroup = (form: HTMLElement, group: Element | undefined) => {
 	const kind = group?.getAttribute('data-filter-group');
 	const isBox = kind === 'titled' && form.dataset.groups === 'box';
-	const field = kind && !isBox ? group?.lastElementChild : undefined;
+
+	if (!group || !kind || isBox) return 0;
+
+	const field = [...group.children].findLast(
+		(child) => child.getBoundingClientRect().width > 0,
+	);
 
 	if (!field) return 0;
 

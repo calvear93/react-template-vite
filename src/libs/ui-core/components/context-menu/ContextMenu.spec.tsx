@@ -262,4 +262,70 @@ describe('ContextMenu', () => {
 		expect(choose).toHaveBeenCalledOnce();
 		expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 	});
+
+	test('skips the disabled choices of a row, both ways', async () => {
+		const user = userEvent.setup();
+		const { open } = renderTarget([
+			{
+				label: 'Color',
+				type: 'row',
+				items: [
+					{ id: 'blue', label: 'Blue' },
+					{ id: 'green', disabled: true, label: 'Green' },
+					{ id: 'red', label: 'Red' },
+					{ id: 'grey', disabled: true, label: 'Grey' },
+				],
+			},
+		]);
+
+		open();
+
+		const choice = (name: string) =>
+			screen.getByRole('menuitemcheckbox', { name });
+
+		expect(choice('Blue')).toHaveFocus();
+
+		await user.keyboard('{ArrowRight}');
+
+		expect(choice('Red')).toHaveFocus();
+
+		await user.keyboard('{ArrowRight}');
+
+		expect(choice('Blue')).toHaveFocus();
+
+		await user.keyboard('{ArrowLeft}');
+
+		expect(choice('Red')).toHaveFocus();
+	});
+
+	test('moves from a disabled choice to the one next to it', async () => {
+		const user = userEvent.setup();
+		const { open } = renderTarget([
+			{
+				label: 'Color',
+				type: 'row',
+				items: [
+					{ id: 'blue', label: 'Blue' },
+					{ id: 'red', label: 'Red' },
+					{ id: 'green', disabled: true, label: 'Green' },
+					{ id: 'grey', label: 'Grey' },
+				],
+			},
+		]);
+
+		open();
+
+		const choice = (name: string) =>
+			screen.getByRole('menuitemcheckbox', { name });
+
+		act(() => choice('Green').focus());
+		await user.keyboard('{ArrowLeft}');
+
+		expect(choice('Red')).toHaveFocus();
+
+		act(() => choice('Green').focus());
+		await user.keyboard('{ArrowRight}');
+
+		expect(choice('Grey')).toHaveFocus();
+	});
 });

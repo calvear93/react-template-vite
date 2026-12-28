@@ -54,10 +54,18 @@
 		inline-size: 1.75rem;
 		block-size: 1.75rem;
 
+		/* no shadows there; the transparent outline of the focus takes a color by itself */
+		@media (forced-colors: active) {
+			&[aria-checked='true'] {
+				border: 2px solid Highlight;
+			}
+		}
+
 		&:hover,
 		&:focus-visible {
 			background: var(--ui-color-hover);
-			outline: none;
+			outline: 2px solid transparent;
+			outline-offset: 1px;
 		}
 
 		&[aria-checked='true'] {

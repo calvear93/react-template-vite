@@ -56,6 +56,9 @@
 		font-size: var(--ui-font-size-12);
 		font-family: var(--ui-font-body);
 		font-variant-numeric: tabular-nums;
+	}
+
+	.tick {
 		fill: var(--ui-color-foreground-soft);
 
 		@media (forced-colors: active) {
@@ -65,11 +68,19 @@
 
 	.category {
 		fill: var(--ui-color-foreground);
+
+		@media (forced-colors: active) {
+			fill: CanvasText;
+		}
 	}
 
 	.value {
 		font-weight: 600;
 		fill: var(--ui-color-foreground);
+
+		@media (forced-colors: active) {
+			fill: CanvasText;
+		}
 	}
 
 	/* a mark: a gap of the card around it (stacks and slices read apart), outlined when active */
@@ -89,6 +100,10 @@
 		&[data-active] {
 			stroke: var(--ui-color-foreground);
 			stroke-width: 2;
+
+			@media (forced-colors: active) {
+				stroke: CanvasText;
+			}
 		}
 	}
 

@@ -101,10 +101,14 @@
 			animation: call 1.6s var(--ui-easing-default) infinite;
 			content: '';
 			inset: -4px;
+		}
 
-			:root[data-motion='reduce'] & {
-				animation: none;
-			}
+		/* still: from the ring itself, since a nested rule cannot name a pseudo-element
+		   through `&` */
+		:root[data-motion='reduce']
+			[data-open='true']:not([data-waiting])
+			> &:after {
+			animation: none;
 		}
 	}
 
