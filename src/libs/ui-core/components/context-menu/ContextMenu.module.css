@@ -54,7 +54,7 @@
 		inline-size: 1.75rem;
 		block-size: 1.75rem;
 
-		/* no shadows there; the transparent outline of the focus takes a color by itself */
+		/* no shadows there */
 		@media (forced-colors: active) {
 			&[aria-checked='true'] {
 				border: 2px solid Highlight;
@@ -64,7 +64,11 @@
 		&:hover,
 		&:focus-visible {
 			background: var(--ui-color-hover);
-			outline: 2px solid transparent;
+		}
+
+		/* out of the square: the chosen one has a ring of its own, inside */
+		&:focus-visible {
+			outline: var(--ui-ring-width) solid var(--ui-color-ring);
 			outline-offset: 1px;
 		}
 

@@ -7,6 +7,7 @@ import {
 	tourHole,
 	tourLitArea,
 	tourLitRadius,
+	type TourSide,
 	type TourStep,
 	tourTextParts,
 	type Tutorial,
@@ -76,6 +77,8 @@ describe(placeTourCard, () => {
 		expect(placeTourCard(area(20, 700), SIZE, WIDE).side).toBe('right');
 		expect(placeTourCard(area(1050, 700), SIZE, WIDE).side).toBe('left');
 		expect(placeTourCard(area(300, 700, 600), SIZE, WIDE).side).toBe('top');
+		// with room at both of its sides
+		expect(placeTourCard(area(550, 700), SIZE, WIDE).side).toBe('right');
 	});
 
 	test('goes where the step asks for when it fits there', () => {
@@ -83,6 +86,15 @@ describe(placeTourCard, () => {
 			'right',
 		);
 		expect(placeTourCard(area(20, 100), SIZE, WIDE, 'left').side).toBe(
+			'bottom',
+		);
+	});
+
+	test('takes a side that does not exist as none', () => {
+		// a tutorial may come from a JSON file, or from a web without types
+		const typo = 'botom' as TourSide;
+
+		expect(placeTourCard(area(20, 100), SIZE, WIDE, typo).side).toBe(
 			'bottom',
 		);
 	});
@@ -224,6 +236,7 @@ describe(tutorialProblems, () => {
 							step('A', { icon: 'nope', route: '/gone' }),
 							step('B', { target: 'gone' }),
 							step('C', { do: 'click', optional: true }),
+							step('D', { side: 'botom' as TourSide }),
 						],
 					},
 				],
@@ -238,6 +251,7 @@ describe(tutorialProblems, () => {
 			'one[1]: no part gone',
 			'one[2]: do without a target',
 			'one[2]: optional without a target',
+			'one[3]: no side botom',
 		]);
 	});
 });

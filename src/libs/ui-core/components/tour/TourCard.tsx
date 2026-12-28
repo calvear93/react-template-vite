@@ -57,7 +57,7 @@ const Words = ({
 	icon?: string;
 	tile?: Pick<IconTileProps, 'color' | 'size'>;
 }) => (
-	<div aria-live='polite' className={styles.body}>
+	<div aria-live='polite' className={styles.body} data-tour-words>
 		<div className={styles.head}>
 			{icon && (
 				<IconTile

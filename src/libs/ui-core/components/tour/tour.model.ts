@@ -100,6 +100,14 @@ export const tourTextParts = (text: string): TourTextPart[] => {
 	return parts;
 };
 
+/** The sides a card may take, to know one that does not exist. */
+const SIDES: ReadonlySet<TourSide> = new Set([
+	'bottom',
+	'left',
+	'right',
+	'top',
+]);
+
 const between = (value: number, length: number, limit: number) =>
 	Math.max(MARGIN, Math.min(value, limit - length - MARGIN));
 
@@ -172,7 +180,9 @@ export const placeTourCard = (
 	const order: TourSide[] =
 		viewport.width < NARROW ? [] : ['bottom', 'right', 'left', 'top'];
 
-	if (preferred && order.length > 0) order.unshift(preferred);
+	// a step may come from a JSON file, with a side that does not exist
+	if (preferred && SIDES.has(preferred) && order.length > 0)
+		order.unshift(preferred);
 
 	const side = order.find((one) => sides[one].fits);
 
@@ -377,6 +387,7 @@ const stepProblems = (
 		step.icon && !icons.includes(step.icon) && `no icon ${step.icon}`,
 		step.route && !hasPage(pagePath(step.route)) && `no page ${step.route}`,
 		step.target && !hasPart(step.target) && `no part ${step.target}`,
+		step.side && !SIDES.has(step.side) && `no side ${step.side}`,
 		step.do && !step.target && 'do without a target',
 		step.optional && !step.target && 'optional without a target',
 	].filter((problem) => typeof problem === 'string' && problem !== '');

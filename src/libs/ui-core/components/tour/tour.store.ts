@@ -20,6 +20,8 @@ const LONGEST = 15_000;
 const GLIDE = 400;
 /** A part taller than this share of the window is shown from its top. */
 const TALL = 0.6;
+/** How far an arrow scrolls the text of a card that does not fit, in pixels. */
+const LINE = 40;
 
 const CONTROLS =
 	'a[href], button:not(:disabled), input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -188,7 +190,8 @@ const withPanel = (
  *
  * It knows nothing of who draws the card: a view reads `getSnapshot()`, draws it in
  * `card` and says so with `drawn()`. The button that goes on carries
- * `data-tour-next`. The veil and the card are popovers, so they stand in the top layer.
+ * `data-tour-next`, and the text, which scrolls, `data-tour-words`. The veil and the card are
+ * popovers, so they stand in the top layer.
  *
  * @param options - the steps, where the app is and how it goes to a page
  *
@@ -515,6 +518,7 @@ export const createTour = ({
 		if (!isToBeDrawn || isOver) return;
 
 		isToBeDrawn = false;
+		scrollWords(() => 0);
 		veil.dataset.open = String(Boolean(snapshot.action));
 		release();
 
@@ -651,8 +655,23 @@ export const createTour = ({
 		to?.focus();
 	};
 
+	/** Moves the text of the card, which scrolls when the window is too low for it. */
+	function scrollWords(to: (from: number) => number) {
+		const words = card.querySelector('[data-tour-words]');
+
+		if (words) words.scrollTop = to(words.scrollTop);
+	}
+
 	const handleCardKey = (event: KeyboardEvent) => {
 		if (event.key === 'Tab') keepTab(event);
+
+		// the text is no stop of the Tab: in a low window, this is how a keyboard reads it all
+		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+			event.preventDefault();
+			scrollWords((from) =>
+				event.key === 'ArrowDown' ? from + LINE : from - LINE,
+			);
+		}
 
 		if (isWaiting || snapshot.isEnding) return;
 

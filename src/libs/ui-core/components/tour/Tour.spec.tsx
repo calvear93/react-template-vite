@@ -186,6 +186,25 @@ describe(startTour, () => {
 		expect(title()).toBe('Dos');
 	});
 
+	test('scrolls its text with the keys, from its top in each step', async () => {
+		render(page(<Part name='one' />));
+		await begin([{ text: 'a', title: 'Hola' }, TARGET]);
+
+		// eslint-disable-next-line testing-library/no-node-access -- the part that scrolls has no role
+		const words = document.querySelector('[data-tour-words]')!;
+
+		fireEvent.keyDown(button(NEXT), { key: 'ArrowDown' });
+		fireEvent.keyDown(button(NEXT), { key: 'ArrowDown' });
+		fireEvent.keyDown(button(NEXT), { key: 'ArrowUp' });
+
+		expect(words.scrollTop).toBe(40);
+
+		await click(NEXT);
+
+		expect(title()).toBe('Uno');
+		expect(words.scrollTop).toBe(0);
+	});
+
 	test('presses it for whoever would rather look', async () => {
 		const onClick = vi.fn();
 

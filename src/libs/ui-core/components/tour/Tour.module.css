@@ -228,10 +228,18 @@
 		}
 	}
 
+	/* the only part that scrolls, in a low window or with a high zoom: the way on stays in sight, and
+	   the arrow of the card, out of its box, is not cut */
 	.body {
 		display: flex;
 		flex-direction: column;
 		gap: var(--ui-space-10);
+		overflow-y: auto;
+		min-block-size: 0;
+
+		& > * {
+			flex: none;
+		}
 	}
 
 	.head {
