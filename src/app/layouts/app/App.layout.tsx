@@ -3,15 +3,19 @@ import {
 	AppShell,
 	type AppShellSection,
 	Badge,
+	type CommandAction,
+	CommandPalette,
 	DropdownMenu,
 	DropdownMenuItem,
 	IconButton,
+	IconTile,
 	NavigationProgress,
 	SettingsDialog,
 	ShortcutsDialog,
 	TutorialsDialog,
 } from '#libs/ui-core';
 import { type PropsWithChildren } from 'react';
+import { identity } from '../../app.identity.ts';
 import logoUrl from '../../assets/logo.svg';
 import { useAppHelp } from './use-app-help.hook.ts';
 
@@ -37,11 +41,39 @@ const MENU: readonly AppShellSection[] = [
 	},
 ];
 
+/** The pages of the menu, as the search offers them. */
+const PAGES: readonly CommandAction[] = MENU.flatMap(({ items, title }) =>
+	items.map(({ href, icon = 'chevron-right', label, tile }) => ({
+		id: href,
+		group: title,
+		href,
+		icon,
+		label,
+		leading: tile && <IconTile color={tile} icon={icon} variant='soft' />,
+	})),
+);
+
+/** The page of the menu an address is in: the one with the longest address that begins it. */
+const pageOf = (pathname: string) =>
+	PAGES.filter(
+		({ href = '' }) =>
+			pathname === href ||
+			(href !== '/' && pathname.startsWith(`${href}/`)),
+	).toSorted((a, b) => b.id.length - a.id.length)[0]?.label;
+
+/** The mark of the application: its icon on a tile, or its logo while it declares none. */
+const mark = (size: 'lg' | 'md') =>
+	identity.icon ? (
+		<IconTile color={identity.color} icon={identity.icon} size={size} />
+	) : (
+		<img alt='' src={logoUrl} />
+	);
+
 /**
- * App layout: the shell of the UI kit (header, menu and content) around every page, with the
- * name of the application, its environment and the settings of the person (theme, contrast,
+ * App layout: the shell of the UI kit (menu, header and content) around every page, with the
+ * application at the head of its menu (`app.identity.ts`), the name of the page, its environment and the settings of the person (theme, contrast,
  * motion, text size, language), which always end with «About». The help is what `app.help.ts`
- * declares, tutorials and shortcuts: with neither there is no «Help». A thin bar runs along
+ * declares, tutorials and shortcuts: with neither there is no «Help»; the search is there too. A thin bar runs along
  * the top while the next page or its data is on its way.
  *
  * @returns app layout
@@ -52,10 +84,12 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
 	const {
 		about,
 		hasMenuShortcuts,
+		hasSearch,
 		hasShortcuts,
 		hasTutorials,
 		open,
 		opened,
+		searchActions,
 		shortcuts,
 		toggle,
 		tutorials,
@@ -65,10 +99,13 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
 		<>
 			<NavigationProgress active={navigation.state !== 'idle'} />
 			<AppShell
-				logo={<img alt='' src={logoUrl} />}
+				logo={mark('md')}
 				menu={MENU}
+				onSearch={hasSearch ? () => open('search') : undefined}
+				page={pageOf(pathname)}
 				pageKey={pathname}
 				shortcuts={hasMenuShortcuts}
+				subtitle={identity.area}
 				title={import.meta.env.APP_NAME}
 				utilities={
 					<>
@@ -113,10 +150,17 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
 			</AppShell>
 
 			<SettingsDialog
-				about={{ ...about, mark: <img alt='' src={logoUrl} /> }}
+				about={{ ...about, mark: mark('lg') }}
 				onOpenChange={toggle('settings')}
 				open={opened === 'settings'}
 			/>
+			{hasSearch && (
+				<CommandPalette
+					actions={[...PAGES, ...searchActions]}
+					onOpenChange={toggle('search')}
+					open={opened === 'search'}
+				/>
+			)}
 			{hasTutorials && (
 				<TutorialsDialog
 					{...tutorials}

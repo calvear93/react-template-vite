@@ -19,13 +19,14 @@ export const ICON_TILE_COLORS = [
 export type IconTileColor = (typeof ICON_TILE_COLORS)[number];
 
 /**
- * An icon in white on a tile of a color, as the one of an app: it tells the places of a
- * menu apart at a glance. It is decoration, and its color says nothing by itself: the name
+ * An icon in white on a tile of a color, as the one of an app; `soft`, the icon takes the
+ * color and the tile hardly a tint of it: it tells the places of a menu apart at a glance. It is decoration, and its color says nothing by itself: the name
  * goes next to it. `blue` is the color of the app, whatever accent the person chose.
  *
  * @example
  * ```tsx
  * <IconTile color='orange' icon='document' />
+ * <IconTile color='orange' icon='document' variant='soft' />
  * ```
  *
  * @returns icon tile
@@ -35,6 +36,7 @@ export const IconTile = ({
 	color = 'blue',
 	icon,
 	size = 'sm',
+	variant = 'solid',
 	...props
 }: IconTileProps) => (
 	<span
@@ -42,6 +44,7 @@ export const IconTile = ({
 		className={cx(styles.root, className)}
 		data-color={color}
 		data-size={size}
+		data-variant={variant}
 		{...props}
 	>
 		<Icon name={icon} size={size} />
@@ -56,4 +59,6 @@ export interface IconTileProps extends Omit<
 	color?: IconTileColor;
 	/** `sm` (26 px, in a menu), `md` (36 px) or `lg` (52 px, over a title). */
 	size?: 'lg' | 'md' | 'sm';
+	/** `solid` (white on the color) or `soft` (the color on a tint of it: many together, as a menu). */
+	variant?: 'soft' | 'solid';
 }

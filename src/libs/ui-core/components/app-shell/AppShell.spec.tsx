@@ -90,12 +90,17 @@ describe(AppShell, () => {
 	});
 
 	test('frames the page: the header, the menu and the content', () => {
-		render(shell({ className: 'extra', utilities: <span>DEV</span> }));
+		render(
+			shell({
+				className: 'extra',
+				page: 'Denuncias',
+				utilities: <span>DEV</span>,
+			}),
+		);
 
 		const header = within(screen.getByRole('banner'));
 
-		expect(header.getByText('Mi aplicación')).toBeVisible();
-		expect(header.getByText('Área · Acme')).toBeVisible();
+		expect(header.getByText('Denuncias')).toBeVisible();
 		expect(header.getByText('DEV')).toBeVisible();
 		expect(
 			within(screen.getByRole('main')).getByRole('heading', {
@@ -107,13 +112,46 @@ describe(AppShell, () => {
 		);
 	});
 
-	test('puts its header before its side bar: the focus follows what is seen', () => {
+	test('says which app it is at the head of its side bar', () => {
+		render(shell());
+
+		const sidebar = within(screen.getByRole('complementary'));
+
+		expect(sidebar.getByText('Mi aplicación')).toBeVisible();
+		expect(sidebar.getByText('Área · Acme')).toBeVisible();
+	});
+
+	test('has no search unless the app gives one', () => {
+		render(shell());
+
+		expect(
+			screen.queryByRole('button', { name: 'Buscar' }),
+		).not.toBeInTheDocument();
+	});
+
+	test('opens the search of the app from its header, and says its keys', async () => {
+		const onSearch = vi.fn();
+
+		render(shell({ onSearch }));
+
+		const search = within(screen.getByRole('banner')).getByRole('button', {
+			name: 'Buscar',
+		});
+
+		expect(search).toHaveAttribute('aria-keyshortcuts', 'Control+K');
+
+		await userEvent.click(search);
+
+		expect(onSearch).toHaveBeenCalledOnce();
+	});
+
+	test('puts its side bar before its header: the focus follows what is seen', () => {
 		render(shell());
 
 		expect(
 			screen
-				.getByRole('banner')
-				.compareDocumentPosition(screen.getByRole('complementary')),
+				.getByRole('complementary')
+				.compareDocumentPosition(screen.getByRole('banner')),
 		).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 	});
 
@@ -135,17 +173,15 @@ describe(AppShell, () => {
 		expect(link('Órdenes')).not.toHaveAttribute('aria-current');
 	});
 
-	test('leads its logo to the home of the application, in its header and in its menu', () => {
+	test('leads its logo to the home of the application', () => {
 		render(
 			shell({ home: '/inicio', logo: <img alt='' src='/logo.svg' /> }),
 		);
 
-		const logos = screen.getAllByRole('link', { name: 'Inicio' });
-
-		expect(logos).toHaveLength(2);
-		expect(
-			logos.every((logo) => logo.getAttribute('href') === '/inicio'),
-		).toBe(true);
+		expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute(
+			'href',
+			'/inicio',
+		);
 	});
 
 	test('draws no link home without a logo', () => {

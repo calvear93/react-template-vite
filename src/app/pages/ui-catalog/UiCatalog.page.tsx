@@ -2,6 +2,7 @@ import { useParams } from '#libs/router';
 import { Button, Kbd, Page } from '#libs/ui-core';
 import { useState } from 'react';
 import { CATALOG_FAMILIES } from './catalog.families.ts';
+import { help } from '../../app.help.ts';
 import { CatalogSearch } from './components/catalog-search/CatalogSearch.tsx';
 import { CatalogToolbar } from './components/catalog-toolbar/CatalogToolbar.tsx';
 import { FamilyMosaic } from './components/family-mosaic/FamilyMosaic.tsx';
@@ -30,7 +31,7 @@ const Gallery = ({ onSearch }: { onSearch: () => void }) => (
 				variant='outlined'
 			>
 				Search a component
-				<Kbd keys={['mod', 'K']} />
+				{!help.search && <Kbd keys={['mod', 'K']} />}
 			</Button>
 			<CatalogToolbar />
 		</div>

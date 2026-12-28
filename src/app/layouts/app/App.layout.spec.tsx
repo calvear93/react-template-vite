@@ -12,10 +12,12 @@ import {
 	vi,
 } from 'vitest';
 import { type AppHelp, help } from '../../app.help.ts';
+import { type AppIdentity, identity } from '../../app.identity.ts';
 import { AppLayout } from './App.layout.tsx';
 
 // each test declares the help of its application
 vi.mock(import('../../app.help.ts'), () => ({ help: {} }));
+vi.mock(import('../../app.identity.ts'), () => ({ identity: {} }));
 
 const HELP = 'Help';
 const SETTINGS = 'Settings';
@@ -112,7 +114,11 @@ describe(AppLayout, () => {
 
 		const header = within(screen.getByRole('banner'));
 
-		expect(header.getByText(import.meta.env.APP_NAME)).toBeVisible();
+		expect(
+			within(screen.getByRole('complementary')).getByText(
+				import.meta.env.APP_NAME,
+			),
+		).toBeVisible();
 		expect(header.getByText(import.meta.env.APP_ENV)).toBeVisible();
 	});
 
@@ -141,6 +147,100 @@ describe(AppLayout, () => {
 		expect(
 			screen.getByRole('dialog', { hidden: true, name: 'Settings' }),
 		).toBeInTheDocument();
+	});
+});
+
+describe('the identity of the application', () => {
+	// hooks
+	afterEach(() => {
+		cleanup();
+		delete identity.area;
+		delete identity.color;
+		delete identity.icon;
+	});
+
+	// tests
+	test('is its logo while it declares no icon', () => {
+		renderAt('/');
+
+		expect(
+			screen.getAllByRole('link', { name: 'Home' })[0]?.innerHTML,
+		).toContain('<img');
+	});
+
+	test('is its icon on a tile of its color, and its area', () => {
+		Object.assign(identity, {
+			area: 'Operations',
+			color: 'teal',
+			icon: 'list',
+		} satisfies AppIdentity);
+		renderAt('/');
+
+		expect(screen.getByRole('complementary').innerHTML).toContain(
+			'data-color="teal"',
+		);
+		expect(screen.getByText('Operations')).toBeVisible();
+	});
+});
+
+describe('the page shown', () => {
+	// hooks
+	afterEach(cleanup);
+
+	// tests
+	test.each([
+		['/', 'Home'],
+		['/ui', 'UI catalog'],
+		['/ui/read', 'UI catalog'],
+	])('at %s is «%s»', (path, name) => {
+		renderAt(path);
+
+		expect(
+			within(screen.getByRole('banner')).getByText(name),
+		).toBeVisible();
+	});
+
+	test('has no name out of the menu', () => {
+		renderAt('/uikit');
+
+		expect(
+			within(screen.getByRole('banner')).queryByText('UI catalog'),
+		).not.toBeInTheDocument();
+	});
+});
+
+describe('the search of the application', () => {
+	// hooks
+	afterEach(() => {
+		cleanup();
+		delete help.search;
+	});
+
+	// tests
+	test('is not offered until it is declared', () => {
+		renderAt('/');
+
+		expect(
+			screen.queryByRole('button', { name: 'Search' }),
+		).not.toBeInTheDocument();
+	});
+
+	test('finds the pages of the menu and what the app adds', async () => {
+		help.search = { actions: [{ id: 'new', label: 'New order' }] };
+		renderAt('/');
+		await press('button', 'Search');
+
+		expect(
+			screen.getAllByRole('option').map(({ textContent }) => textContent),
+		).toStrictEqual(['New order', 'Home', 'Detail', 'UI catalog']);
+	});
+
+	test('opens with its keys too', async () => {
+		help.search = true;
+		renderAt('/');
+		await userEvent.keyboard('{Control>}k{/Control}');
+
+		expect(screen.getAllByRole('option')).toHaveLength(3);
 	});
 });
 

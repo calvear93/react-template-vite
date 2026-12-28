@@ -35,10 +35,13 @@ describe('App', () => {
 	});
 
 	// tests
-	test('has a header (banner role) with the name of the app', () => {
-		const header = within(screen.getByRole('banner'));
+	test('has the name of the app over its menu and the one of the page in its header', () => {
+		const sidebar = within(screen.getByRole('complementary'));
 
-		expect(header.getByText(import.meta.env.APP_NAME)).toBeVisible();
+		expect(sidebar.getByText(import.meta.env.APP_NAME)).toBeVisible();
+		expect(
+			within(screen.getByRole('banner')).getByText('Home'),
+		).toBeVisible();
 	});
 
 	test('has the menu of the app, the home page marked as the current one', () => {

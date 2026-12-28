@@ -191,6 +191,12 @@ export const SettingsWindow = ({
 									<IconTile
 										color={section.tile}
 										icon={section.icon}
+										// the chosen one is on the color of the app: a tint would not be seen
+										variant={
+											section === current
+												? 'solid'
+												: 'soft'
+										}
 									/>
 								) : (
 									<Icon name={section.icon} size='sm' />

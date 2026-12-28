@@ -2,6 +2,8 @@
 	.root {
 		--ui-tile-size: 26px;
 		--ui-tile-color: var(--ui-accent-default);
+		--ui-tile-ink: 88%;
+		--ui-tile-tint: 16%;
 
 		display: inline-grid;
 		flex: none;
@@ -24,6 +26,27 @@
 		@media (forced-colors: active) {
 			color: CanvasText;
 			border: 1px solid CanvasText;
+		}
+
+		&[data-variant='soft'] {
+			color: color-mix(
+				in srgb,
+				var(--ui-tile-color) var(--ui-tile-ink),
+				var(--ui-color-foreground)
+			);
+			background-color: color-mix(
+				in srgb,
+				var(--ui-tile-color) var(--ui-tile-tint),
+				transparent
+			);
+			background-image: none;
+			box-shadow: none;
+		}
+
+		/* on a dark page the drawing is lighter and its tint stronger */
+		[data-theme='dark'] & {
+			--ui-tile-ink: 58%;
+			--ui-tile-tint: 32%;
 		}
 
 		&[data-size='md'] {

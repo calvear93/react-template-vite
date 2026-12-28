@@ -1,4 +1,4 @@
-import { type Shortcut } from '#libs/ui-core';
+import { type CommandAction, type Shortcut } from '#libs/ui-core';
 
 /** The help of the application. What is not declared here is not shown. */
 export interface AppHelp {
@@ -11,20 +11,26 @@ export interface AppHelp {
 	};
 	/** One line under the name of the application in «About». */
 	description?: string;
+	/**
+	 * The search in the header (Ctrl + K, ⌘ K): the pages of the menu and, when given, other
+	 * pages and actions of the app. `true` for the menu alone.
+	 */
+	search?: true | { actions: readonly CommandAction[] };
 	/** «Start a tutorial»: brings the tutorials, a JSON file with the shape of `tutorials.schema.json`. */
 	tutorials?: () => Promise<{ default: unknown }>;
 }
 
 /**
  * What the application offers to whoever needs help: tutorials over its own pages and
- * the list of its shortcuts. Both are off until declared; «About» is always the last
+ * the list of its shortcuts, and a search over it. All are off until declared; «About» is always the last
  * category of the settings. How to write a tutorial: `src/libs/ui-core/README.md`, Tutorials.
  *
  * @example
  * ```ts
  * export const help: AppHelp = {
  *   description: 'The purchase orders of your area.',
- *   shortcuts: { items: [{ keys: ['mod', 'K'], label: 'Search' }], menu: true },
+ *   search: true,
+ *   shortcuts: { items: [{ keys: ['F2'], label: 'Edit' }], menu: true },
  *   tutorials: () => import('./tutorials.json'),
  * };
  * ```

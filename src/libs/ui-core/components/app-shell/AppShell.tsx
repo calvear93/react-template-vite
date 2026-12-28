@@ -6,8 +6,10 @@ import { Icon } from '../../icon/Icon.tsx';
 import { Anchor } from '../../internal/anchor/Anchor.tsx';
 import { cx } from '../../internal/cx.ts';
 import { defined } from '../../internal/defined.ts';
+import { isApplePlatform } from '../../internal/use-hotkeys.hook.ts';
 import { Button } from '../button/Button.tsx';
 import { IconTile, type IconTileColor } from '../icon-tile/IconTile.tsx';
+import { Kbd } from '../kbd/Kbd.tsx';
 import { Tooltip } from '../tooltip/Tooltip.tsx';
 import { useAppShell } from './app-shell.hook.ts';
 import { MENU_SHORTCUTS, useMenuShortcuts } from './menu-shortcuts.hook.ts';
@@ -48,6 +50,7 @@ const ShellLink = ({
 				<IconTile
 					color={item.tile}
 					icon={item.icon ?? 'chevron-right'}
+					variant='soft'
 				/>
 			) : (
 				<Icon
@@ -67,10 +70,10 @@ const ShellLink = ({
 );
 
 /**
- * The frame of an application: the header across the page (the `logo` of the app,
- * a link to its home; its name in a notch at its center; `utilities` at its end),
- * the side bar with the menu by sections, and the content, the only area that
- * scrolls. The side bar folds to its icons (remembered per browser; each link
+ * The frame of an application: the side bar, as tall as the window, with the app at its
+ * head (its `logo`, a link to its home, and its name) over the menu by sections; the header
+ * (the name of the `page`, the search when there is one, `utilities` at its end); and the
+ * content, the only area that scrolls. The side bar folds to its icons (remembered per browser; each link
  * then shows its name on hover and on focus); below 900 px it becomes a panel over
  * the page, opened from the header: while it is open the rest of the page is
  * inert, and it closes on navigation, with Escape, with its own button or with a
@@ -79,6 +82,10 @@ const ShellLink = ({
  * The links go through the link component of UiProvider: a router link marks the
  * current page by itself; `current` does it for a plain anchor. Give `pageKey`
  * (the path) so a new page starts at its top with the focus on its content.
+ *
+ * `onSearch` puts a search field at the center of the header (its icon alone on a narrow
+ * screen): a button that opens the search of the app, a `CommandPalette`, whose keys
+ * (Ctrl + K, ⌘ K) it shows. Without it there is none.
  *
  * `shortcuts` gives the first nine links a key: Alt + 1 to 9, also while the person
  * types; holding Alt shows the number of each one. They do nothing over a dialog or a
@@ -90,6 +97,8 @@ const ShellLink = ({
  *   title='My application'
  *   logo={<img alt='' src={logo} />}
  *   subtitle='Area'
+ *   page='Orders'
+ *   onSearch={() => setIsSearching(true)}
  *   pageKey={pathname}
  *   menu={[{ title: 'Management', items: [{ href: '/orders', label: 'Orders', icon: 'list' }] }]}
  *   utilities={<UserMenu name={user.name}>…</UserMenu>}
@@ -107,6 +116,8 @@ export const AppShell = ({
 	labels,
 	logo,
 	menu,
+	onSearch,
+	page,
 	pageKey,
 	shortcuts = false,
 	subtitle,
@@ -136,12 +147,6 @@ export const AppShell = ({
 		toggleFold,
 		toggleMenu,
 	} = useAppShell({ main, menuButton, navigation, pageKey, sidebar });
-	// the logo is the way home: drawn in the header and at the top of the menu panel
-	const homeLink = logo && (
-		<Anchor aria-label={texts.home} className={styles.logo} href={home}>
-			{logo}
-		</Anchor>
-	);
 
 	return (
 		<div
@@ -169,36 +174,25 @@ export const AppShell = ({
 				{texts.skip}
 			</a>
 
-			<header className={styles.header} inert={isMenuOpen}>
-				<Button
-					aria-controls={sidebarId}
-					aria-expanded={isMenuOpen}
-					className={styles.menuButton}
-					icon='menu'
-					iconOnly
-					onClick={toggleMenu}
-					ref={menuButton}
-					size='sm'
-					variant='ghost'
-				>
-					{texts.menu}
-				</Button>
-				{homeLink}
-
-				<div className={styles.title}>
-					<span className={styles.app}>{title}</span>
-					{subtitle && (
-						<span className={styles.area}>{subtitle}</span>
-					)}
-				</div>
-
-				<div className={styles.utilities}>{utilities}</div>
-			</header>
-
 			<aside className={styles.sidebar} id={sidebarId} ref={sidebar}>
 				<div className={styles.sidebarHead}>
-					{homeLink ?? <span />}
+					{logo && (
+						<Anchor
+							aria-label={texts.home}
+							className={styles.logo}
+							href={home}
+						>
+							{logo}
+						</Anchor>
+					)}
+					<div className={styles.title}>
+						<span className={styles.app}>{title}</span>
+						{subtitle && (
+							<span className={styles.area}>{subtitle}</span>
+						)}
+					</div>
 					<Button
+						className={styles.closeButton}
 						icon='close'
 						iconOnly
 						onClick={() => closeMenu(true)}
@@ -261,6 +255,48 @@ export const AppShell = ({
 				</div>
 			</aside>
 
+			<header className={styles.header} inert={isMenuOpen}>
+				<div className={styles.place}>
+					<Button
+						aria-controls={sidebarId}
+						aria-expanded={isMenuOpen}
+						className={styles.menuButton}
+						icon='menu'
+						iconOnly
+						onClick={toggleMenu}
+						ref={menuButton}
+						size='sm'
+						variant='ghost'
+					>
+						{texts.menu}
+					</Button>
+					{page && <span className={styles.page}>{page}</span>}
+				</div>
+
+				{onSearch && (
+					<button
+						aria-haspopup='dialog'
+						aria-keyshortcuts={
+							isApplePlatform() ? 'Meta+K' : 'Control+K'
+						}
+						aria-label={texts.search}
+						className={styles.search}
+						onClick={onSearch}
+						type='button'
+					>
+						<Icon name='search' size='sm' />
+						<span aria-hidden className={styles.searchText}>
+							{texts.search}
+						</span>
+						<span aria-hidden className={styles.searchKeys}>
+							<Kbd keys={['mod', 'K']} />
+						</span>
+					</button>
+				)}
+
+				<div className={styles.utilities}>{utilities}</div>
+			</header>
+
 			<div aria-hidden className={styles.veil} />
 
 			<main
@@ -310,6 +346,8 @@ export interface AppShellProps {
 	labels?: Partial<UiTexts['appShell']>;
 	/** The logo of the application (an image, an svg): a link to its home. */
 	logo?: ReactNode;
+	/** The name of the page shown, at the start of the header. */
+	page?: string;
 	/** What tells a page from the next (the path): a new one starts at its top. */
 	pageKey?: string;
 	/** Alt + 1 to 9 follow the first nine links of the menu. Default: off. */
@@ -318,4 +356,6 @@ export interface AppShellProps {
 	subtitle?: string;
 	/** The end of the header: the environment, the user and their menu. */
 	utilities?: ReactNode;
+	/** Opens the search of the app; without it the header has no search. */
+	onSearch?: () => void;
 }

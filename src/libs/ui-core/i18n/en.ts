@@ -116,6 +116,7 @@ export const UI_TEXTS_EN = {
 		home: 'Home',
 		menu: 'Menu',
 		navigation: 'Main menu',
+		search: 'Search',
 		sidebar: 'Sidebar',
 		skip: 'Skip to content',
 		unfold: 'Expand the menu',

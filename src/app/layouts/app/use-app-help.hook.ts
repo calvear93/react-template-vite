@@ -35,7 +35,7 @@ const pagePattern = (
 };
 
 /** A window of the layout. */
-export type AppWindow = 'settings' | 'shortcuts' | 'tutorials';
+export type AppWindow = 'search' | 'settings' | 'shortcuts' | 'tutorials';
 
 /**
  * The windows of the layout, one open at a time, and what they show: what the
@@ -48,14 +48,16 @@ export const useAppHelp = () => {
 	const params = useParams();
 	const navigate = useNavigate();
 	const [opened, setOpened] = useState<AppWindow>();
-	const { shortcuts, tutorials } = help;
+	const { search, shortcuts, tutorials } = help;
 
 	return {
 		hasMenuShortcuts: Boolean(shortcuts?.menu),
+		hasSearch: Boolean(search),
 		hasShortcuts: Boolean(shortcuts?.menu || shortcuts?.items?.length),
 		hasTutorials: Boolean(tutorials),
 		open: setOpened,
 		opened,
+		searchActions: search === true ? [] : (search?.actions ?? []),
 		shortcuts: shortcuts?.items,
 		about: {
 			description: help.description,

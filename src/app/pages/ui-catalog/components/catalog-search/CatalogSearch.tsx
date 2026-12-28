@@ -1,4 +1,5 @@
 import { type CommandAction, CommandPalette } from '#libs/ui-core';
+import { help } from '../../../../app.help.ts';
 import { CATALOG_FAMILIES, exampleId } from '../../catalog.families.ts';
 
 /** Every family, then every example under the one it belongs to. */
@@ -31,6 +32,8 @@ const ACTIONS: readonly CommandAction[] = [
 export const CatalogSearch = ({ onOpenChange, open }: CatalogSearchProps) => (
 	<CommandPalette
 		actions={ACTIONS}
+		// one search per key: the one of the app has it when there is one
+		hotkey={help.search ? false : undefined}
 		labels={{ placeholder: 'Button, calendar, chart…' }}
 		onOpenChange={onOpenChange}
 		open={open}

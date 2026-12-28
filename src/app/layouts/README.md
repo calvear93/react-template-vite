@@ -12,8 +12,9 @@ Layouts provide a consistent structure for your application by wrapping page com
 
 The main application layout that provides:
 
-- **Shell**: the `AppShell` of the UI kit (`#libs/ui-core`): the header with the name of the app
-  and its environment, and the side menu
+- **Shell**: the `AppShell` of the UI kit (`#libs/ui-core`): the side menu with the app at its
+  head (`src/app/app.identity.ts`: icon, color and area), and the header with the name of the page and the environment
+- **Search**: a field in the header (Ctrl + K), only if `src/app/app.help.ts` declares `search`
 - **Main Content Area**: Where page content is rendered
 - **Settings**: the `SettingsDialog` of the kit (theme, contrast, motion, text size, language), which
   always ends with «About»

@@ -88,6 +88,7 @@ export const UI_TEXTS_ES: UiTexts = {
 		home: 'Inicio',
 		menu: 'Menú',
 		navigation: 'Menú principal',
+		search: 'Buscar',
 		sidebar: 'Barra lateral',
 		skip: 'Saltar al contenido',
 		unfold: 'Desplegar el menú',
